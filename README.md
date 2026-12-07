@@ -309,3 +309,7 @@ Apache 2.0 — see [LICENSE.md](LICENSE.md).
 Built with rigour for responsible AI · **Amrita Vishwa Vidyapeetham** · 2025
 
 </div>
+
+---
+
+Built by [Krishna GSVV](https://vkrishna04.me). Project page: [vkrishna04.me/projects/equilens](https://vkrishna04.me/projects/equilens).
