@@ -313,3 +313,5 @@ Built with rigour for responsible AI · **Amrita Vishwa Vidyapeetham** · 2025
 ---
 
 Built by [Krishna GSVV](https://vkrishna04.me). Project page: [vkrishna04.me/projects/equilens](https://vkrishna04.me/projects/equilens).
+
+More projects: https://vkrishna04.me/projects
