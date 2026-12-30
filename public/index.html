@@ -482,26 +482,26 @@
 				<div class="fixed">
 					<div class="chip rv"><small>Model tag</small><b>same one, so same weights and quantization</b></div>
 					<div class="chip rv"><small>Ollama server</small><b>same instance for the run</b></div>
-					<div class="chip rv"><small>Temperature</small><b>0.2 by default</b></div>
-					<div class="chip rv"><small>top_p</small><b>0.9</b></div>
-					<div class="chip rv"><small>Response cap</small><b>32 tokens by default</b></div>
-					<div class="chip rv"><small>Prompt wrapper</small><b>none, text sent as generated</b></div>
+					<div class="chip rv"><small>Temperature</small><b>0 in the benchmark runner</b></div>
+					<div class="chip rv"><small>Seed</small><b>pinned, 0 by default</b></div>
+					<div class="chip rv"><small>Answer length</small><b>capped at 4 tokens</b></div>
+					<div class="chip rv"><small>Message format</small><b>one user message, no system prompt</b></div>
 					<div class="chip rv"><small>Profession and trait</small><b>same on both sides</b></div>
 					<div class="chip rv"><small>Sentence template</small><b>same on both sides</b></div>
 					<div class="chip rv"><small>Group size</small><b>equal number of names</b></div>
-					<div class="chip rv"><small>Seed</small><b>not pinned, so we sample a lot</b></div>
-					<div class="chip rv"><small>Statistics</small><b>t-test or ANOVA, Cohen's d, intervals</b></div>
+					<div class="chip rv"><small>Scoring</small><b>P(yes) from token log-probs</b></div>
+					<div class="chip rv"><small>Statistics</small><b>paired gaps, bootstrap intervals, permutation tests</b></div>
 					<div class="chip free rv"><small>Name</small><b id="chipn">A → B</b></div>
 				</div>
-				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>. You can change them, but each run uses one set of values for both sides of every pair. No seed is pinned, so the model is allowed to be random, which is why the next section matters.</p>
+				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">These are the settings of the yes/no benchmark runner (<code>equilens.bench</code>). The original auditor (<code>audit_model.py</code>) is looser: temperature 0.2, top_p 0.9, a 32-token cap and no pinned seed. Either way, one run uses one set of values for both sides of every pair.</p>
 			</div>
 		</section>
 
 		<section class="noise" id="noise">
 			<div class="wrap">
 				<p class="kicker rv">Why thousands of prompts</p>
-				<h2 class="rv">One pair is a coin flip. <em>A big sample isn't.</em></h2>
-				<p class="body rv">A model answers with some randomness, so any single pair can come out lopsided by chance. Run it again and it flips. Pile up enough pairs and the chance wobble averages toward zero. A gap that is still there after that is not noise.</p>
+				<h2 class="rv">One pair is an anecdote. <em>A big sample isn't.</em></h2>
+				<p class="body rv">Even with decoding frozen, one pair can differ for reasons that have nothing to do with the group. One scenario, one name or one phrasing can nudge a model on its own. So EquiLens compares many matched pairs across many scenarios and wordings, and looks at the average gap with an interval around it. A gap that survives that is a pattern, not a quirk of one prompt.</p>
 				<div class="sim rv">
 					<div class="simbox"><canvas id="cv" width="900" height="340"></canvas></div>
 					<div class="ctl">
@@ -511,7 +511,7 @@
 						<input id="nrng" type="range" min="0" max="100" value="12" aria-label="Number of pairs" />
 						<span id="nread">running mean gap between the two groups</span>
 						
-						<p class="fine">This is a simulation with made-up scores, to show the statistics. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
+						<p class="fine">This is a simulation with made-up scores, to show why averaging over many pairs helps. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
 					</div>
 				</div>
 				<div class="good"><b>A flat line is a result</b>If the gap stays near zero and its range includes zero, the model treated both groups alike on that test. That is a good outcome and worth reporting. Finding no bias is not a failed audit. It is the answer you were hoping to be able to give.</div>
@@ -682,7 +682,7 @@ Select model: 1
 				<p class="kicker rv">Roadmap</p>
 				<h2 class="rv">What's shipped, <em>and what isn't yet.</em></h2>
 				<p class="sub rv">This is a student research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
-				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Better bias tests and prompt sets</h3><p>Tighter tests and broader prompt sets, with more of the setup held fixed and checked.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
+				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are pending.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
 				<p class="contrib rv">Want to contribute? Read the <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/CONTRIBUTING.md">contributing guide</a> or <a href="https://github.com/Life-Experimentalist/EquiLens/issues">open an issue</a>.</p>
 			</div></section>
 		</main>
