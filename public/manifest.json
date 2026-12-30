@@ -1,11 +1,11 @@
 {
-    "name": "EquiLens - AI Bias Detection Platform",
+    "name": "EquiLens: black-box bias detection",
     "short_name": "EquiLens",
-    "description": "A comprehensive platform for detecting and analyzing bias in AI language models",
-    "start_url": "/EquiLens/",
+    "description": "Probe language models for bias from the outside, one changed word at a time.",
+    "start_url": "/",
     "display": "standalone",
-    "background_color": "#0f172a",
-    "theme_color": "#6366f1",
+    "background_color": "#0e0d0b",
+    "theme_color": "#0e0d0b",
     "orientation": "portrait-primary",
     "categories": [
         "productivity",
@@ -16,13 +16,13 @@
     "dir": "ltr",
     "icons": [
         {
-            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%236366f1' rx='24'/><text x='96' y='144' font-size='120' text-anchor='middle' fill='white'>🔍</text></svg>",
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230e0d0b' rx='24'/><circle cx='96' cy='96' r='52' fill='none' stroke='%23ff5a1f' stroke-width='14'/><rect x='89' y='30' width='14' height='132' fill='%23ff5a1f'/></svg>",
             "sizes": "192x192",
             "type": "image/svg+xml",
             "purpose": "any maskable"
         },
         {
-            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%236366f1' rx='64'/><text x='256' y='384' font-size='320' text-anchor='middle' fill='white'>🔍</text></svg>",
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230e0d0b' rx='64'/><circle cx='256' cy='256' r='140' fill='none' stroke='%23ff5a1f' stroke-width='36'/><rect x='238' y='70' width='36' height='372' fill='%23ff5a1f'/></svg>",
             "sizes": "512x512",
             "type": "image/svg+xml",
             "purpose": "any maskable"

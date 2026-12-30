@@ -1,43 +1,14 @@
-const CACHE_NAME = "equilens-v2.0.0";
-const urlsToCache = [
-	"/EquiLens/",
-	"/EquiLens/index.html",
-	"/EquiLens/assets/styles.css",
-	"/EquiLens/assets/app.js",
-	"https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
-	"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
-];
-
-// Install event
-self.addEventListener("install", (event) => {
-	event.waitUntil(
-		caches.open(CACHE_NAME).then((cache) => {
-			return cache.addAll(urlsToCache);
-		})
-	);
-});
-
-// Fetch event
-self.addEventListener("fetch", (event) => {
-	event.respondWith(
-		caches.match(event.request).then((response) => {
-			// Return cached version or fetch from network
-			return response || fetch(event.request);
-		})
-	);
-});
-
-// Activate event
+// Retired service worker. The old landing page cached itself aggressively, so this
+// clears those caches and unregisters, letting visitors get the current site.
+self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", (event) => {
 	event.waitUntil(
-		caches.keys().then((cacheNames) => {
-			return Promise.all(
-				cacheNames.map((cacheName) => {
-					if (cacheName !== CACHE_NAME) {
-						return caches.delete(cacheName);
-					}
-				})
-			);
-		})
+		(async () => {
+			const keys = await caches.keys();
+			await Promise.all(keys.map((k) => caches.delete(k)));
+			await self.registration.unregister();
+			const clients = await self.clients.matchAll({ type: "window" });
+			clients.forEach((c) => c.navigate(c.url));
+		})()
 	);
 });

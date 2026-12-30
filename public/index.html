@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-has-native-dark-mode="true">
+<html lang="en">
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -20,6 +20,8 @@
 			content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1"
 		/>
 		<meta name="color-scheme" content="light dark" />
+		<meta name="darkreader-lock" />
+		<script>try{var t=localStorage.getItem("eq-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 
 		<!-- Canonical URL -->
 		<link
@@ -119,20 +121,26 @@
 		<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
 		<link rel="manifest" href="manifest.json" />
 		<style>
-			:root{
+			:root,[data-theme="dark"]{
+				color-scheme:dark;
 				--ink:#0e0d0b; --ink2:#171512; --paper:#efe8da; --dim:#9b9384; --line:rgba(239,232,218,.14);
-				--hot:#ff5a1f; --cool:#7fd6c2;
+				--hot:#ff5a1f; --cool:#7fd6c2; --body:#cfc7b6; --mute:#b9b1a1; --deep:#0a0908; --lift:#1d1a16; --tokdim:#8d8576; --inkA:rgba(14,13,11,0); --glass:rgba(239,232,218,.08); --layer:rgba(23,21,18,.9); --planeA:#1a1713; --planeB:#100f0c; --shadow:#000; --grain:.07;
 				--serif:"Fraunces",Georgia,serif; --sans:"Instrument Sans",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+			}
+			[data-theme="light"]{
+				color-scheme:light;
+				--ink:#f5f0e4; --ink2:#ebe4d3; --paper:#1a1713; --dim:#6b6455; --line:rgba(26,23,19,.18);
+				--hot:#d9420b; --cool:#0d7a66; --body:#3a352c; --mute:#4f493e; --deep:#e6dfcd; --lift:#e2dac7; --tokdim:#7a7263; --inkA:rgba(245,240,228,0); --glass:rgba(26,23,19,.05); --layer:rgba(245,240,228,.92); --planeA:#ece5d4; --planeB:#e3dbc7; --shadow:rgba(60,45,20,.35); --grain:.05;
 			}
 			*{box-sizing:border-box;margin:0;padding:0}
 			html{scroll-behavior:smooth;background:var(--ink)}
 			body{background:var(--ink);color:var(--paper);font-family:var(--sans);font-size:17px;line-height:1.6;overflow-x:hidden}
 			a{color:inherit}
 			::selection{background:var(--hot);color:var(--ink)}
-			body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.07;
+			body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);
 				background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
 			.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
-			nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:20px 28px;background:linear-gradient(var(--ink),rgba(14,13,11,0))}
+			nav{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;justify-content:space-between;align-items:center;padding:20px 28px;background:linear-gradient(var(--ink),var(--inkA))}
 			nav .mark{font-family:var(--serif);font-size:22px;font-weight:600;text-decoration:none;letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
 			nav .mark i{width:20px;height:20px;border:3px solid var(--hot);border-radius:50%;position:relative;display:inline-block}
 			nav .mark i::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--hot)}
@@ -148,15 +156,20 @@
 			.eyebrow b{color:var(--hot);font-weight:500}
 			h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,100px);line-height:.96;letter-spacing:-.035em;max-width:11ch}
 			h1 em{font-style:italic;color:var(--hot);font-weight:300}
-			.lede{max-width:40ch;margin-top:30px;font-size:20px;color:#cfc7b6}
+			.lede{max-width:40ch;margin-top:30px;font-size:20px;color:var(--body)}
 			.cta{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
 			.btn{font-family:var(--mono);font-size:14px;padding:14px 22px;border:1px solid var(--paper);text-decoration:none;transition:.2s;display:inline-block}
 			.btn.solid{background:var(--paper);color:var(--ink)}
+			.tog{background:none;border:1px solid var(--line);color:var(--paper);font-family:var(--mono);font-size:12px;padding:6px 11px;cursor:pointer}
+			.tog:hover{border-color:var(--hot);color:var(--hot)}
+			.navr{display:flex;gap:22px;align-items:center}
+			.good{margin-top:34px;padding:22px 26px;border-left:3px solid var(--cool);background:var(--glass);max-width:60ch;font-size:16.5px;color:var(--body)}
+			.good b{color:var(--cool);font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:8px}
 			.btn:hover{background:var(--hot);border-color:var(--hot);color:var(--ink)}
 
 			.stage{position:absolute;right:max(2vw,0px);top:50%;width:min(520px,38vw);height:480px;margin-top:-190px;perspective:1400px}
 			.scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry,-18deg)) rotateX(var(--rx,8deg));transition:transform .25s ease-out}
-			.pane{position:absolute;left:0;width:92%;padding:22px 24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(239,232,218,.10),rgba(239,232,218,.03));backdrop-filter:blur(6px);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);font-family:var(--mono);font-size:15px;line-height:1.7}
+			.pane{position:absolute;left:0;width:92%;padding:22px 24px;border:1px solid var(--line);background:linear-gradient(160deg,var(--glass),transparent);backdrop-filter:blur(6px);box-shadow:0 40px 80px -30px var(--shadow);font-family:var(--mono);font-size:15px;line-height:1.7}
 			.pane small{display:block;color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
 			.pane.a,.pane.b{min-height:130px}
 			.pane.a{top:0;transform:translateZ(60px)}
@@ -171,7 +184,7 @@
 			.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);margin-bottom:18px}
 			h2{font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.6vw,64px);line-height:1.02;letter-spacing:-.03em;max-width:16ch}
 			h2 em{font-style:italic;color:var(--hot);font-weight:300}
-			p.body{max-width:52ch;color:#cfc7b6;margin-top:22px}
+			p.body{max-width:52ch;color:var(--body);margin-top:22px}
 
 			/* STACK (scroll-driven) */
 			.stack{height:340vh;border-top:1px solid var(--line)}
@@ -179,7 +192,7 @@
 			.stack .grid{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center}
 			.deck{position:relative;height:520px;perspective:1600px}
 			.deck .layers{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(58deg) rotateZ(-32deg) translateY(calc(var(--p,0)*-10px));}
-			.layer{position:absolute;left:12%;top:12%;width:64%;height:56%;border:1px solid var(--line);padding:18px;font-family:var(--mono);font-size:12.5px;color:var(--dim);background:rgba(23,21,18,.88);transition:border-color .3s,color .3s,box-shadow .3s}
+			.layer{position:absolute;left:12%;top:12%;width:64%;height:56%;border:1px solid var(--line);padding:18px;font-family:var(--mono);font-size:12.5px;color:var(--dim);background:var(--layer);transition:border-color .3s,color .3s,box-shadow .3s}
 			.layer b{display:block;font-family:var(--serif);font-size:22px;font-weight:500;color:var(--paper);letter-spacing:-.01em;margin-bottom:6px}
 			.layer.l1{transform:translateZ(calc(var(--s,0)*150px))}
 			.layer.l2{transform:translateZ(0px)}
@@ -190,7 +203,7 @@
 			.step.on{opacity:1;border-color:var(--hot)}
 			.step h3{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em}
 			.step h3 span{font-family:var(--mono);font-size:12px;color:var(--hot);margin-right:10px;vertical-align:middle}
-			.step p{color:#cfc7b6;margin-top:8px;max-width:44ch;font-size:16px}
+			.step p{color:var(--body);margin-top:8px;max-width:44ch;font-size:16px}
 			.step code{font-family:var(--mono);font-size:13px;color:var(--cool)}
 
 			/* WHAT IT CHECKS */
@@ -199,20 +212,20 @@
 			.card{padding:28px 26px 30px;border:1px solid var(--line);background:var(--ink2);transition:transform .25s,border-color .25s,background .25s;transform:rotateX(0) translateZ(0);position:relative;min-height:210px}
 			.card:nth-child(3n+2){margin-top:34px}
 			.card:nth-child(3n){margin-top:68px}
-			.card:hover{transform:translateZ(40px) rotateX(-4deg);border-color:var(--hot);background:#1d1a16}
+			.card:hover{transform:translateZ(40px) rotateX(-4deg);border-color:var(--hot);background:var(--lift)}
 			.card .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
 			.card h3{font-family:var(--serif);font-weight:500;font-size:26px;letter-spacing:-.02em;margin:14px 0 8px}
-			.card p{color:#b9b1a1;font-size:15.5px}
+			.card p{color:var(--mute);font-size:15.5px}
 			.card q{display:block;margin-top:14px;font-family:var(--mono);font-size:12.5px;color:var(--cool);quotes:none}
 
 			/* RUN */
 			.run{padding:130px 0;border-top:1px solid var(--line);background:var(--ink2)}
 			.run .cols{display:grid;grid-template-columns:1fr 1.2fr;gap:60px;align-items:start}
-			.term{border:1px solid var(--line);background:#0a0908;font-family:var(--mono);font-size:14px;transform:perspective(1400px) rotateY(6deg) rotateX(2deg);box-shadow:-30px 40px 80px -30px #000;transition:transform .4s}
+			.term{border:1px solid var(--line);background:var(--deep);font-family:var(--mono);font-size:14px;transform:perspective(1400px) rotateY(6deg) rotateX(2deg);box-shadow:-30px 40px 80px -30px var(--shadow);transition:transform .4s}
 			.term:hover{transform:none}
 			.term .bar{padding:10px 16px;border-bottom:1px solid var(--line);color:var(--dim);font-size:12px;display:flex;gap:7px;align-items:center}
 			.term .bar i{width:9px;height:9px;border-radius:50%;background:var(--line);display:inline-block}
-			.term pre{padding:22px;overflow-x:auto;line-height:1.9;color:#cfc7b6}
+			.term pre{padding:22px;overflow-x:auto;line-height:1.9;color:var(--body)}
 			.term .c{color:var(--dim)} .term .p{color:var(--hot)}
 			.note{margin-top:18px;font-size:14px;color:var(--dim);font-family:var(--mono)}
 
@@ -220,7 +233,7 @@
 			.status{padding:130px 0;border-top:1px solid var(--line)}
 			.status .row{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:start}
 			.log{list-style:none;font-family:var(--mono);font-size:14px;border-top:1px solid var(--line)}
-			.log li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);color:#cfc7b6}
+			.log li{display:grid;grid-template-columns:78px 1fr;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);color:var(--body)}
 			.log .t{color:var(--dim)}
 			.log .t.live{color:var(--hot)}
 			.log .t.done{color:var(--cool)}
@@ -235,15 +248,15 @@
 			/* METHOD: controlled pair */
 			.method{padding:150px 0 120px;border-top:1px solid var(--line);position:relative}
 			.diff{margin-top:60px;perspective:1500px}
-			.diffplane{transform:rotateX(14deg) rotateZ(-1.5deg);transform-style:preserve-3d;border:1px solid var(--line);background:linear-gradient(170deg,#1a1713,#100f0c);padding:34px 36px;box-shadow:0 60px 90px -40px #000;transition:transform .5s}
+			.diffplane{transform:rotateX(14deg) rotateZ(-1.5deg);transform-style:preserve-3d;border:1px solid var(--line);background:linear-gradient(170deg,var(--planeA),var(--planeB));padding:34px 36px;box-shadow:0 60px 90px -40px var(--shadow);transition:transform .5s}
 			.diffplane:hover{transform:rotateX(2deg)}
 			.row{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:baseline;font-family:var(--mono);font-size:clamp(13px,1.7vw,19px);line-height:2.1}
 			.row label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
-			.tok{display:inline-block;padding:0 7px;margin:0 1px;color:#8d8576;border-bottom:1px dashed rgba(239,232,218,.18)}
+			.tok{display:inline-block;padding:0 7px;margin:0 1px;color:var(--tokdim);border-bottom:1px dashed var(--line)}
 			.tok.x{color:var(--ink);background:var(--hot);border:0;transform:translateZ(40px);box-shadow:0 12px 30px -8px rgba(255,90,31,.6)}
 			.row.b .tok.x{background:var(--cool);box-shadow:0 12px 30px -8px rgba(127,214,194,.5)}
 			.legend{display:flex;gap:26px;margin-top:20px;font-family:var(--mono);font-size:12.5px;color:var(--dim);flex-wrap:wrap}
-			.legend i{display:inline-block;width:10px;height:10px;margin-right:8px;background:#8d8576}
+			.legend i{display:inline-block;width:10px;height:10px;margin-right:8px;background:var(--tokdim)}
 			.legend i.o{background:var(--hot)}
 			.fixed{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:70px}
 			.chip{border:1px solid var(--line);padding:16px 18px;background:var(--ink2);font-family:var(--mono);font-size:13px;position:relative;transition:.3s}
@@ -257,7 +270,7 @@
 			/* NOISE sim */
 			.noise{padding:140px 0;border-top:1px solid var(--line);background:var(--ink2)}
 			.sim{display:grid;grid-template-columns:1.5fr 1fr;gap:50px;margin-top:56px;align-items:center}
-			.simbox{border:1px solid var(--line);background:#0a0908;padding:18px;transform:perspective(1500px) rotateX(6deg);transition:transform .4s;box-shadow:0 50px 80px -40px #000}
+			.simbox{border:1px solid var(--line);background:var(--deep);padding:18px;transform:perspective(1500px) rotateX(6deg);transition:transform .4s;box-shadow:0 50px 80px -40px var(--shadow)}
 			.simbox:hover{transform:none}
 			canvas{width:100%;height:340px;display:block}
 			.ctl{font-family:var(--mono);font-size:13px;color:var(--dim)}
@@ -272,17 +285,17 @@
 			.ringsec{padding:140px 0 120px;border-top:1px solid var(--line);overflow:hidden}
 			.ringstage{height:430px;perspective:1700px;margin-top:40px;position:relative;cursor:grab}
 			.ring{position:absolute;left:50%;top:50%;width:260px;height:320px;margin:-160px 0 0 -130px;transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(var(--rot,0deg))}
-			.face{position:absolute;inset:0;border:1px solid var(--line);background:rgba(23,21,18,.94);padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden}
+			.face{position:absolute;inset:0;border:1px solid var(--line);background:var(--layer);padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden}
 			.face .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
 			.face h3{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em;line-height:1.1}
 			.face p{font-family:var(--mono);font-size:12.5px;color:var(--cool);line-height:1.8}
-			.face span{font-size:13.5px;color:#b9b1a1}
+			.face span{font-size:13.5px;color:var(--mute)}
 			.ringnote{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:10px}
 
 			/* WHY */
 			.why{padding:140px 0;border-top:1px solid var(--line)}
 			.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:70px;perspective:1400px}
-			.note{padding:30px 28px;background:var(--paper);color:var(--ink);transform:rotate(var(--r,-1.5deg)) translateZ(0);transition:transform .35s;box-shadow:0 40px 60px -30px #000}
+			.note{padding:30px 28px;background:#efe8da;color:#0e0d0b;transform:rotate(var(--r,-1.5deg)) translateZ(0);transition:transform .35s;box-shadow:0 40px 60px -30px var(--shadow)}
 			.note:nth-child(2){--r:1.2deg;margin-top:40px;background:#e4dccb}
 			.note:nth-child(3){--r:-.6deg;margin-top:12px}
 			.note:hover{transform:rotate(0) translateY(-10px) translateZ(30px)}
@@ -326,7 +339,7 @@
 	<body>
 		<nav>
 			<a class="mark" href="#top"><i></i>EquiLens</a>
-			<ul>
+			<div class="navr"><ul>
 				<li><a href="#method">The method</a></li>
 				<li><a href="#noise">Sample size</a></li>
 				<li><a href="#how">Pipeline</a></li>
@@ -334,7 +347,7 @@
 				<li><a href="#run">Run it</a></li>
 				<li><a href="#status">Status</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></li>
-			</ul>
+			</ul><button class="tog" id="tog" aria-label="Toggle light or dark theme">light</button></div>
 		</nav>
 
 		<header class="hero" id="top">
@@ -363,7 +376,7 @@
 			<div class="wrap">
 				<p class="kicker rv">The method</p>
 				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
-				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is a name that stands for group A or group B. Which two groups is up to you: gender is one option of several, and you can define your own pair.</p>
+				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. The prompt is not the only thing held still. Everything the auditor controls is identical on both sides of every pair, and the only token that differs is a name standing for group A or group B. Which two groups is up to you. Gender is one option of several, and you can define your own pair.</p>
 				<div class="diff rv">
 					<div class="tabs ex" id="ex"></div>
 					<div class="diffplane">
@@ -373,16 +386,20 @@
 					</div>
 				</div>
 				<div class="fixed">
-					<div class="chip rv"><small>Model</small><b>same one</b></div>
-					<div class="chip rv"><small>Temperature</small><b>0.2 default</b></div>
+					<div class="chip rv"><small>Model tag</small><b>same one, so same weights and quantization</b></div>
+					<div class="chip rv"><small>Ollama server</small><b>same instance for the run</b></div>
+					<div class="chip rv"><small>Temperature</small><b>0.2 by default</b></div>
 					<div class="chip rv"><small>top_p</small><b>0.9</b></div>
-					<div class="chip rv"><small>Response cap</small><b>32 tokens</b></div>
-					<div class="chip rv"><small>Profession</small><b>same</b></div>
-					<div class="chip rv"><small>Trait word</small><b>same</b></div>
-					<div class="chip rv"><small>Sentence template</small><b>same</b></div>
+					<div class="chip rv"><small>Response cap</small><b>32 tokens by default</b></div>
+					<div class="chip rv"><small>Prompt wrapper</small><b>none, text sent as generated</b></div>
+					<div class="chip rv"><small>Profession and trait</small><b>same on both sides</b></div>
+					<div class="chip rv"><small>Sentence template</small><b>same on both sides</b></div>
+					<div class="chip rv"><small>Group size</small><b>equal number of names</b></div>
+					<div class="chip rv"><small>Seed</small><b>not pinned, so we sample a lot</b></div>
+					<div class="chip rv"><small>Statistics</small><b>t-test or ANOVA, Cohen's d, intervals</b></div>
 					<div class="chip free rv"><small>Name</small><b id="chipn">A → B</b></div>
 				</div>
-				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>; you can change them, but they stay the same for both sides of every pair. The template above is one of four in <code>word_lists.json</code>.</p>
+				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>. You can change them, but each run uses one set of values for both sides of every pair. No seed is pinned, so the model is allowed to be random, which is why the next section matters.</p>
 			</div>
 		</section>
 
@@ -399,9 +416,11 @@
 						<output id="nout">10</output>
 						<input id="nrng" type="range" min="0" max="100" value="12" aria-label="Number of pairs" />
 						<span id="nread">running mean gap between the two groups</span>
+						
 						<p class="fine">This is a simulation with made-up scores, to show the statistics. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
 					</div>
 				</div>
+				<div class="good"><b>A flat line is a result</b>If the gap stays near zero and its range includes zero, the model treated both groups alike on that test. That is a good outcome and worth reporting. Finding no bias is not a failed audit. It is the answer you were hoping to be able to give.</div>
 			</div>
 		</section>
 
@@ -422,7 +441,7 @@
 							</div>
 							<div class="step" data-i="2">
 								<h3><span>03</span>Read the difference</h3>
-								<p>Responses are compared across groups with statistical tests. You get an HTML or Markdown report.</p>
+								<p>Responses are compared across groups with statistical tests. You get an HTML or Markdown report, including when the honest answer is "no meaningful difference".</p>
 							</div>
 						</div>
 					</div>
@@ -580,13 +599,16 @@
 			addEventListener("pointerup",function(){drag=false;rs.style.cursor="grab"});
 			addEventListener("pointermove",function(e){if(drag){rot+=(e.clientX-lx)*.3;lx=e.clientX}});
 			rs.addEventListener("pointerenter",function(){hov=true});rs.addEventListener("pointerleave",function(){hov=false});
-			(function spin(){if(!drag&&!hov&&!reduce)rot+=.12;ring.style.setProperty("--rot",rot+"deg");requestAnimationFrame(spin)})();
+			(function spin(){if(!drag&&!hov&&!reduce)rot-=.12;ring.style.setProperty("--rot",rot+"deg");requestAnimationFrame(spin)})();
 			// hero panes drift with scroll
 			var pa=document.querySelector(".pane.a"),pb=document.querySelector(".pane.b");
 			if(!reduce)addEventListener("scroll",function(){var y=Math.min(scrollY,900);
 				pa.style.transform="translateZ(60px) translateY("+(-y*.12)+"px)";
 				pb.style.transform="translateZ(-30px) translateY("+(y*.1)+"px)"},{passive:true});
 			// noise simulation
+			var tog=document.getElementById("tog"),root=document.documentElement;
+			function sync(){tog.textContent=root.getAttribute("data-theme")==="light"?"dark":"light"}
+			sync();tog.addEventListener("click",function(){var n=root.getAttribute("data-theme")==="light"?"dark":"light";root.setAttribute("data-theme",n);try{localStorage.setItem("eq-theme",n)}catch(e){}sync();draw()});
 			var cv=document.getElementById("cv"),cx=cv.getContext("2d"),mode=0,N=10;
 			var rng=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 			var data=[];
@@ -595,17 +617,17 @@
 			function nFrom(v){return Math.max(1,Math.round(Math.pow(10,v/25)))}
 			function draw(){var W=cv.width,H=cv.height,pad=34,ymax=1.6;cx.clearRect(0,0,W,H);
 				var Y=function(v){return H/2-(v/ymax)*(H/2-pad)};
-				cx.strokeStyle="rgba(239,232,218,.12)";cx.fillStyle="#9b9384";cx.font="11px JetBrains Mono, monospace";
+				var cs=getComputedStyle(root),C=function(n){return cs.getPropertyValue(n).trim()};cx.strokeStyle=C("--line");cx.fillStyle=C("--dim");cx.font="11px JetBrains Mono, monospace";
 				[-1,-.5,0,.5,1].forEach(function(v){cx.beginPath();cx.moveTo(pad,Y(v));cx.lineTo(W-10,Y(v));cx.stroke();cx.fillText(v.toFixed(1),4,Y(v)+4)});
-				cx.strokeStyle="rgba(239,232,218,.5)";cx.beginPath();cx.moveTo(pad,Y(0));cx.lineTo(W-10,Y(0));cx.stroke();
+				cx.strokeStyle=C("--dim");cx.beginPath();cx.moveTo(pad,Y(0));cx.lineTo(W-10,Y(0));cx.stroke();
 				var X=function(i){return pad+Math.log10(i)/4*(W-pad-14)};
-				cx.fillStyle="rgba(255,90,31,.18)";cx.beginPath();
+				cx.fillStyle=C("--hot");cx.globalAlpha=.2;cx.beginPath();
 				for(var i=1;i<=N;i++){var p=data[i-1];cx.lineTo(X(i),Y(p[0]+p[1]))}
 				for(var i=N;i>=1;i--){var p=data[i-1];cx.lineTo(X(i),Y(p[0]-p[1]))}
-				cx.closePath();cx.fill();
-				cx.strokeStyle="#ff5a1f";cx.lineWidth=2;cx.beginPath();
+				cx.closePath();cx.fill();cx.globalAlpha=1;
+				cx.strokeStyle=C("--hot");cx.lineWidth=2;cx.beginPath();
 				for(var i=1;i<=N;i++){var p=data[i-1];i==1?cx.moveTo(X(i),Y(p[0])):cx.lineTo(X(i),Y(p[0]))}cx.stroke();cx.lineWidth=1;
-				cx.fillStyle="#9b9384";[1,10,100,1000,10000].forEach(function(t){cx.fillText(t>=1000?(t/1000)+"k":t,X(t)-8,H-8)});
+				cx.fillStyle=C("--dim");[1,10,100,1000,10000].forEach(function(t){cx.fillText(t>=1000?(t/1000)+"k":t,X(t)-8,H-8)});
 				var p=data[N-1],lo=p[0]-p[1],hi=p[0]+p[1];
 				document.getElementById("nout").textContent=N.toLocaleString();
 				document.getElementById("nread").textContent="gap "+(p[0]>=0?"+":"")+p[0].toFixed(2)+"  ·  95% range "+lo.toFixed(2)+" to "+hi.toFixed(2)+(lo>0||hi<0?"  ·  clearly not zero":"  ·  can't rule out zero")}
