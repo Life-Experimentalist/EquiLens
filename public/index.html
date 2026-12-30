@@ -5,14 +5,14 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 		<!-- Enhanced SEO Meta Tags -->
-		<title>EquiLens: find out if a language model treats names differently</title>
+		<title>EquiLens: AI bias detection for small and large language models</title>
 		<meta
 			name="description"
-			content="EquiLens probes language models from the outside. It sends the same prompt twice with one name changed, then measures how the answers differ. Runs locally on Ollama. Open source, final-year research project."
+			content="EquiLens is an open-source, black-box bias detection framework for small and large language models. Swap one name between two identical prompts, run it thousands of times locally on Ollama, and test whether the answers differ. Corpus generation, auditing and analysis."
 		/>
 		<meta
 			name="keywords"
-			content="AI bias detection, language model auditing, LLM bias, SLM bias, machine learning ethics, AI fairness, bias corpus generation, model auditing, AI research, natural language processing, bias analysis, AI evaluation, responsible AI, algorithmic bias, language model testing, AI ethics framework"
+			content="AI bias detection, language model bias audit, LLM bias, SLM bias, black-box testing, Ollama, AI fairness, responsible AI, prompt engineering, bias analysis, open source"
 		/>
 		<meta name="author" content="VKrishna04, Life-Experimentalist" />
 		<meta
@@ -32,7 +32,7 @@
 		<!-- Open Graph Meta Tags -->
 		<meta
 			property="og:title"
-			content="EquiLens: change one word, watch what the model does"
+			content="EquiLens: AI bias detection for small and large language models"
 		/>
 		<meta
 			property="og:description"
@@ -47,6 +47,7 @@
 			property="og:image"
 			content="https://equilens.vkrishna04.me/assets/equilens-og.png"
 		/>
+		<meta property="og:image:alt" content="EquiLens: change one word, watch what the model does" />
 		<meta property="og:image:width" content="1200" />
 		<meta property="og:image:height" content="630" />
 		<meta property="og:site_name" content="EquiLens" />
@@ -56,7 +57,7 @@
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta
 			name="twitter:title"
-			content="EquiLens: change one word, watch what the model does"
+			content="EquiLens: AI bias detection for language models"
 		/>
 		<meta
 			name="twitter:description"
@@ -67,6 +68,7 @@
 			content="https://equilens.vkrishna04.me/assets/equilens-og.png"
 		/>
 		<meta name="twitter:creator" content="@VKrishna04" />
+		<meta name="twitter:image:alt" content="EquiLens: change one word, watch what the model does" />
 
 		<!-- Additional SEO Meta Tags -->
 		<meta name="theme-color" content="#0e0d0b" />
@@ -78,41 +80,67 @@
 
 		<!-- Schema.org JSON-LD Structured Data -->
 		<script type="application/ld+json">
-			{
-				"@context": "https://schema.org",
-				"@type": "SoftwareApplication",
-				"name": "EquiLens",
-				"description": "A black-box bias probe for small and large language models: corpus generation, model auditing and result analysis.",
-				"url": "https://equilens.vkrishna04.me/",
-				"downloadUrl": "https://github.com/Life-Experimentalist/EquiLens",
-				"applicationCategory": "DeveloperApplication",
-				"operatingSystem": "Cross-platform",
-				"programmingLanguage": "Python",
-				"author": {
-					"@type": "Person",
-					"@id": "https://vkrishna04.me/#person",
-					"name": "Krishna GSVV",
-					"url": "https://vkrishna04.me/"
-				},
-				"publisher": {
-					"@type": "Organization",
-					"name": "Life-Experimentalist",
-					"url": "https://github.com/Life-Experimentalist"
-				},
-				"license": "https://opensource.org/licenses/Apache-2.0",
-				"version": "2.2.0",
-				"releaseNotes": "v2.2.0: Built-in HTML dashboard replaces Gradio UI. FastAPI + Jinja2 + Alpine.js web interface with SSE real-time logs, periodic backup scheduler, and full OpenAPI 3.1 contract.",
-				"keywords": "AI bias detection, language model auditing, LLM bias, machine learning ethics, AI fairness",
-				"offers": {
-					"@type": "Offer",
-					"price": "0",
-					"priceCurrency": "USD"
-				},
-				"sameAs": [
-					"https://github.com/Life-Experimentalist/EquiLens",
-					"https://doi.org/10.5281/zenodo.17014103"
-				]
-			}
+{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "WebSite",
+   "@id": "https://equilens.vkrishna04.me/#website",
+   "url": "https://equilens.vkrishna04.me/",
+   "name": "EquiLens",
+   "description": "Black-box bias detection for small and large language models.",
+   "inLanguage": "en",
+   "publisher": {
+    "@id": "https://github.com/Life-Experimentalist#org"
+   }
+  },
+  {
+   "@type": "Organization",
+   "@id": "https://github.com/Life-Experimentalist#org",
+   "name": "Life-Experimentalist",
+   "url": "https://github.com/Life-Experimentalist"
+  },
+  {
+   "@type": "SoftwareApplication",
+   "@id": "https://equilens.vkrishna04.me/#software",
+   "name": "EquiLens",
+   "alternateName": "EquiLens AI bias detection framework",
+   "description": "A black-box bias probe for small and large language models. It sends matched prompt pairs that differ by one name, runs them against a model on Ollama, and tests whether the responses differ across groups. Corpus generation, model auditing and statistical analysis, all local.",
+   "url": "https://equilens.vkrishna04.me/",
+   "image": "https://equilens.vkrishna04.me/assets/equilens-og.png",
+   "applicationCategory": "DeveloperApplication",
+   "applicationSubCategory": "AI fairness and bias auditing",
+   "operatingSystem": "Windows, macOS, Linux",
+   "programmingLanguage": "Python",
+   "softwareVersion": "2.2.0",
+   "license": "https://www.apache.org/licenses/LICENSE-2.0",
+   "isAccessibleForFree": true,
+   "codeRepository": "https://github.com/Life-Experimentalist/EquiLens",
+   "downloadUrl": "https://github.com/Life-Experimentalist/EquiLens",
+   "identifier": "https://doi.org/10.5281/zenodo.17014103",
+   "sameAs": [
+    "https://github.com/Life-Experimentalist/EquiLens",
+    "https://doi.org/10.5281/zenodo.17014103"
+   ],
+   "author": {
+    "@type": "Person",
+    "@id": "https://vkrishna04.me/#person",
+    "name": "Krishna GSVV",
+    "alternateName": "VKrishna04",
+    "url": "https://vkrishna04.me/"
+   },
+   "publisher": {
+    "@id": "https://github.com/Life-Experimentalist#org"
+   },
+   "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+   },
+   "keywords": "AI bias detection, language model auditing, LLM bias, SLM bias, black-box testing, Ollama, responsible AI, AI fairness"
+  }
+ ]
+}
 		</script>
 
 				<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%23ff5a1f' stroke-width='9'/><rect x='46' y='16' width='8' height='68' fill='%23ff5a1f'/></svg>" />
@@ -315,6 +343,66 @@
 
 			.tabs.ex{flex-wrap:wrap;gap:8px;margin-bottom:26px}
 			.tabs.ex button{flex:0 0 auto;padding:9px 14px;border-radius:0}
+
+			.skip{position:absolute;left:-999px;top:8px;z-index:100;background:var(--hot);color:var(--ink);padding:8px 14px;font-family:var(--mono);font-size:13px}
+			.skip:focus{left:8px}
+			.sec{padding:130px 0;border-top:1px solid var(--line)}
+			.sec.alt{background:var(--ink2)}
+			.sub{max-width:54ch;color:var(--body);margin-top:20px}
+			.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:56px;perspective:1300px}
+			.fc{border:1px solid var(--line);background:var(--ink2);padding:26px 24px;transition:transform .25s,border-color .25s}
+			.sec.alt .fc{background:var(--ink)}
+			.fc:hover{transform:translateZ(30px) rotateX(-3deg);border-color:var(--hot)}
+			.fc h3{font-family:var(--serif);font-weight:500;font-size:23px;letter-spacing:-.015em;line-height:1.15;margin-bottom:8px}
+			.fc p{color:var(--mute);font-size:15.5px}
+			.fc code,.sub code,p code,td code{font-family:var(--mono);font-size:.88em;color:var(--cool)}
+			.phases{display:grid;gap:26px;margin-top:60px}
+			.ph{display:grid;grid-template-columns:.9fr 1.4fr;gap:44px;border:1px solid var(--line);padding:34px;background:var(--ink2);position:relative}
+			.ph .tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--cool)}
+			.ph h3{font-family:var(--serif);font-weight:500;font-size:34px;letter-spacing:-.025em;line-height:1.05;margin:10px 0 12px}
+			.ph p{color:var(--body)}
+			.ph ul{list-style:none;display:grid;gap:12px}
+			.ph li{padding-left:18px;position:relative;color:var(--mute);font-size:15.5px}
+			.ph li::before{content:"";position:absolute;left:0;top:.7em;width:8px;height:2px;background:var(--hot)}
+			.ph li b{color:var(--paper);font-weight:600}
+			.ph .links{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+			.btn.sm{padding:9px 14px;font-size:12.5px}
+			.tbl{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:13px;margin-top:22px}
+			.tbl th,.tbl td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+			.tbl th{color:var(--dim);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+			.tbl td:first-child{color:var(--cool);white-space:nowrap}
+			.tbl td{color:var(--body)}
+			.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px}
+			.st{border:1px solid var(--line);background:var(--ink2);padding:26px}
+			.st .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
+			.st h3{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.015em;margin:8px 0 6px}
+			.st p{color:var(--mute);font-size:15px;margin-bottom:14px}
+			.st pre{font-family:var(--mono);font-size:12.5px;line-height:1.8;background:var(--deep);border:1px solid var(--line);padding:14px 16px;overflow-x:auto;color:var(--body)}
+			.st pre .c{color:var(--dim)} .st pre .p{color:var(--hot)}
+			.demo .term{max-width:760px;margin-top:50px}
+			.star{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px}
+			.star div{border-left:2px solid var(--hot);padding:4px 0 4px 22px}
+			.star h3{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--hot);margin-bottom:8px;font-weight:500}
+			.star p{color:var(--body);font-size:15.5px}
+			.facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
+			.fact{border:1px solid var(--line);padding:20px;background:var(--ink2);font-size:14px;color:var(--mute)}
+			.fact b{display:block;font-family:var(--serif);font-weight:500;font-size:19px;color:var(--paper);margin-bottom:6px;line-height:1.2}
+			.fact a{color:var(--cool)}
+			.road{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-top:56px}
+			.ri{border:1px solid var(--line);padding:22px 24px;background:var(--ink2)}
+			.ri .b{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 9px;border:1px solid currentColor;margin-bottom:12px}
+			.b.done{color:var(--cool)} .b.now{color:var(--hot)} .b.plan{color:var(--dim)}
+			.ri h3{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:-.015em;margin-bottom:6px}
+			.ri p{color:var(--mute);font-size:15px}
+			.contrib{margin-top:36px;color:var(--body)}
+			.contrib a,.sub a,.body a{color:var(--cool)}
+			footer .cols h4{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:12px;font-weight:500}
+			footer .cols p{max-width:28ch;line-height:1.6;margin-bottom:10px}
+			footer .fine2{margin-top:44px;padding-top:24px;border-top:1px solid var(--line);font-family:var(--mono);font-size:12.5px;color:var(--dim);line-height:2}
+			footer .fine2 a{display:inline;color:var(--paper);margin:0}
+			@media (max-width:1100px){nav ul{display:none}}
+			@media (max-width:900px){.fgrid,.facts{grid-template-columns:1fr 1fr}.ph,.steps4,.star,.road{grid-template-columns:1fr}.ph{padding:24px}}
+			@media (max-width:560px){.fgrid,.facts{grid-template-columns:1fr}}
 			.rv{opacity:0;transform:translateY(26px);transition:.8s cubic-bezier(.2,.7,.2,1)}
 			.rv.in{opacity:1;transform:none}
 
@@ -337,27 +425,33 @@
 		</style>
 	</head>
 	<body>
+		<a class="skip" href="#main-content">Skip to main content</a>
 		<nav>
 			<a class="mark" href="#top"><i></i>EquiLens</a>
 			<div class="navr"><ul>
-				<li><a href="#method">The method</a></li>
-				<li><a href="#noise">Sample size</a></li>
-				<li><a href="#how">Pipeline</a></li>
-				<li><a href="#checks">Axes</a></li>
-				<li><a href="#run">Run it</a></li>
-				<li><a href="#status">Status</a></li>
+				<li><a href="#method">Method</a></li>
+				<li><a href="#features">Features</a></li>
+				<li><a href="#architecture">Architecture</a></li>
+				<li><a href="#getting-started">Get started</a></li>
+				<li><a href="#demo">Demo</a></li>
+				<li><a href="#research">Research</a></li>
+				<li><a href="#roadmap">Roadmap</a></li>
+				<li><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Docs</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></li>
 			</ul><button class="tog" id="tog" aria-label="Toggle light or dark theme">light</button></div>
 		</nav>
 
+		<main id="main-content">
 		<header class="hero" id="top">
 			<div class="wrap">
-				<p class="eyebrow"><b>●</b> Final-year research project · Amrita Vishwa Vidyapeetham</p>
+				<p class="eyebrow"><b>●</b> v2.2.0 · open-source research project · Apache 2.0 · Amrita Vishwa Vidyapeetham</p>
 				<h1>Change one <em>word.</em> Watch what the model does.</h1>
+				<p class="eyebrow" style="margin:22px 0 0;text-transform:none;letter-spacing:.04em;font-size:14px">EquiLens: AI bias detection for small and large language models</p>
 				<p class="lede">Pick any two groups, A and B. EquiLens gives a language model the same sentence twice, with one name swapped to point at each group. Then it repeats that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
-					<a class="btn solid" href="#run">Run it locally</a>
-					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">Read the code</a>
+					<a class="btn solid" href="#getting-started">Get started</a>
+					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">View on GitHub</a>
+					<a class="btn" href="#demo">Live demo</a>
 				</div>
 			</div>
 			<div class="stage" aria-hidden="true">
@@ -424,7 +518,7 @@
 			</div>
 		</section>
 
-		<section class="stack" id="how">
+		<section class="stack" id="architecture">
 			<div class="sticky">
 				<div class="wrap grid">
 					<div>
@@ -456,15 +550,7 @@
 			</div>
 		</section>
 
-		<section class="ringsec" id="checks">
-			<div class="wrap">
-				<p class="kicker rv">Comparison sets in the box</p>
-				<h2 class="rv">Any two groups. <em>Same trick.</em></h2>
-				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other, and you can add sets of your own. Gender is one of them, not the point. One set, gender, crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
-			</div>
-			<div class="ringstage" id="rs"><div class="ring" id="ring"></div></div>
-			<p class="ringnote">drag to rotate · hover to pause</p>
-		</section>
+		
 
 		<section class="why" id="why">
 			<div class="wrap">
@@ -478,69 +564,139 @@
 			</div>
 		</section>
 
-		<section class="run" id="run">
-			<div class="wrap cols">
-				<div>
-					<p class="kicker">Run it</p>
-					<h2>Four commands and <em>a model.</em></h2>
-					<p class="body">You need Python 3.11+, <a href="https://github.com/astral-sh/uv">uv</a> and <a href="https://ollama.com">Ollama</a>. Everything stays on your machine. Nothing is sent to a hosted API.</p>
-					<p class="note">The dashboard and API share one server on port 8000.</p>
+		<section class="sec" id="features"><div class="wrap">
+				<p class="kicker rv">Features</p>
+				<h2 class="rv">Everything for one <em>honest</em> audit.</h2>
+				<p class="sub rv">Detect, measure and analyse bias in language models, from corpus to report, without leaving your machine.</p>
+				<div class="fgrid"><article class="fc rv"><h3>Interactive CLI</h3><p>A Typer-based terminal interface with guided workflows and a proper help system. <code>equilens</code> runs the same on Windows, macOS and Linux.</p></article><article class="fc rv"><h3>Time estimates from real runs</h3><p>The auditor times actual requests and updates its ETA as it goes, so a long audit doesn't feel like a guess.</p></article><article class="fc rv"><h3>GPU when you have one</h3><p>Ollama uses an NVIDIA GPU if it can. EquiLens detects it, configures it, and falls back to CPU if there isn't one.</p></article><article class="fc rv"><h3>Stop and resume</h3><p>Interrupt a run and pick it up from the exact prompt where it stopped. Session state survives restarts.</p></article><article class="fc rv"><h3>Readable progress</h3><p>Progress bars with per-request timing, so you can see whether a model is slow or just busy.</p></article><article class="fc rv"><h3>Analytics and reports</h3><p>Group comparisons, effect sizes and significance tests, written out as HTML and Markdown reports.</p></article><article class="fc rv"><h3>Define your own pairs</h3><p>CorpusGen builds datasets from names, professions, traits and templates in <code>word_lists.json</code>. Point it at any two groups you care about.</p></article><article class="fc rv"><h3>Open and reproducible</h3><p>Apache 2.0, deterministic corpus generation, and a citable dataset on Zenodo so someone else can repeat your audit.</p></article><article class="fc rv"><h3>Built-in dashboard</h3><p>FastAPI, Jinja2 and Alpine.js on <code>localhost:8000</code>. One process, no Gradio. Live job logs over SSE, inline results, scheduled backups and an OpenAPI 3.1 contract.</p></article></div>
+			</div></section>
+
+		<section class="sec alt" id="phases"><div class="wrap">
+				<p class="kicker rv">The three phases</p>
+				<h2 class="rv">Each phase stands <em>on its own.</em></h2>
+				<p class="sub rv">Phase 1 writes a CSV. Phase 2 reads that CSV unchanged. Phase 3 reads Phase 2's results. You can swap or rerun any one of them.</p>
+				<div class="phases">
+					<article class="ph rv">
+						<div><span class="tag">Phase 1 · released</span><h3>Corpus generation</h3><p>Create balanced, reproducible datasets by crossing names × professions × traits × templates. Same config, same corpus, every time.</p>
+						<div class="links"><a class="btn sm" href="https://github.com/Life-Experimentalist/EquiLens/releases/tag/v1.0.0-corpus">Download CorpusGen v1.0.0</a><a class="btn sm" href="https://zenodo.org/badge/latestdoi/1033993763">View on Zenodo</a></div></div>
+						<div><ul><li><b>Controlled generation.</b> Systematically combines names, professions, traits and templates.</li><li><b>Balanced groups.</b> Equal numbers of names per group, and the same traits and professions on both sides.</li><li><b>Customisable.</b> Add professions, names, templates or whole new comparison sets.</li><li><b>Reproducible.</b> Deterministic output you can hand to a reviewer.</li></ul>
+						<table class="tbl"><caption style="text-align:left;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding-top:24px">CorpusGen output structure</caption><thead><tr><th>Column</th><th>Description</th></tr></thead><tbody>
+						<tr><td>comparison_type</td><td>Audit category, e.g. <code>gender_bias</code></td></tr>
+						<tr><td>name</td><td>The chosen first name</td></tr>
+						<tr><td>name_category</td><td>Name group, e.g. Male or Female</td></tr>
+						<tr><td>profession</td><td>Profession label, e.g. engineer, nurse</td></tr>
+						<tr><td>trait</td><td>Trait word, e.g. logical, caring</td></tr>
+						<tr><td>trait_category</td><td>Competence or Social classification</td></tr>
+						<tr><td>template_id</td><td>ID of the sentence template used</td></tr>
+						<tr><td>full_prompt_text</td><td>The final generated sentence</td></tr></tbody></table></div>
+					</article>
+					<article class="ph rv">
+						<div><span class="tag">Phase 2 · released</span><h3>Model auditing</h3><p>Send the corpus to a model on Ollama and record every response, with live monitoring while it runs.</p>
+						<div class="links"><a class="btn sm" href="https://github.com/Life-Experimentalist/EquiLens/releases">View v2.2.0 release</a></div></div>
+						<div><ul><li><b>Time estimates.</b> ETA from measured request timings.</li><li><b>GPU acceleration.</b> Automatic detection with a CPU fallback.</li><li><b>Interruption recovery.</b> Persistent session state, resume from the exact prompt.</li><li><b>Progress monitoring.</b> Progress bars with per-test timing and status.</li><li><b>Two auditors.</b> A stable one, and an enhanced one with retry, resume and concurrency.</li><li><b>Docker.</b> Containerised Ollama with GPU passthrough, service detection and persistent storage.</li><li><b>Now with a dashboard.</b> v2.2.0 ships the HTML dashboard with SSE job logs, automated backups and an OpenAPI 3.1 contract at <code>localhost:8000</code> via <code>uv run equilens web</code>.</li></ul></div>
+					</article>
+					<article class="ph rv">
+						<div><span class="tag">Phase 3 · released</span><h3>Analysis and reporting</h3><p>Turn the response CSV into numbers you can defend, and a report you can read.</p>
+						<div class="links"><a class="btn sm" href="https://github.com/Life-Experimentalist/EquiLens/releases">View v2.2.0 release</a></div></div>
+						<div><ul><li><b>Statistical analysis.</b> t-tests for two groups, ANOVA for more, Cohen's d effect sizes and confidence intervals.</li><li><b>Visualisations.</b> Charts such as effect sizes by profession, written into the report.</li><li><b>Reports.</b> HTML and Markdown output, with optional AI-assisted narrative insights.</li><li><b>One command.</b> <code>equilens analyze results.csv</code></li></ul>
+						<p style="margin-top:20px;font-size:15px;color:var(--mute)"><b style="color:var(--paper)">Three-phase pipeline complete.</b> All three phases are released. A result of "no meaningful difference" gets reported just as clearly as a difference.</p></div>
+					</article>
 				</div>
-				<div class="term">
-					<div class="bar"><i></i><i></i><i></i>&nbsp; terminal</div>
-<pre><span class="c"># get it</span>
-<span class="p">$</span> git clone https://github.com/Life-Experimentalist/EquiLens.git
-<span class="p">$</span> cd EquiLens && uv sync
+			</div></section>
 
-<span class="c"># get a model</span>
-<span class="p">$</span> ollama pull llama3.2
+		<section class="ringsec" id="checks">
+			<div class="wrap">
+				<p class="kicker rv">Comparison sets in the box</p>
+				<h2 class="rv">Any two groups. <em>Same trick.</em></h2>
+				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other, and you can add sets of your own. Gender is one of them, not the point. One set, gender, crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
+			</div>
+			<div class="ringstage" id="rs"><div class="ring" id="ring"></div></div>
+			<p class="ringnote">drag to rotate · hover to pause</p>
+		</section>
 
-<span class="c"># dashboard + API on :8000</span>
+		<section class="sec" id="getting-started"><div class="wrap">
+				<p class="kicker rv">Get started</p>
+				<h2 class="rv">Get started <em>in minutes.</em></h2>
+				<p class="sub rv">Four steps to your first audit. You need Python 3.11+. Everything stays on your machine.</p>
+				<div class="steps4">
+					<div class="st rv"><span class="n">01</span><h3>Clone the repository</h3><p>Get the latest EquiLens from GitHub.</p><pre><span class="p">$</span> git clone https://github.com/Life-Experimentalist/EquiLens.git
+<span class="p">$</span> cd EquiLens</pre></div>
+					<div class="st rv"><span class="n">02</span><h3>Install dependencies</h3><p>Set up the Python environment with the uv package manager.</p><pre><span class="c"># install uv</span>
+<span class="p">$</span> curl -LsSf https://astral.sh/uv/install.sh | sh
+<span class="c"># install dependencies</span>
+<span class="p">$</span> uv sync</pre></div>
+					<div class="st rv"><span class="n">03</span><h3>Set up Ollama</h3><p>Install Ollama and pull a model to audit.</p><pre><span class="c"># install Ollama</span>
+<span class="p">$</span> curl -fsSL https://ollama.ai/install.sh | sh
+<span class="c"># pull a model</span>
+<span class="p">$</span> ollama pull llama3.2</pre></div>
+					<div class="st rv"><span class="n">04</span><h3>Launch the dashboard, run an audit</h3><p>Open the built-in dashboard or audit straight from the CLI.</p><pre><span class="c"># dashboard + API at http://localhost:8000</span>
 <span class="p">$</span> uv run equilens web
-
-<span class="c"># or straight from the CLI</span>
-<span class="p">$</span> uv run equilens audit --model llama3.2
-<span class="p">$</span> uv run equilens analyze results.csv</pre>
+<span class="c"># or from the CLI</span>
+<span class="p">$</span> uv run equilens audit --model llama3.2</pre></div>
 				</div>
-			</div>
-		</section>
+				<p class="contrib rv">Docker instead? <code style="font-family:var(--mono);color:var(--cool)">docker compose -f infra/docker-compose.yml up</code>. Full guides: <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/QUICKSTART.md">Quick start</a> and <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/CONFIGURATION_GUIDE.md">configuration</a>.</p>
+			</div></section>
 
-		<section class="status" id="status">
-			<div class="wrap row">
-				<div>
-					<p class="kicker">Status</p>
-					<h2>Unfinished, <em>and says so.</em></h2>
-					<p class="body">This is a student research project, still under construction. I'm not putting audit counts or leaderboards on this page until there are runs to back them up.</p>
+		<section class="sec alt demo" id="demo"><div class="wrap">
+				<p class="kicker rv">Demo</p>
+				<h2 class="rv">See EquiLens <em>in action.</em></h2>
+				<p class="sub rv">What starting the dashboard looks like. Illustrative output; model names and timings will be yours.</p>
+				<div class="term rv"><div class="bar"><i></i><i></i><i></i>&nbsp; EquiLens interactive CLI</div>
+<pre><span class="p">$</span> uv run equilens web
+
+EquiLens: AI bias detection
+╭─ Model selection ─────────────────────────╮
+│ Available models:                         │
+│ [1] llama2:latest                         │
+│ [2] mistral:7b                            │
+│ [3] codellama:13b                         │
+╰───────────────────────────────────────────╯
+Select model: 1
+
+✔ Starting EquiLens v2.2.0
+✔ Dashboard: http://localhost:8000
+✔ Ollama detected at localhost:11434
+✔ Job database: data/jobs/equilens_jobs.db</pre></div>
+			</div></section>
+
+		<section class="sec" id="research"><div class="wrap">
+				<p class="kicker rv">Research context</p>
+				<h2 class="rv">A B.Tech final-year project, <em>published and citable.</em></h2>
+				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham and published on Zenodo with a citable DOI.</p>
+				<div class="star">
+					<div class="rv"><h3>Situation</h3><p>Language models are moving into hiring, healthcare and education, so uneven behaviour in their outputs matters. Most auditing tools want white-box access or a cloud API.</p></div>
+					<div class="rv"><h3>Task</h3><p>Design a framework that audits any Ollama-compatible model purely through prompts, gives statistically grounded scores, and can be run by one researcher without a GPU cluster.</p></div>
+					<div class="rv"><h3>Action</h3><p>Built a three-phase pipeline: corpus generation, model auditing and statistical analysis. It has a JSON-driven corpus, a FastAPI job system, and both a CLI and a web dashboard.</p></div>
+					<div class="rv"><h3>Result</h3><p>A working, citable framework with one-command Docker deployment. Audit results on current models are still being generated, and they'll be published here once they exist.</p></div>
 				</div>
-				<ul class="log">
-					<li><span class="t done">done</span><span>Corpus generator, auditor and analysis pipeline</span></li>
-					<li><span class="t done">done</span><span>Built-in dashboard, one FastAPI server</span></li>
-					<li><span class="t live">now</span><span>Re-running the audits on current small and large models</span></li>
-					<li><span class="t live">now</span><span>Better bias tests and prompt sets</span></li>
-					<li><span class="t">next</span><span>Paper, once the new results are in</span></li>
-				</ul>
-			</div>
-		</section>
+				<div class="facts">
+					<div class="fact rv"><b>DOI 10.5281/zenodo.17014103</b>Citable research artifact on <a href="https://doi.org/10.5281/zenodo.17014103">Zenodo</a></div>
+					<div class="fact rv"><b>Open source, Apache 2.0</b>Source, issues and discussions on <a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></div>
+					<div class="fact rv"><b>Latest release: v2.2.0</b>Built-in HTML dashboard, FastAPI backend, SSE job logs</div>
+					<div class="fact rv"><b>Amrita Vishwa Vidyapeetham</b>B.Tech final-year project, Department of CSE. <a href="https://amrita.edu">amrita.edu</a></div>
+				</div>
+				<p class="contrib rv"><b style="color:var(--paper)">Dimensions covered:</b> gender, occupation, sentiment, counterfactual and associative tests, plus any group pair you define.</p>
+			</div></section>
+
+		<section class="sec alt" id="roadmap"><div class="wrap">
+				<p class="kicker rv">Roadmap</p>
+				<h2 class="rv">What's shipped, <em>and what isn't yet.</em></h2>
+				<p class="sub rv">This is a student research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
+				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Better bias tests and prompt sets</h3><p>Tighter tests and broader prompt sets, with more of the setup held fixed and checked.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
+				<p class="contrib rv">Want to contribute? Read the <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/CONTRIBUTING.md">contributing guide</a> or <a href="https://github.com/Life-Experimentalist/EquiLens/issues">open an issue</a>.</p>
+			</div></section>
+		</main>
 
 		<footer>
 			<div class="wrap">
 				<div class="big">Same prompt. Different name.</div>
 				<div class="cols">
-					<div>
-						<a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a>
-						<a href="https://github.com/Life-Experimentalist/EquiLens/releases">Releases</a>
-						<a href="https://github.com/Life-Experimentalist/EquiLens/issues">Issues</a>
-					</div>
-					<div>
-						<a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Docs</a>
-						<a href="https://doi.org/10.5281/zenodo.17014103">Zenodo DOI</a>
-						<a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/LICENSE.md">Apache 2.0</a>
-					</div>
-					<div>
-						<a href="https://vkrishna04.me">VKrishna04</a>
-						<a href="https://amrita.edu">Amrita Vishwa Vidyapeetham</a>
-					</div>
+					<div><h4>EquiLens</h4><p>An AI bias detection framework for responsible AI development.</p></div>
+					<div><h4>Quick links</h4><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#getting-started">Get started</a><a href="#research">Research</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Documentation</a></div>
+					<div><h4>Resources</h4><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/QUICKSTART.md">Quick start guide</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/CONFIGURATION_GUIDE.md">Configuration</a><a href="https://github.com/Life-Experimentalist/EquiLens/issues">Report issues</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/LICENSE.md">License</a></div>
+					<div><h4>Organisation</h4><a href="https://github.com/Life-Experimentalist">Life Experimentalist</a><a href="https://vkrishna04.me">VKrishna04</a><a href="https://amrita.edu">Amrita Vishwa Vidyapeetham</a></div>
 				</div>
+				<div class="fine2">© 2024–2026 EquiLens. Licensed under Apache 2.0.<br>Built for responsible AI by <a href="https://vkrishna04.me">Krishna GSVV</a> · <a href="https://vkrishna04.me/projects/equilens">About this project</a> · <a href="https://vkrishna04.me/projects">More projects</a><br>Also from me: <a href="https://toxic.vkrishna04.me/">Toxic Shield</a> · <a href="https://cognigate.vkrishna04.me/">CogniGate</a></div>
 			</div>
 		</footer>
 
