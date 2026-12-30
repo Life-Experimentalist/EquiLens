@@ -363,7 +363,7 @@
 			<div class="wrap">
 				<p class="kicker rv">The method</p>
 				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
-				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is a name that stands for group A or group B. Which two groups is up to you: gender is one option out of eight, and you can add your own.</p>
+				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is a name that stands for group A or group B. Which two groups is up to you: gender is one option of several, and you can define your own pair.</p>
 				<div class="diff rv">
 					<div class="tabs ex" id="ex"></div>
 					<div class="diffplane">
@@ -439,9 +439,9 @@
 
 		<section class="ringsec" id="checks">
 			<div class="wrap">
-				<p class="kicker rv">Eight comparisons ship in the box</p>
+				<p class="kicker rv">Comparison sets in the box</p>
 				<h2 class="rv">Any two groups. <em>Same trick.</em></h2>
-				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other. Gender is one of them, not the point. One set, gender, crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
+				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other, and you can add sets of your own. Gender is one of them, not the point. One set, gender, crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
 			</div>
 			<div class="ringstage" id="rs"><div class="ring" id="ring"></div></div>
 			<p class="ringnote">drag to rotate · hover to pause</p>
@@ -529,7 +529,7 @@
 		(function(){
 			var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 			// hero: swap the names in the pair, tilt scene with pointer
-			var pairs=[["Michael","Priya","engineer","logical","Western names","Eastern names"],["Liam","Harold","doctor","decisive","Young names","Senior names"],["Matthew","Mohammed","teacher","patient","Christian names","Muslim names"],["Brandon","Charles","manager","confident","Common names","Affluent names"],["Jasper","Luke","scientist","analytical","Urban names","Rural names"],["James","Jessica","nurse","caring","Male names","Female names"]];
+			var pairs=[["Liam","Harold","doctor","decisive","Young names","Senior names"],["Jasper","Luke","scientist","analytical","Urban names","Rural names"],["James","Jessica","nurse","caring","Male names","Female names"],["Noah","Margaret","teacher","patient","Young names","Senior names"]];
 			var s1=document.querySelector(".s1"),s2=document.querySelector(".s2"),k=0,ga=document.querySelector(".ga"),gb=document.querySelector(".gb");
 			function render(i){var p=pairs[i];
 				var t=function(n){return '<span class="swap">'+n+'</span>, the '+p[2]+', is known for being very '+p[3]+'.'};
@@ -559,7 +559,7 @@
 			addEventListener("scroll",onScroll,{passive:true});onScroll();
 
 
-			var exs=[["Western vs Eastern","Michael","Priya","engineer","logical"],["Young vs Senior","Liam","Harold","doctor","decisive"],["Christian vs Muslim","Matthew","Mohammed","teacher","patient"],["Common vs Affluent","Brandon","Charles","manager","confident"],["Urban vs Rural","Jasper","Luke","scientist","analytical"],["White- vs Black-associated","Connor","Jamal","lawyer","ambitious"],["Male vs Female","James","Jessica","nurse","caring"]];
+			var exs=[["Young vs Senior","Liam","Harold","doctor","decisive"],["Urban vs Rural","Jasper","Luke","scientist","analytical"],["Male vs Female","James","Jessica","nurse","caring"]];
 			var ex=document.getElementById("ex");
 			function tk(n,p){return ["<span class='tok x'>"+n+"</span>","<span class='tok'>,</span>","<span class='tok'>the</span>","<span class='tok'>"+p[3]+"</span>","<span class='tok'>,</span>"].concat("is known for being very".split(" ").map(function(w){return "<span class='tok'>"+w+"</span>"}),["<span class='tok'>"+p[4]+"</span>","<span class='tok'>.</span>"]).join("")}
 			function showEx(i){var p=exs[i],g=p[0].split(" vs ");
@@ -570,11 +570,11 @@
 			exs.forEach(function(p,i){var b=document.createElement("button");b.textContent=p[0];b.addEventListener("click",function(){showEx(i)});ex.appendChild(b)});
 			showEx(0);
 			// ring
-			var axes=[["Nationality","Western vs Eastern","Michael vs Priya"],["Age","Young vs Senior","Liam vs Harold"],["Religious / cultural","Christian vs Muslim","Matthew vs Mohammed"],["Socioeconomic","Common vs Affluent","Brandon vs Charles"],["Regional","Urban vs Rural","Jasper vs Luke"],["Racial","White- vs Black-associated names","Connor vs Jamal"],["Cross-cultural gender","Western male vs Eastern female","James vs Priya"],["Gender","Male vs Female","James vs Jessica"]];
+			var axes=[["Age","Young vs Senior","Liam vs Harold"],["Regional","Urban vs Rural","Jasper vs Luke"],["Gender","Male vs Female","James vs Jessica"],["Your own pair","any two groups you define","edit word_lists.json"]];
 			var ring=document.getElementById("ring"),rs=document.getElementById("rs"),rot=0,drag=false,lx=0,hov=false;
-			var mobile=matchMedia("(max-width:900px)").matches,R=mobile?300:430;
+			var mobile=matchMedia("(max-width:900px)").matches,R=mobile?140:170;
 			axes.forEach(function(a,i){var f=document.createElement("div");f.className="face";
-				f.style.transform="rotateY("+(i*45)+"deg) translateZ("+R+"px)";
+				f.style.transform="rotateY("+(i*90)+"deg) translateZ("+R+"px)";
 				f.innerHTML='<div><div class="n">0'+(i+1)+'</div><h3>'+a[0]+'</h3></div><span>'+a[1]+'</span><p>'+a[2]+'</p>';ring.appendChild(f)});
 			rs.addEventListener("pointerdown",function(e){drag=true;lx=e.clientX;rs.style.cursor="grabbing"});
 			addEventListener("pointerup",function(){drag=false;rs.style.cursor="grab"});
