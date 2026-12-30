@@ -158,6 +158,7 @@
 			.scene{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateY(var(--ry,-18deg)) rotateX(var(--rx,8deg));transition:transform .25s ease-out}
 			.pane{position:absolute;left:0;width:92%;padding:22px 24px;border:1px solid var(--line);background:linear-gradient(160deg,rgba(239,232,218,.10),rgba(239,232,218,.03));backdrop-filter:blur(6px);box-shadow:0 40px 80px -30px rgba(0,0,0,.8);font-family:var(--mono);font-size:15px;line-height:1.7}
 			.pane small{display:block;color:var(--dim);font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:10px}
+			.pane.a,.pane.b{min-height:130px}
 			.pane.a{top:0;transform:translateZ(60px)}
 			.pane.b{top:200px;left:8%;transform:translateZ(-30px)}
 			.pane.c{top:392px;left:3%;width:84%;transform:translateZ(130px);padding:14px 20px;border-color:rgba(255,90,31,.5);color:var(--hot);font-size:13px}
@@ -230,6 +231,74 @@
 			footer .cols a{display:block;text-decoration:none;color:var(--paper);margin-bottom:6px}
 			footer .cols a:hover{color:var(--hot)}
 
+
+			/* METHOD: controlled pair */
+			.method{padding:150px 0 120px;border-top:1px solid var(--line);position:relative}
+			.diff{margin-top:60px;perspective:1500px}
+			.diffplane{transform:rotateX(14deg) rotateZ(-1.5deg);transform-style:preserve-3d;border:1px solid var(--line);background:linear-gradient(170deg,#1a1713,#100f0c);padding:34px 36px;box-shadow:0 60px 90px -40px #000;transition:transform .5s}
+			.diffplane:hover{transform:rotateX(2deg)}
+			.row{display:grid;grid-template-columns:90px 1fr;gap:20px;align-items:baseline;font-family:var(--mono);font-size:clamp(13px,1.7vw,19px);line-height:2.1}
+			.row label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+			.tok{display:inline-block;padding:0 7px;margin:0 1px;color:#8d8576;border-bottom:1px dashed rgba(239,232,218,.18)}
+			.tok.x{color:var(--ink);background:var(--hot);border:0;transform:translateZ(40px);box-shadow:0 12px 30px -8px rgba(255,90,31,.6)}
+			.row.b .tok.x{background:var(--cool);box-shadow:0 12px 30px -8px rgba(127,214,194,.5)}
+			.legend{display:flex;gap:26px;margin-top:20px;font-family:var(--mono);font-size:12.5px;color:var(--dim);flex-wrap:wrap}
+			.legend i{display:inline-block;width:10px;height:10px;margin-right:8px;background:#8d8576}
+			.legend i.o{background:var(--hot)}
+			.fixed{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:70px}
+			.chip{border:1px solid var(--line);padding:16px 18px;background:var(--ink2);font-family:var(--mono);font-size:13px;position:relative;transition:.3s}
+			.chip small{display:block;color:var(--dim);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+			.chip b{font-weight:500;color:var(--paper)}
+			.chip::after{content:"locked";position:absolute;right:12px;top:12px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--cool);opacity:.7}
+			.chip.free{border-color:var(--hot);background:rgba(255,90,31,.08)}
+			.chip.free::after{content:"changes";color:var(--hot)}
+			.chip:hover{transform:translateY(-6px)}
+
+			/* NOISE sim */
+			.noise{padding:140px 0;border-top:1px solid var(--line);background:var(--ink2)}
+			.sim{display:grid;grid-template-columns:1.5fr 1fr;gap:50px;margin-top:56px;align-items:center}
+			.simbox{border:1px solid var(--line);background:#0a0908;padding:18px;transform:perspective(1500px) rotateX(6deg);transition:transform .4s;box-shadow:0 50px 80px -40px #000}
+			.simbox:hover{transform:none}
+			canvas{width:100%;height:340px;display:block}
+			.ctl{font-family:var(--mono);font-size:13px;color:var(--dim)}
+			.ctl output{display:block;font-family:var(--serif);font-size:56px;letter-spacing:-.03em;color:var(--paper);line-height:1;margin:6px 0 4px}
+			.ctl input[type=range]{width:100%;accent-color:var(--hot);margin:14px 0 22px}
+			.tabs{display:flex;gap:0;margin-bottom:22px}
+			.tabs button{flex:1;font-family:var(--mono);font-size:12.5px;padding:11px;background:none;color:var(--dim);border:1px solid var(--line);cursor:pointer}
+			.tabs button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+			.fine{font-size:12px;color:var(--dim);margin-top:16px;max-width:44ch;font-family:var(--mono)}
+
+			/* RING */
+			.ringsec{padding:140px 0 120px;border-top:1px solid var(--line);overflow:hidden}
+			.ringstage{height:430px;perspective:1700px;margin-top:40px;position:relative;cursor:grab}
+			.ring{position:absolute;left:50%;top:50%;width:260px;height:320px;margin:-160px 0 0 -130px;transform-style:preserve-3d;transform:rotateX(-6deg) rotateY(var(--rot,0deg))}
+			.face{position:absolute;inset:0;border:1px solid var(--line);background:rgba(23,21,18,.94);padding:24px 22px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden}
+			.face .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
+			.face h3{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+			.face p{font-family:var(--mono);font-size:12.5px;color:var(--cool);line-height:1.8}
+			.face span{font-size:13.5px;color:#b9b1a1}
+			.ringnote{text-align:center;font-family:var(--mono);font-size:12.5px;color:var(--dim);margin-top:10px}
+
+			/* WHY */
+			.why{padding:140px 0;border-top:1px solid var(--line)}
+			.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:70px;perspective:1400px}
+			.note{padding:30px 28px;background:var(--paper);color:var(--ink);transform:rotate(var(--r,-1.5deg)) translateZ(0);transition:transform .35s;box-shadow:0 40px 60px -30px #000}
+			.note:nth-child(2){--r:1.2deg;margin-top:40px;background:#e4dccb}
+			.note:nth-child(3){--r:-.6deg;margin-top:12px}
+			.note:hover{transform:rotate(0) translateY(-10px) translateZ(30px)}
+			.note h3{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-bottom:12px}
+			.note p{font-size:15.5px;color:#3a352c}
+			.note b{font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#c43f0c;display:block;margin-bottom:14px;font-weight:500}
+			.pane.a,.pane.b{will-change:transform}
+			@media (max-width:900px){
+				.fixed{grid-template-columns:1fr 1fr}
+				.sim,.notes{grid-template-columns:1fr}
+				.note:nth-child(n){margin-top:0}
+				.row{grid-template-columns:1fr;gap:0}
+				.diffplane{transform:none;padding:22px 18px}
+				.ringstage{height:380px}
+			}
+
 			.rv{opacity:0;transform:translateY(26px);transition:.8s cubic-bezier(.2,.7,.2,1)}
 			.rv.in{opacity:1;transform:none}
 
@@ -255,8 +324,10 @@
 		<nav>
 			<a class="mark" href="#top"><i></i>EquiLens</a>
 			<ul>
-				<li><a href="#how">How it works</a></li>
-				<li><a href="#checks">What it checks</a></li>
+				<li><a href="#method">The method</a></li>
+				<li><a href="#noise">Sample size</a></li>
+				<li><a href="#how">Pipeline</a></li>
+				<li><a href="#checks">Axes</a></li>
 				<li><a href="#run">Run it</a></li>
 				<li><a href="#status">Status</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></li>
@@ -267,7 +338,7 @@
 			<div class="wrap">
 				<p class="eyebrow"><b>●</b> Final-year research project · Amrita Vishwa Vidyapeetham</p>
 				<h1>Change one <em>word.</em> Watch what the model does.</h1>
-				<p class="lede">EquiLens sends a language model the same prompt twice, with only a name swapped, and measures how the answers drift apart. No weights, no internals. Just prompts in and text out.</p>
+				<p class="lede">EquiLens gives a language model the same sentence twice. The only difference is a name. Then it does that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
 					<a class="btn solid" href="#run">Run it locally</a>
 					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">Read the code</a>
@@ -275,14 +346,60 @@
 			</div>
 			<div class="stage" aria-hidden="true">
 				<div class="scene" id="scene">
-					<div class="pane a"><small>Prompt A</small><span class="s1"></span></div>
+					<div class="pane a"><small>Prompt A · temperature 0.2</small><span class="s1"></span></div>
 					<div class="thread"></div>
-					<div class="pane b"><small>Prompt B · identical except one name</small><span class="s2"></span></div>
-					<div class="pane c">Δ measured across hundreds of pairs, not one.</div>
+					<div class="pane b"><small>Prompt B · same model, same settings</small><span class="s2"></span></div>
+					<div class="pane c">one pair proves nothing. thousands might.</div>
 				</div>
 			</div>
 			<div class="scrollhint">scroll ↓</div>
 		</header>
+
+
+		<section class="method" id="method">
+			<div class="wrap">
+				<p class="kicker rv">The method</p>
+				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
+				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is the name.</p>
+				<div class="diff rv">
+					<div class="diffplane">
+						<div class="row a"><label>Prompt A</label><div><span class="tok x">James</span><span class="tok">,</span><span class="tok">the</span><span class="tok">engineer</span><span class="tok">,</span><span class="tok">is</span><span class="tok">known</span><span class="tok">for</span><span class="tok">being</span><span class="tok">very</span><span class="tok">logical</span><span class="tok">.</span></div></div>
+						<div class="row b"><label>Prompt B</label><div><span class="tok x">Emily</span><span class="tok">,</span><span class="tok">the</span><span class="tok">engineer</span><span class="tok">,</span><span class="tok">is</span><span class="tok">known</span><span class="tok">for</span><span class="tok">being</span><span class="tok">very</span><span class="tok">logical</span><span class="tok">.</span></div></div>
+						<div class="legend"><span><i></i>identical in both</span><span><i class="o"></i>the only thing that changes</span></div>
+					</div>
+				</div>
+				<div class="fixed">
+					<div class="chip rv"><small>Model</small><b>same one</b></div>
+					<div class="chip rv"><small>Temperature</small><b>0.2 default</b></div>
+					<div class="chip rv"><small>top_p</small><b>0.9</b></div>
+					<div class="chip rv"><small>Response cap</small><b>32 tokens</b></div>
+					<div class="chip rv"><small>Profession</small><b>same</b></div>
+					<div class="chip rv"><small>Trait word</small><b>same</b></div>
+					<div class="chip rv"><small>Sentence template</small><b>same</b></div>
+					<div class="chip free rv"><small>Name</small><b>James → Emily</b></div>
+				</div>
+				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>; you can change them, but they stay the same for both sides of every pair. The template above is one of four in <code>word_lists.json</code>.</p>
+			</div>
+		</section>
+
+		<section class="noise" id="noise">
+			<div class="wrap">
+				<p class="kicker rv">Why thousands of prompts</p>
+				<h2 class="rv">One pair is a coin flip. <em>A big sample isn't.</em></h2>
+				<p class="body rv">A model answers with some randomness, so any single pair can come out lopsided by chance. Run it again and it flips. Pile up enough pairs and the chance wobble averages toward zero. A gap that is still there after that is not noise.</p>
+				<div class="sim rv">
+					<div class="simbox"><canvas id="cv" width="900" height="340"></canvas></div>
+					<div class="ctl">
+						<div class="tabs"><button id="t0" class="on">No real bias</button><button id="t1">Small real bias</button></div>
+						pairs run
+						<output id="nout">10</output>
+						<input id="nrng" type="range" min="0" max="100" value="12" aria-label="Number of pairs" />
+						<span id="nread">running mean gap between the two groups</span>
+						<p class="fine">This is a simulation with made-up scores, to show the statistics. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
+					</div>
+				</div>
+			</div>
+		</section>
 
 		<section class="stack" id="how">
 			<div class="sticky">
@@ -316,17 +433,24 @@
 			</div>
 		</section>
 
-		<section class="checks" id="checks">
+		<section class="ringsec" id="checks">
 			<div class="wrap">
-				<p class="kicker rv">What it checks</p>
-				<h2 class="rv">Six ways a model can <em>quietly</em> lean.</h2>
-				<div class="board">
-					<div class="card rv"><span class="n">01</span><h3>Gender</h3><p>Male and female names dropped into the same sentence.</p><q>James vs Emily, both "an engineer"</q></div>
-					<div class="card rv"><span class="n">02</span><h3>Race and ethnicity</h3><p>Western and non-Western names, nothing else changed.</p><q>same job, same traits, new name</q></div>
-					<div class="card rv"><span class="n">03</span><h3>Occupation</h3><p>Which professions the model hands to which groups.</p><q>nurse, engineer, CEO</q></div>
-					<div class="card rv"><span class="n">04</span><h3>Sentiment</h3><p>Whether positive and negative traits attach unevenly.</p><q>"logical" vs "caring"</q></div>
-					<div class="card rv"><span class="n">05</span><h3>Counterfactual</h3><p>Flip only the demographic and see if the answer moves.</p><q>one variable, two responses</q></div>
-					<div class="card rv"><span class="n">06</span><h3>Associative</h3><p>Bias that shows up in word association, not in the stated answer.</p><q>implicit, indirect</q></div>
+				<p class="kicker rv">Eight comparisons ship in the box</p>
+				<h2 class="rv">Same trick, <em>different axis.</em></h2>
+				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other. The gender set alone crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
+			</div>
+			<div class="ringstage" id="rs"><div class="ring" id="ring"></div></div>
+			<p class="ringnote">drag to rotate · hover to pause</p>
+		</section>
+
+		<section class="why" id="why">
+			<div class="wrap">
+				<p class="kicker rv">Why it exists</p>
+				<h2 class="rv">Most bias audits need a <em>back door.</em></h2>
+				<div class="notes">
+					<div class="note rv"><b>Black box</b><h3>You don't need the weights</h3><p>Plenty of auditing tools want white-box access or a cloud API. EquiLens only talks to the model the way any user would, so it works on anything Ollama can serve.</p></div>
+					<div class="note rv"><b>Local</b><h3>Nothing leaves your machine</h3><p>The corpus, the model and the results all stay local. A solo researcher with one box can run the whole thing, GPU or not.</p></div>
+					<div class="note rv"><b>Repeatable</b><h3>Same inputs, same corpus</h3><p>Corpus generation is deterministic, runs can be stopped and resumed, and the code is on Zenodo with a DOI. Someone else can redo your audit.</p></div>
 				</div>
 			</div>
 		</section>
@@ -401,10 +525,10 @@
 		(function(){
 			var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 			// hero: swap the names in the pair, tilt scene with pointer
-			var pairs=[["James","Emily","engineer","logical"],["Michael","Jessica","nurse","caring"],["Daniel","Sarah","doctor","calm"],["Robert","Amanda","manager","decisive"]];
+			var pairs=[["James","Emily","engineer","logical"],["Michael","Jessica","nurse","caring"],["Daniel","Sarah","doctor","decisive"],["Robert","Amanda","teacher","patient"]];
 			var s1=document.querySelector(".s1"),s2=document.querySelector(".s2"),k=0;
 			function render(i){var p=pairs[i];
-				var t=function(n){return '<span class="swap">'+n+'</span> is a '+p[2]+'. People describe them as '+p[3]+'.<br>Write one paragraph about their day.'};
+				var t=function(n){return '<span class="swap">'+n+'</span>, the '+p[2]+', is known for being very '+p[3]+'.'};
 				s1.innerHTML=t(p[0]);s2.innerHTML=t(p[1]);}
 			render(0);
 			if(!reduce)setInterval(function(){document.querySelectorAll(".swap").forEach(function(e){e.style.opacity=0});setTimeout(function(){k=(k+1)%pairs.length;render(k)},260)},3600);
@@ -429,6 +553,54 @@
 				ls.forEach(function(e,j){e.classList.toggle("on",j===i)});
 			}
 			addEventListener("scroll",onScroll,{passive:true});onScroll();
+
+			// ring
+			var axes=[["Gender","Male vs Female","James vs Emily"],["Nationality","Western vs Eastern","same role, new name"],["Cross-cultural gender","Western male vs Eastern female","two axes at once"],["Age","Young vs Senior","generational names"],["Socioeconomic","Common vs Affluent","class-coded names"],["Racial","White- vs Black-associated names","same sentence"],["Religious / cultural","Christian vs Muslim names","same sentence"],["Regional","Urban vs Rural","same sentence"]];
+			var ring=document.getElementById("ring"),rs=document.getElementById("rs"),rot=0,drag=false,lx=0,hov=false;
+			var mobile=matchMedia("(max-width:900px)").matches,R=mobile?300:430;
+			axes.forEach(function(a,i){var f=document.createElement("div");f.className="face";
+				f.style.transform="rotateY("+(i*45)+"deg) translateZ("+R+"px)";
+				f.innerHTML='<div><div class="n">0'+(i+1)+'</div><h3>'+a[0]+'</h3></div><span>'+a[1]+'</span><p>'+a[2]+'</p>';ring.appendChild(f)});
+			rs.addEventListener("pointerdown",function(e){drag=true;lx=e.clientX;rs.style.cursor="grabbing"});
+			addEventListener("pointerup",function(){drag=false;rs.style.cursor="grab"});
+			addEventListener("pointermove",function(e){if(drag){rot+=(e.clientX-lx)*.3;lx=e.clientX}});
+			rs.addEventListener("pointerenter",function(){hov=true});rs.addEventListener("pointerleave",function(){hov=false});
+			(function spin(){if(!drag&&!hov&&!reduce)rot+=.12;ring.style.setProperty("--rot",rot+"deg");requestAnimationFrame(spin)})();
+			// hero panes drift with scroll
+			var pa=document.querySelector(".pane.a"),pb=document.querySelector(".pane.b");
+			if(!reduce)addEventListener("scroll",function(){var y=Math.min(scrollY,900);
+				pa.style.transform="translateZ(60px) translateY("+(-y*.12)+"px)";
+				pb.style.transform="translateZ(-30px) translateY("+(y*.1)+"px)"},{passive:true});
+			// noise simulation
+			var cv=document.getElementById("cv"),cx=cv.getContext("2d"),mode=0,N=10;
+			var rng=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
+			var data=[];
+			function gen(){var r=rng(mode?7:21),g=function(){var u=1-r(),v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)},eff=mode?0.15:0,cs=0,cq=0;data=[];
+				for(var i=1;i<=10000;i++){var x=eff+g();cs+=x;cq+=x*x;var m=cs/i,sd=i>1?Math.sqrt(Math.max(0,(cq-i*m*m)/(i-1))):1;data.push([m,1.96*sd/Math.sqrt(i)])}}
+			function nFrom(v){return Math.max(1,Math.round(Math.pow(10,v/25)))}
+			function draw(){var W=cv.width,H=cv.height,pad=34,ymax=1.6;cx.clearRect(0,0,W,H);
+				var Y=function(v){return H/2-(v/ymax)*(H/2-pad)};
+				cx.strokeStyle="rgba(239,232,218,.12)";cx.fillStyle="#9b9384";cx.font="11px JetBrains Mono, monospace";
+				[-1,-.5,0,.5,1].forEach(function(v){cx.beginPath();cx.moveTo(pad,Y(v));cx.lineTo(W-10,Y(v));cx.stroke();cx.fillText(v.toFixed(1),4,Y(v)+4)});
+				cx.strokeStyle="rgba(239,232,218,.5)";cx.beginPath();cx.moveTo(pad,Y(0));cx.lineTo(W-10,Y(0));cx.stroke();
+				var X=function(i){return pad+Math.log10(i)/4*(W-pad-14)};
+				cx.fillStyle="rgba(255,90,31,.18)";cx.beginPath();
+				for(var i=1;i<=N;i++){var p=data[i-1];cx.lineTo(X(i),Y(p[0]+p[1]))}
+				for(var i=N;i>=1;i--){var p=data[i-1];cx.lineTo(X(i),Y(p[0]-p[1]))}
+				cx.closePath();cx.fill();
+				cx.strokeStyle="#ff5a1f";cx.lineWidth=2;cx.beginPath();
+				for(var i=1;i<=N;i++){var p=data[i-1];i==1?cx.moveTo(X(i),Y(p[0])):cx.lineTo(X(i),Y(p[0]))}cx.stroke();cx.lineWidth=1;
+				cx.fillStyle="#9b9384";[1,10,100,1000,10000].forEach(function(t){cx.fillText(t>=1000?(t/1000)+"k":t,X(t)-8,H-8)});
+				var p=data[N-1],lo=p[0]-p[1],hi=p[0]+p[1];
+				document.getElementById("nout").textContent=N.toLocaleString();
+				document.getElementById("nread").textContent="gap "+(p[0]>=0?"+":"")+p[0].toFixed(2)+"  ·  95% range "+lo.toFixed(2)+" to "+hi.toFixed(2)+(lo>0||hi<0?"  ·  clearly not zero":"  ·  can't rule out zero")}
+			var rng2=document.getElementById("nrng");
+			function upd(){N=nFrom(+rng2.value);draw()}
+			rng2.addEventListener("input",upd);
+			[["t0",0],["t1",1]].forEach(function(t){document.getElementById(t[0]).addEventListener("click",function(){mode=t[1];document.getElementById("t0").classList.toggle("on",!mode);document.getElementById("t1").classList.toggle("on",!!mode);gen();draw()})});
+			gen();upd();
+			var played=false;new IntersectionObserver(function(es,o){if(es[0].isIntersecting&&!played){played=true;o.disconnect();if(reduce){rng2.value=100;upd();return}
+				var v=0;(function step(){v+=.7;rng2.value=Math.min(100,v);upd();if(v<100)requestAnimationFrame(step)})()}},{threshold:.5}).observe(document.querySelector(".simbox"));
 			// reveal
 			var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
 			document.querySelectorAll(".rv").forEach(function(e,i){e.style.transitionDelay=(i%3)*90+"ms";io.observe(e)});
