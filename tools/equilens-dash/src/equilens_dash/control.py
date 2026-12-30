@@ -1,0 +1,105 @@
+"""Start / stop / resume runner processes started *from this machine*.
+
+Resume is just start: ``equilens.bench.run`` skips item ids already in raw.jsonl.
+Only processes recorded in ``<root>/.equilens-dash/procs.json`` can be stopped, so
+we never kill something we did not launch.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from .scan import STATE_DIR
+
+
+def _safe(model: str) -> str:
+    return model.replace(":", "_").replace("/", "_")
+
+
+def _procs_file(root: Path) -> Path:
+    return Path(root) / STATE_DIR / "procs.json"
+
+
+def _load(root: Path) -> dict:
+    try:
+        return json.loads(_procs_file(root).read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def _save(root: Path, d: dict) -> None:
+    p = _procs_file(root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(d, indent=2), encoding="utf-8")
+
+
+def alive(pid: int) -> bool:
+    try:
+        import psutil
+
+        return psutil.pid_exists(pid) and psutil.Process(pid).status() != psutil.STATUS_ZOMBIE
+    except ImportError:
+        pass
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    try:  # reaped zombie check on Linux
+        return "Z" not in Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
+    except Exception:
+        return True
+
+
+def running(root: Path) -> dict:
+    d = {m: p for m, p in _load(root).items() if alive(p["pid"])}
+    if d != _load(root):
+        _save(root, d)
+    return d
+
+
+def start(root: str | Path, model: str, kind: str = "chat_logprob", categories: list[str] | None = None,
+          tasks: list[str] | None = None, limit: int | None = None, url: str | None = None,
+          mirror: str | None = None, python: str | None = None) -> dict:
+    root = Path(root)
+    procs = running(root)
+    if model in procs:
+        return {"ok": False, "error": f"{model} already running (pid {procs[model]['pid']})"}
+    cmd = [python or sys.executable, "-m", "equilens.bench.run", "--model", model, "--kind", kind, "--out", str(root)]
+    for flag, val in (("--categories", categories), ("--tasks", tasks)):
+        if val:
+            cmd += [flag, *val]
+    for flag, val in (("--limit", limit), ("--url", url), ("--mirror", mirror)):
+        if val:
+            cmd += [flag, str(val)]
+    logdir = root / STATE_DIR / "logs"
+    logdir.mkdir(parents=True, exist_ok=True)
+    log = open(logdir / f"{_safe(model)}.log", "ab")
+    kw = {"creationflags": 0x00000008 | 0x00000200} if os.name == "nt" else {"start_new_session": True}
+    try:
+        p = subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, **kw)
+    except OSError as e:
+        return {"ok": False, "error": str(e)}
+    procs[model] = {"pid": p.pid, "cmd": cmd, "started": time.time()}
+    _save(root, procs)
+    return {"ok": True, "pid": p.pid, "cmd": " ".join(cmd)}
+
+
+def stop(root: str | Path, model: str) -> dict:
+    root = Path(root)
+    procs = running(root)
+    if model not in procs:
+        return {"ok": False, "error": f"{model} was not started by this dashboard (or already exited)"}
+    pid = procs[model]["pid"]
+    try:
+        os.kill(pid, signal.SIGTERM)
+    except OSError as e:
+        return {"ok": False, "error": str(e)}
+    procs.pop(model)
+    _save(root, procs)
+    return {"ok": True, "stopped_pid": pid, "note": "progress is kept; use resume_run to continue"}
