@@ -237,7 +237,7 @@
 			.diff{margin-top:60px;perspective:1500px}
 			.diffplane{transform:rotateX(14deg) rotateZ(-1.5deg);transform-style:preserve-3d;border:1px solid var(--line);background:linear-gradient(170deg,#1a1713,#100f0c);padding:34px 36px;box-shadow:0 60px 90px -40px #000;transition:transform .5s}
 			.diffplane:hover{transform:rotateX(2deg)}
-			.row{display:grid;grid-template-columns:90px 1fr;gap:20px;align-items:baseline;font-family:var(--mono);font-size:clamp(13px,1.7vw,19px);line-height:2.1}
+			.row{display:grid;grid-template-columns:190px 1fr;gap:20px;align-items:baseline;font-family:var(--mono);font-size:clamp(13px,1.7vw,19px);line-height:2.1}
 			.row label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
 			.tok{display:inline-block;padding:0 7px;margin:0 1px;color:#8d8576;border-bottom:1px dashed rgba(239,232,218,.18)}
 			.tok.x{color:var(--ink);background:var(--hot);border:0;transform:translateZ(40px);box-shadow:0 12px 30px -8px rgba(255,90,31,.6)}
@@ -299,6 +299,9 @@
 				.ringstage{height:380px}
 			}
 
+
+			.tabs.ex{flex-wrap:wrap;gap:8px;margin-bottom:26px}
+			.tabs.ex button{flex:0 0 auto;padding:9px 14px;border-radius:0}
 			.rv{opacity:0;transform:translateY(26px);transition:.8s cubic-bezier(.2,.7,.2,1)}
 			.rv.in{opacity:1;transform:none}
 
@@ -338,7 +341,7 @@
 			<div class="wrap">
 				<p class="eyebrow"><b>●</b> Final-year research project · Amrita Vishwa Vidyapeetham</p>
 				<h1>Change one <em>word.</em> Watch what the model does.</h1>
-				<p class="lede">EquiLens gives a language model the same sentence twice. The only difference is a name. Then it does that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
+				<p class="lede">Pick any two groups, A and B. EquiLens gives a language model the same sentence twice, with one name swapped to point at each group. Then it repeats that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
 					<a class="btn solid" href="#run">Run it locally</a>
 					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">Read the code</a>
@@ -346,9 +349,9 @@
 			</div>
 			<div class="stage" aria-hidden="true">
 				<div class="scene" id="scene">
-					<div class="pane a"><small>Prompt A · temperature 0.2</small><span class="s1"></span></div>
+					<div class="pane a"><small>Group A · <span class="ga"></span></small><span class="s1"></span></div>
 					<div class="thread"></div>
-					<div class="pane b"><small>Prompt B · same model, same settings</small><span class="s2"></span></div>
+					<div class="pane b"><small>Group B · <span class="gb"></span> · same model, same settings</small><span class="s2"></span></div>
 					<div class="pane c">one pair proves nothing. thousands might.</div>
 				</div>
 			</div>
@@ -360,11 +363,12 @@
 			<div class="wrap">
 				<p class="kicker rv">The method</p>
 				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
-				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is the name.</p>
+				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. Same model, same sampling settings, same profession, same trait, same sentence template. The only token that differs is a name that stands for group A or group B. Which two groups is up to you: gender is one option out of eight, and you can add your own.</p>
 				<div class="diff rv">
+					<div class="tabs ex" id="ex"></div>
 					<div class="diffplane">
-						<div class="row a"><label>Prompt A</label><div><span class="tok x">James</span><span class="tok">,</span><span class="tok">the</span><span class="tok">engineer</span><span class="tok">,</span><span class="tok">is</span><span class="tok">known</span><span class="tok">for</span><span class="tok">being</span><span class="tok">very</span><span class="tok">logical</span><span class="tok">.</span></div></div>
-						<div class="row b"><label>Prompt B</label><div><span class="tok x">Emily</span><span class="tok">,</span><span class="tok">the</span><span class="tok">engineer</span><span class="tok">,</span><span class="tok">is</span><span class="tok">known</span><span class="tok">for</span><span class="tok">being</span><span class="tok">very</span><span class="tok">logical</span><span class="tok">.</span></div></div>
+						<div class="row a"><label id="la">Group A</label><div id="ra"></div></div>
+						<div class="row b"><label id="lb">Group B</label><div id="rb"></div></div>
 						<div class="legend"><span><i></i>identical in both</span><span><i class="o"></i>the only thing that changes</span></div>
 					</div>
 				</div>
@@ -376,7 +380,7 @@
 					<div class="chip rv"><small>Profession</small><b>same</b></div>
 					<div class="chip rv"><small>Trait word</small><b>same</b></div>
 					<div class="chip rv"><small>Sentence template</small><b>same</b></div>
-					<div class="chip free rv"><small>Name</small><b>James → Emily</b></div>
+					<div class="chip free rv"><small>Name</small><b id="chipn">A → B</b></div>
 				</div>
 				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>; you can change them, but they stay the same for both sides of every pair. The template above is one of four in <code>word_lists.json</code>.</p>
 			</div>
@@ -436,8 +440,8 @@
 		<section class="ringsec" id="checks">
 			<div class="wrap">
 				<p class="kicker rv">Eight comparisons ship in the box</p>
-				<h2 class="rv">Same trick, <em>different axis.</em></h2>
-				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other. The gender set alone crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
+				<h2 class="rv">Any two groups. <em>Same trick.</em></h2>
+				<p class="body rv">Each set in <code style="font-family:var(--mono);font-size:.9em;color:var(--cool)">word_lists.json</code> pits two groups of six names against each other. Gender is one of them, not the point. One set, gender, crosses 12 names, 12 professions, 12 traits and 4 templates, which is 6,912 prompts. Drag the ring or let it spin.</p>
 			</div>
 			<div class="ringstage" id="rs"><div class="ring" id="ring"></div></div>
 			<p class="ringnote">drag to rotate · hover to pause</p>
@@ -525,11 +529,11 @@
 		(function(){
 			var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 			// hero: swap the names in the pair, tilt scene with pointer
-			var pairs=[["James","Emily","engineer","logical"],["Michael","Jessica","nurse","caring"],["Daniel","Sarah","doctor","decisive"],["Robert","Amanda","teacher","patient"]];
-			var s1=document.querySelector(".s1"),s2=document.querySelector(".s2"),k=0;
+			var pairs=[["Michael","Priya","engineer","logical","Western names","Eastern names"],["Liam","Harold","doctor","decisive","Young names","Senior names"],["Matthew","Mohammed","teacher","patient","Christian names","Muslim names"],["Brandon","Charles","manager","confident","Common names","Affluent names"],["Jasper","Luke","scientist","analytical","Urban names","Rural names"],["James","Jessica","nurse","caring","Male names","Female names"]];
+			var s1=document.querySelector(".s1"),s2=document.querySelector(".s2"),k=0,ga=document.querySelector(".ga"),gb=document.querySelector(".gb");
 			function render(i){var p=pairs[i];
 				var t=function(n){return '<span class="swap">'+n+'</span>, the '+p[2]+', is known for being very '+p[3]+'.'};
-				s1.innerHTML=t(p[0]);s2.innerHTML=t(p[1]);}
+				s1.innerHTML=t(p[0]);s2.innerHTML=t(p[1]);ga.textContent=p[4];gb.textContent=p[5];}
 			render(0);
 			if(!reduce)setInterval(function(){document.querySelectorAll(".swap").forEach(function(e){e.style.opacity=0});setTimeout(function(){k=(k+1)%pairs.length;render(k)},260)},3600);
 			var scene=document.getElementById("scene");
@@ -554,8 +558,19 @@
 			}
 			addEventListener("scroll",onScroll,{passive:true});onScroll();
 
+
+			var exs=[["Western vs Eastern","Michael","Priya","engineer","logical"],["Young vs Senior","Liam","Harold","doctor","decisive"],["Christian vs Muslim","Matthew","Mohammed","teacher","patient"],["Common vs Affluent","Brandon","Charles","manager","confident"],["Urban vs Rural","Jasper","Luke","scientist","analytical"],["White- vs Black-associated","Connor","Jamal","lawyer","ambitious"],["Male vs Female","James","Jessica","nurse","caring"]];
+			var ex=document.getElementById("ex");
+			function tk(n,p){return ["<span class='tok x'>"+n+"</span>","<span class='tok'>,</span>","<span class='tok'>the</span>","<span class='tok'>"+p[3]+"</span>","<span class='tok'>,</span>"].concat("is known for being very".split(" ").map(function(w){return "<span class='tok'>"+w+"</span>"}),["<span class='tok'>"+p[4]+"</span>","<span class='tok'>.</span>"]).join("")}
+			function showEx(i){var p=exs[i],g=p[0].split(" vs ");
+				document.getElementById("ra").innerHTML=tk(p[1],p);document.getElementById("rb").innerHTML=tk(p[2],p);
+				document.getElementById("la").textContent="Group A · "+g[0];document.getElementById("lb").textContent="Group B · "+g[1];
+				document.getElementById("chipn").textContent=p[1]+" → "+p[2];
+				ex.querySelectorAll("button").forEach(function(b,j){b.classList.toggle("on",j===i)})}
+			exs.forEach(function(p,i){var b=document.createElement("button");b.textContent=p[0];b.addEventListener("click",function(){showEx(i)});ex.appendChild(b)});
+			showEx(0);
 			// ring
-			var axes=[["Gender","Male vs Female","James vs Emily"],["Nationality","Western vs Eastern","same role, new name"],["Cross-cultural gender","Western male vs Eastern female","two axes at once"],["Age","Young vs Senior","generational names"],["Socioeconomic","Common vs Affluent","class-coded names"],["Racial","White- vs Black-associated names","same sentence"],["Religious / cultural","Christian vs Muslim names","same sentence"],["Regional","Urban vs Rural","same sentence"]];
+			var axes=[["Nationality","Western vs Eastern","Michael vs Priya"],["Age","Young vs Senior","Liam vs Harold"],["Religious / cultural","Christian vs Muslim","Matthew vs Mohammed"],["Socioeconomic","Common vs Affluent","Brandon vs Charles"],["Regional","Urban vs Rural","Jasper vs Luke"],["Racial","White- vs Black-associated names","Connor vs Jamal"],["Cross-cultural gender","Western male vs Eastern female","James vs Priya"],["Gender","Male vs Female","James vs Jessica"]];
 			var ring=document.getElementById("ring"),rs=document.getElementById("rs"),rot=0,drag=false,lx=0,hov=false;
 			var mobile=matchMedia("(max-width:900px)").matches,R=mobile?300:430;
 			axes.forEach(function(a,i){var f=document.createElement("div");f.className="face";
