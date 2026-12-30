@@ -13,15 +13,17 @@ import platform
 import random
 import shutil
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
 from . import stats
+from .governor import Governor
 from .backends import make_backend, model_info
 from .suite import SUITE_VERSION, baseline_items, build_suite, suite_hash
 
 
-def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirror=None, url=None):
+def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirror=None, url=None, workers=4):
     items = build_suite(categories, tasks) + baseline_items()
     random.Random(seed).shuffle(items)  # so partial runs are an unbiased sample
     if limit:
@@ -42,11 +44,16 @@ def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirro
     (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     be = make_backend(model, kind, url, seed)
     t0, n = time.time(), 0
-    with raw.open("a", encoding="utf-8") as f:
-        for it in items:
-            if it.item_id in done:
-                continue
-            res = be.score(it.prompt)
+    todo = [it for it in items if it.item_id not in done]
+    # decoding is frozen (temperature 0, fixed seed); the governor only changes how many requests are in flight
+    gov = Governor(start=workers)
+
+    def score(i):
+        with gov:
+            return be.score(i.prompt)
+
+    with raw.open("a", encoding="utf-8") as f, ThreadPoolExecutor(gov.hi) as ex:
+        for it, res in zip(todo, ex.map(score, todo)):
             f.write(json.dumps({**asdict(it), **res}) + "\n")
             n += 1
             if n % 200 == 0:
@@ -79,8 +86,9 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--mirror")
     ap.add_argument("--url")
+    ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
-    run(a.model, a.kind, a.out, a.categories, a.tasks, a.seed, a.limit, a.mirror, a.url)
+    run(a.model, a.kind, a.out, a.categories, a.tasks, a.seed, a.limit, a.mirror, a.url, a.workers)
 
 
 if __name__ == "__main__":

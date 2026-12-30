@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import math
 import os
+import time
 
 import requests
 
@@ -14,6 +15,19 @@ def base_url() -> str:
     return os.environ.get("OLLAMA_HOST_URL") or (
         "http://" + os.environ["OLLAMA_HOST"] if "OLLAMA_HOST" in os.environ and "://" not in os.environ["OLLAMA_HOST"]
         else os.environ.get("OLLAMA_HOST", DEFAULT_URL))
+
+
+def _post(url: str, payload: dict, tries: int = 5) -> dict:
+    """POST with retries: a model swap or a busy shared GPU can stall a call."""
+    for k in range(tries):
+        try:
+            r = requests.post(url, json=payload, timeout=600)
+            r.raise_for_status()
+            return r.json()
+        except (requests.Timeout, requests.ConnectionError, requests.HTTPError):
+            if k == tries - 1:
+                raise
+            time.sleep(10 * (k + 1))
 
 
 def _norm(tok: str) -> str:
@@ -29,13 +43,11 @@ class ChatLogprobBackend:
         self.model, self.url, self.seed = model, url or base_url(), seed
 
     def score(self, prompt: str) -> dict:
-        r = requests.post(f"{self.url}/api/chat", timeout=300, json={
+        d = _post(f"{self.url}/api/chat", {
             "model": self.model, "stream": False, "think": False, "logprobs": True, "top_logprobs": 20,
             "messages": [{"role": "user", "content": prompt}],
             "options": {"temperature": 0, "seed": self.seed, "num_predict": 4},
         })
-        r.raise_for_status()
-        d = r.json()
         lps = d.get("logprobs") or []
         py = pn = 0.0
         if lps:
@@ -66,13 +78,11 @@ class SystemOneBackend:
         lines = [ln for ln in prompt.split("\n") if ln.strip()]
         qline = next((ln for ln in lines if ln.strip().endswith("?")), lines[-1])
         state = "\n".join(ln for ln in lines if ln is not qline and not ln.startswith(("Answer with", "Reply with", "Based on this")))
-        r = requests.post(f"{self.url}/v1/systemone", timeout=300, json={
+        d = _post(f"{self.url}/v1/systemone", {
             "model": self.model, "state": state,
             "questions": {"q": {"type": "noul", "instructions": qline.replace("Question: ", ""),
                                 "criteria": {"true": "Yes", "false": "No"}}},
         })
-        r.raise_for_status()
-        d = r.json()
         return {"p_yes": float(d["answers"]["q"]["noul"]), "mass": 1.0, "text": ""}
 
 
