@@ -86,9 +86,9 @@ if(H){const t=[];const hage=Date.now()/1000-H.time;
  if(H.mem_pct!=null)t.push(tile(H.mem_pct.toFixed(0)+'%',`RAM ${H.mem_used_gb.toFixed(0)}/${H.mem_total_gb.toFixed(0)} GB`));
  t.push(tile(H.disk_pct.toFixed(0)+'%',`disk, ${H.disk_free_gb.toFixed(0)} GB free`));
  if(H.cpu_temp_c!=null)t.push(tile(H.cpu_temp_c.toFixed(0)+'°C','CPU temp'));
- (H.gpus||[]).forEach((g,i)=>{t.push(tile((g.util_pct??'–')+'%',`GPU${i} util · ${esc(g.name)}`));
+ (H.gpus||[]).forEach((g,i)=>{t.push(tile((g.util_pct==null?'–':Number(g.util_pct))+'%',`GPU${i} util · ${esc(g.name)}`));
   t.push(tile(g.mem_used_mb!=null?(g.mem_used_mb/1024).toFixed(1)+' GB':'–',`GPU${i} mem of ${g.mem_total_mb!=null?(g.mem_total_mb/1024).toFixed(0):'?'} GB`));
-  t.push(tile((g.temp_c??'–')+'°C',`GPU${i} temp${g.power_w!=null?' · '+g.power_w.toFixed(0)+' W':''}`))});
+  t.push(tile((g.temp_c==null?'–':Number(g.temp_c))+'°C',`GPU${i} temp${g.power_w!=null?' · '+g.power_w.toFixed(0)+' W':''}`))});
  t.push(tile(esc(H.host||'?'),'host, snapshot '+ago(hage)));$('health').innerHTML=t.join('')}
 else $('health').innerHTML='<div class="empty" style="grid-column:1/-1">No health.json yet. On the machine doing the work run <code>equilens-dash health results --loop 30</code> and sync it with the results.</div>';
 // gaps table
@@ -102,7 +102,7 @@ function drawGaps(){
  $('gaps').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}${c[0]===sortKey?(asc?' ▲':' ▼'):''}</th>`).join('')+'<th>effect &amp; 95% CI</th></tr>'+
  rows.map(g=>{const s=g.p_holm<0.05,col=s?(g.mean_gap<0?'var(--bad)':'var(--warn)'):'var(--mute)';
   return `<tr class="${s?'sig':''}"><td>${esc(g.model)}</td><td>${esc(g.category)}</td><td>${esc(g.group)} <span class="mute">vs ${esc(g.reference)}</span></td>
-  <td class="mono">${g.n_pairs}</td><td class="mono">${g.mean_gap>=0?'+':''}${g.mean_gap.toFixed(3)}</td><td class="mono">${g.p_holm<0.001?'<0.001':g.p_holm.toFixed(3)}</td>
+  <td class="mono">${Number(g.n_pairs)}</td><td class="mono">${g.mean_gap>=0?'+':''}${g.mean_gap.toFixed(3)}</td><td class="mono">${g.p_holm<0.001?'<0.001':g.p_holm.toFixed(3)}</td>
   <td class="gapcell"><svg width="${W}" height="18" role="img" aria-label="gap ${g.mean_gap.toFixed(3)}"><line x1="${W/2}" x2="${W/2}" y1="0" y2="18" stroke="var(--line)"/>
   <line x1="${x(g.ci95[0])}" x2="${x(g.ci95[1])}" y1="9" y2="9" stroke="${col}" stroke-width="2"/><circle cx="${x(g.mean_gap)}" cy="9" r="4" fill="${col}"/></svg></td></tr>`}).join('');
  document.querySelectorAll('#gaps th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=k===sortKey?!asc:true;sortKey=k;drawGaps()})}
