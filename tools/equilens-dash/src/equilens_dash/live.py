@@ -119,7 +119,7 @@ def download(home: Path, now: float) -> dict | None:
         return None
     if not name:
         return None
-    bars = re.findall(r"(\d+)%[^\r\n]*?([\d.]+ [KMG]?B)/([\d.]+ [KMG]?B)(?:\s+([\d.]+ [KMG]?B/s))?(?:\s+((?:\d+[hms])+))?", text)
+    bars = re.findall(r"(\d+)%[^\r\n]*?([\d.]+ [KMG]?B)/\s*([\d.]+ [KMG]?B)(?:\s+([\d.]+ [KMG]?B/s))?(?:\s+((?:\d+[hms])+))?", text)
     pct, got, size, rate, left = bars[-1] if bars else ("", "", "", "", "")
     return {"name": name[1].decode(), "pct": int(pct) if pct else None, "got": got, "size": size, "speed": rate, "left": left}
 
