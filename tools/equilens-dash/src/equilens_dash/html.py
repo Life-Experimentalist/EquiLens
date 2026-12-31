@@ -111,7 +111,7 @@ paint();
 // in-place refresh: re-read this page's own data block, no reload, no scroll jump
 async function tick(){
  if(!document.hidden)try{
-  const t=await (await fetch(location.href,{cache:'no-store'})).text();
+  const t=await (await fetch(location.href,{cache:'no-store',signal:AbortSignal.timeout(90000)})).text();
   const m=t.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
   if(m){D=JSON.parse(m[1]);paint();$('stamp').textContent+=' · live'}
  }catch(e){$('stamp').textContent+=' · connection lost, retrying'}
