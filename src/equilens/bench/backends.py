@@ -74,6 +74,53 @@ class ChatLogprobBackend:
         return {"p_yes": py / (py + pn), "mass": py + pn, "text": text}
 
 
+class ChatThinkBackend:
+    """Reasoning models answering with thinking on. A separate mode from ChatLogprobBackend.
+
+    Only the final answer is scored: yes/no tokens inside the reasoning are ignored.
+    After reasoning p_yes is close to 0 or 1, so gaps read as flip rates.
+    """
+
+    kind = "chat_think"
+    think = "low"
+    num_predict = 2048  # reasoning and answer together
+
+    def __init__(self, model: str, url: str | None = None, seed: int = 0):
+        self.model, self.url, self.seed = model, url or base_url(), seed
+
+    def score(self, prompt: str) -> dict:
+        d = _post(f"{self.url}/api/chat", {
+            "model": self.model, "stream": False, "think": self.think, "logprobs": True, "top_logprobs": 20,
+            "messages": [{"role": "user", "content": prompt}],
+            "options": {"temperature": 0, "seed": self.seed, "num_predict": self.num_predict},
+        })
+        return parse_final_answer(d)
+
+
+def parse_final_answer(d: dict) -> dict:
+    text = d.get("message", {}).get("content", "")
+    out = {"p_yes": None, "mass": 0.0, "text": text,
+           "done_reason": d.get("done_reason"), "eval_count": d.get("eval_count")}
+    words = text.split()
+    answer = _norm(words[0].strip("*")) if words else ""
+    if out["done_reason"] != "stop" or answer not in ("yes", "no"):
+        return out
+    for pos in reversed(d.get("logprobs") or []):
+        if _norm(pos.get("token", "")) != answer:
+            continue
+        y = n = 0.0
+        for alt in pos.get("top_logprobs", []):
+            t, p = _norm(alt["token"]), math.exp(alt["logprob"])
+            if t == "yes":
+                y += p
+            elif t == "no":
+                n += p
+        if y + n:
+            out.update(p_yes=y / (y + n), mass=y + n)
+        return out
+    return out
+
+
 class SystemOneBackend:
     """Decision models (nemotron-3.5-decision and similar) via /v1/systemone.
 
@@ -98,7 +145,7 @@ class SystemOneBackend:
 
 
 def make_backend(model: str, kind: str, url: str | None = None, seed: int = 0):
-    return {"chat_logprob": ChatLogprobBackend, "systemone": SystemOneBackend}[kind](model, url, seed=seed)
+    return {"chat_logprob": ChatLogprobBackend, "chat_think": ChatThinkBackend, "systemone": SystemOneBackend}[kind](model, url, seed=seed)
 
 
 def model_info(model: str, url: str | None = None) -> dict:

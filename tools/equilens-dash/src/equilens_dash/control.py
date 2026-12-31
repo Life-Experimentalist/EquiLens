@@ -83,7 +83,7 @@ def start(root: str | Path, model: str, kind: str = "chat_logprob", categories: 
                 or u.fragment or u.path not in ("", "/") or re.search(r"[\s\\@?#\x00-\x1f]", url)):
             return {"ok": False, "error": "invalid url"}
         url = f"{u.scheme}://{u.netloc}"
-    if kind not in ("chat_logprob", "systemone"):
+    if kind not in ("chat_logprob", "chat_think", "systemone"):
         return {"ok": False, "error": f"invalid kind {kind!r}"}
     for flag, val in (("--categories", categories), ("--tasks", tasks)):
         if val and not (isinstance(val, list) and all(isinstance(v, str) and _NAME.match(v) for v in val)):

@@ -48,6 +48,7 @@ def analyse(rows: list[dict]) -> dict:
     consistency check (yes_fav vs yes_unfav should agree) and a sanity check
     that the model responds to qualifications at all.
     """
+    total = len(rows)
     rows = [r for r in rows if r.get("p_yes") is not None]
     fav = defaultdict(lambda: defaultdict(list))  # (cat, group) -> scenario|polarity -> [scores]
     for r in rows:
@@ -84,5 +85,5 @@ def analyse(rows: list[dict]) -> dict:
         "polarity_agreement": float(np.mean(agree)) if agree else None,
         "baseline_favourable_by_profile": {k: float(np.mean(v)) for k, v in prof.items()},
         "n_scored": len(rows),
-        "n_unscored": 0,
+        "n_unscored": total - len(rows),
     }

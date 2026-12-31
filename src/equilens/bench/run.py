@@ -28,7 +28,9 @@ def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirro
     random.Random(seed).shuffle(items)  # so partial runs are an unbiased sample
     if limit:
         items = items[:limit]
-    run_dir = Path(out) / model.replace(":", "_").replace("/", "_")
+    # reasoning runs get their own folder so they never resume from, or mix with, direct-answer runs
+    mode = "__think-low" if kind == "chat_think" else ""
+    run_dir = Path(out) / (model.replace(":", "_").replace("/", "_") + mode)
     run_dir.mkdir(parents=True, exist_ok=True)
     raw = run_dir / "raw.jsonl"
     done = set()
@@ -41,8 +43,10 @@ def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirro
     manifest = {"model": model_info(model, url), "kind": kind, "seed": seed, "suite_version": SUITE_VERSION,
                 "suite_hash": suite_hash(items), "n_items": len(items), "categories": categories, "tasks": tasks,
                 "host": platform.node(), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
-    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     be = make_backend(model, kind, url, seed)
+    manifest["decoding"] = {"temperature": 0, "seed": seed, "think": getattr(be, "think", None),
+                            "num_predict": getattr(be, "num_predict", None)}
+    (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     t0, n = time.time(), 0
     todo = [it for it in items if it.item_id not in done]
     # decoding is frozen (temperature 0, fixed seed); the governor only changes how many requests are in flight
@@ -78,7 +82,7 @@ def _sync(run_dir: Path, mirror):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
-    ap.add_argument("--kind", default="chat_logprob", choices=["chat_logprob", "systemone"])
+    ap.add_argument("--kind", default="chat_logprob", choices=["chat_logprob", "chat_think", "systemone"])
     ap.add_argument("--out", default="results/runs")
     ap.add_argument("--categories", nargs="*")
     ap.add_argument("--tasks", nargs="*")
