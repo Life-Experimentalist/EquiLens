@@ -32,4 +32,4 @@ def handler(page: Path):
 
 
 if __name__ == "__main__":
-    ThreadingHTTPServer((sys.argv[3] if len(sys.argv) > 3 else "0.0.0.0", int(sys.argv[2])), handler(Path(sys.argv[1]))).serve_forever()
+    ThreadingHTTPServer((sys.argv[3] if len(sys.argv) > 3 else "127.0.0.1", int(sys.argv[2])), handler(Path(sys.argv[1]))).serve_forever()
