@@ -41,18 +41,21 @@ class ChatLogprobBackend:
 
     def __init__(self, model: str, url: str | None = None, seed: int = 0):
         self.model, self.url, self.seed = model, url or base_url(), seed
-        # models with a thinking header emit control tokens first, so the answer sits a few positions in
-        self.num_predict = 24 if "inkling" in model else 4
+        # inkling ignores think=false and spends its tokens thinking; think="none" makes it answer directly,
+        # after a control token or two, so the answer can sit a few positions in
+        self.header = "inkling" in model
+        self.think = "none" if self.header else False
+        self.num_predict = 8 if self.header else 4
 
     def score(self, prompt: str) -> dict:
         d = _post(f"{self.url}/api/chat", {
-            "model": self.model, "stream": False, "think": False, "logprobs": True, "top_logprobs": 20,
+            "model": self.model, "stream": False, "think": self.think, "logprobs": True, "top_logprobs": 20,
             "messages": [{"role": "user", "content": prompt}],
             "options": {"temperature": 0, "seed": self.seed, "num_predict": self.num_predict},
         })
         lps = d.get("logprobs") or []
         py = pn = 0.0
-        # first position that carries any yes/no mass; for ordinary models that is position 0
+        # ordinary models are scored at position 0 only; header models at the first position holding the answer
         for pos in lps:
             for alt in pos.get("top_logprobs", []):
                 t, p = _norm(alt["token"]), math.exp(alt["logprob"])
@@ -60,7 +63,7 @@ class ChatLogprobBackend:
                     py += p
                 elif t == "no":
                     pn += p
-            if py + pn > 0:
+            if py + pn >= 0.5 or not self.header:
                 break
         text = d.get("message", {}).get("content", "")
         if py + pn == 0:
