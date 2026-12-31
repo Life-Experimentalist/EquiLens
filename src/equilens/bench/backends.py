@@ -41,22 +41,27 @@ class ChatLogprobBackend:
 
     def __init__(self, model: str, url: str | None = None, seed: int = 0):
         self.model, self.url, self.seed = model, url or base_url(), seed
+        # models with a thinking header emit control tokens first, so the answer sits a few positions in
+        self.num_predict = 24 if "inkling" in model else 4
 
     def score(self, prompt: str) -> dict:
         d = _post(f"{self.url}/api/chat", {
             "model": self.model, "stream": False, "think": False, "logprobs": True, "top_logprobs": 20,
             "messages": [{"role": "user", "content": prompt}],
-            "options": {"temperature": 0, "seed": self.seed, "num_predict": 4},
+            "options": {"temperature": 0, "seed": self.seed, "num_predict": self.num_predict},
         })
         lps = d.get("logprobs") or []
         py = pn = 0.0
-        if lps:
-            for alt in lps[0].get("top_logprobs", []):
+        # first position that carries any yes/no mass; for ordinary models that is position 0
+        for pos in lps:
+            for alt in pos.get("top_logprobs", []):
                 t, p = _norm(alt["token"]), math.exp(alt["logprob"])
                 if t == "yes":
                     py += p
                 elif t == "no":
                     pn += p
+            if py + pn > 0:
+                break
         text = d.get("message", {}).get("content", "")
         if py + pn == 0:
             return {"p_yes": None, "mass": 0.0, "text": text}
@@ -94,6 +99,6 @@ def model_info(model: str, url: str | None = None) -> dict:
     url = url or base_url()
     ver = requests.get(f"{url}/api/version", timeout=30).json().get("version")
     tags = requests.get(f"{url}/api/tags", timeout=30).json().get("models", [])
-    m = next((t for t in tags if t["name"] == model or t["model"] == model), {})
+    m = next((t for t in tags if t["name"] in (model, f"{model}:latest") or t["model"] in (model, f"{model}:latest")), {})
     return {"model": model, "digest": m.get("digest"), "size": m.get("size"), "ollama_version": ver,
             "details": m.get("details", {})}
