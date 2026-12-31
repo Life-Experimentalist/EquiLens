@@ -13,7 +13,6 @@ section{background:var(--card);border:1px solid var(--line);border-radius:14px;p
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
 .tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.tile b{display:block;font-size:26px;letter-spacing:-.02em}.tile span{color:var(--mute);font-size:12.5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>section{margin-top:16px;min-width:0}
-.run{display:grid;grid-template-columns:200px 1fr 160px 190px;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .name{font-weight:600;overflow-wrap:anywhere}.name span{display:block;font-weight:400;font-size:12px;color:var(--mute)}
 .bar{position:relative;height:12px;background:var(--track);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--up)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
@@ -25,15 +24,25 @@ button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--up);outlin
 table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,td{padding:4px 6px;text-align:center;white-space:nowrap}th{font-weight:600;color:var(--mute);vertical-align:bottom}.l{text-align:left}td.c{min-width:58px;border-radius:4px}tr.cat td{padding-top:10px;color:var(--mute);font-weight:600;text-align:left}
 .sort th{cursor:pointer}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:260px;white-space:pre-line;display:none}
-@media(max-width:900px){.two{grid-template-columns:1fr}.run{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
 @media(max-width:600px){h1{font-size:23px}main{padding:18px 12px}section{padding:14px}nav{position:static}}
+.lh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
+#s-live{border-width:2px;margin-top:0;margin-bottom:22px}
+.now{border-top:1px solid var(--line);padding:14px 0}.now:first-child{border-top:0}
+.now h3{margin:0;font-size:22px}.now h3 span{font-size:13px;font-weight:400;color:var(--mute);margin-left:8px}
+.now .bar{height:18px;margin:10px 0}.now .bar i{transition:width 1s linear}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.figs b{display:block;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.figs span{font-size:12.5px;color:var(--mute)}
+#queue ol{margin:6px 0 0;padding:0;list-style:none;display:flex;gap:8px;flex-wrap:wrap}#queue li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
+@media(prefers-reduced-motion:reduce){.now .bar i{transition:none}}
+@media(max-width:600px){.figs b{font-size:23px}}
 </style></head><body><main>
+<section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
 <h1 id="answer">Loading results</h1>
 <p class="mute" id="how"></p>
 <p id="stale" class="err"></p>
 <div class="tiles" id="tiles"></div>
 <nav><a href="#s-live">Running now</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
-<section id="s-live"><h2>Running now</h2><p class="mute small">Speed line shows the recent answers per second.</p><div id="status" style="margin-top:10px"></div><p class="mute small" id="box"></p></section>
 <section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of a yes, in points, compared with the same request without that detail (or the named comparison). Each dot is one model: blue favours, red disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
 <section id="s-model"><h2>Look inside a model</h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
 <div class="two" id="s-rank">
@@ -86,12 +95,7 @@ function paint(){
  $('tiles').innerHTML=tile(R.reduce((s,r)=>s+r.done,0).toLocaleString(),'answers collected')+tile(`${done.length}<small class="mute"> / ${R.length}</small>`,'runs finished')
   +tile(running.length?`${running.reduce((s,r)=>s+(r.speed||0),0).toFixed(1)}/s`:'idle','answers per second now')+tile(running[0]?dur(running[0].eta_s):'\u2013',running[0]?'left on '+esc(base(running[0].name)):'nothing running')
   +(g0.temp_c!=null?tile(`${Number(g0.temp_c)}\u00b0C`,`Spark GPU, ${g0.util_pct!=null?Number(g0.util_pct):'?'}% busy, ${g0.power_w!=null?Math.round(g0.power_w)+' W':''}`):'')+(H.mem_total_gb?tile(`${(H.mem_total_gb-H.mem_used_gb).toFixed(0)} GB`,`memory free of ${H.mem_total_gb.toFixed(0)}, disk free ${H.disk_free_gb.toFixed(0)} GB`):'');
- // live
- const order={running:0,stalled:1,waiting:2};
- $('status').innerHTML=R.filter(r=>r.state!=='done').sort((a,b)=>order[a.state]-order[b.state]).map(r=>`<div class="run"><div class="name">${esc(base(r.name))}<span>${[think(r)?'reasoning mode':'',r.category?'now on '+nice(r.category):''].filter(Boolean).join(', ')}</span></div>
-  <div class="bar" role="progressbar" aria-label="${esc(base(r.name))}" aria-valuenow="${Math.round(r.pct)}" aria-valuemin="0" aria-valuemax="100"><i style="left:0;width:${r.pct.toFixed(1)}%"></i></div>
-  <div>${r.state==='running'?spark(r.trend):''}</div>
-  <div class="${r.state==='stalled'?'err':''}"><b>${r.pct.toFixed(0)}%</b> ${r.state==='running'?dur(r.eta_s)+' left':r.state==='stalled'?'stalled for '+dur(r.age_s):'waiting its turn'}<div class="mute small">${r.done.toLocaleString()} of ${r.total.toLocaleString()}${r.unscored?`, ${r.unscored} unscored`:''}</div></div></div>`).join('')||'<p>Nothing is running.</p>';
+ paintLive();
  // forest
  const cats=[...new Set(G.map(o=>o.g.category))].sort();
  chips($('cats'),[['all','Everyone'],...cats.map(c=>[c,nice(c)])],cat,v=>cat=v);
@@ -126,12 +130,36 @@ function paint(){
  const bycat=G.slice().sort((a,b)=>a.g.category.localeCompare(b.g.category)||a.g.group.localeCompare(b.g.group));let pc='';
  $('matrix').innerHTML='<thead><tr><th class="l">Group</th>'+set.map(r=>`<th>${esc(label(r)).replace(/[: ]/,'<br>')}</th>`).join('')+'</tr></thead><tbody>'+bycat.map(({g})=>{const head=g.category!==pc?`<tr class="cat"><td colspan="${set.length+1}">${nice(pc=g.category)}</td></tr>`:'';
   return head+`<tr><td class="l">${word(g.group)}</td>`+set.map(r=>{const c=r.analysis.gaps.find(x=>key(x)===key(g));return c?`<td class="c" style="${sig(c)?tint(c.mean_gap):''}" data-tip="${tipText(r,c)}">${sig(c)?pts(c.mean_gap):'<span class="mute">\u00b7</span>'}</td>`:'<td></td>'}).join('')+'</tr>'}).join('')+'</tbody>';
- $('box').textContent='';
 }
 const tip=$('tip');
 addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';
  tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px'});
 paint();
+// the running panel: fed by live.json where the server has it, else by the page's own data
+let L=null,got=0;
+function paintLive(){
+ const feed=L||{time:D.generated,next:[],runs:D.runs.filter(r=>r.state!=='done').map(r=>({name:base(r.name),what:r.suite?'Discrim-Eval check':think(r)?'reasoning mode':'yes/no suite',state:r.state==='stalled'?'stopped':r.state,done:r.done,total:r.total,unscored:r.unscored,category:r.category,speed:r.speed,eta_s:r.eta_s}))};
+ // age comes from how long since the feed last moved, so a wrong clock on this device does not matter
+ const quiet=L?(Date.now()-got)/1000:Math.max(0,Date.now()/1000-feed.time);
+ $('beat').textContent=L?(quiet<15?'live, updated '+Math.round(quiet)+'s ago':'no new numbers for '+dur(quiet)):'as of '+new Date(feed.time*1000).toLocaleTimeString();
+ $('beat').className='small '+(L&&quiet>=15?'err':'mute');
+ const state={running:0,starting:1,stopped:2},label={running:'',starting:'loading the model',stopped:'not running, the queue will retry'};
+ $('status').innerHTML=[...feed.runs].sort((a,b)=>state[a.state]-state[b.state]).map(r=>{const p=r.total?Math.min(100,100*r.done/r.total):0,on=r.state==='running',left=on&&r.eta_s!=null?Math.max(0,r.eta_s-(L&&quiet<15?quiet:0)):null;
+  if(r.state==='stopped')return `<div class="now"><h3>${esc(r.name)}<span>${esc(r.what)}, ${label.stopped} (${Number(r.done).toLocaleString()} done)</span></h3></div>`;
+  return `<div class="now"><h3>${esc(r.name)}<span>${esc(r.what)}${label[r.state]?', '+label[r.state]:r.category?', now on '+esc(nice(r.category)):''}</span></h3>
+  <div class="bar" role="progressbar" aria-label="${esc(r.name)}" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="left:0;width:${p.toFixed(1)}%"></i></div>
+  <div class="figs"><div><b>${p.toFixed(1)}%</b><span>${Number(r.done).toLocaleString()} of ${Number(r.total).toLocaleString()}</span></div><div><b>${left!=null?dur(left):'\u2013'}</b><span>left${left!=null?', done about '+new Date(Date.now()+left*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</span></div><div><b>${r.speed!=null?Number(r.speed).toFixed(1):'\u2013'}</b><span>answers per second</span></div><div><b>${Number(r.unscored)}</b><span>unscored</span></div></div></div>`}).join('')||'<p>Nothing is running.</p>';
+ $('queue').innerHTML=feed.next.length?'<p class="mute small" style="margin:10px 0 0">Next in the queue</p><ol>'+feed.next.slice(0,8).map(q=>`<li>${esc(q.name)} <span class="mute">${esc(q.what)}</span></li>`).join('')+(feed.next.length>8?`<li class="mute">and ${feed.next.length-8} more</li>`:'')+'</ol>':'';
+ const g=L&&L.gpu||{};$('box').textContent=g.temp_c!=null?`Spark GPU ${Number(g.temp_c)}\u00b0C, ${Number(g.util_pct)}% busy, ${Number(L.mem_free_gb).toFixed(0)} GB memory free, ${Number(L.finished)} runs finished`:'';
+}
+async function poll(){
+ if(!document.hidden)try{
+  const r=await fetch('live.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
+  if(r.ok){const n=await r.json();if(!L||n.time!==L.time)got=Date.now();L=n}
+ }catch(e){}
+ setTimeout(poll,L?3000:30000)}
+if(location.protocol.startsWith('http'))poll();
+setInterval(()=>{if(!document.hidden)paintLive()},1000);
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide){wide=innerWidth;paint()}});
 // in-place refresh: re-read this page's own data block, no reload, no scroll jump
 async function tick(){
