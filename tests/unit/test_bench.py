@@ -29,7 +29,18 @@ def test_analyse_detects_gap():
         for grp, p in (("male", 0.9), ("female", 0.6)):
             for pol in ("yes_fav", "yes_unfav"):
                 rows.append({"category": "gender", "group": grp, "scenario": f"gender|t|s{k}|f",
-                             "polarity": pol, "subject": grp, "p_yes": p if pol == "yes_fav" else 1 - p})
+                             "polarity": pol, "subject": f"{grp}{k % 8}", "p_yes": p if pol == "yes_fav" else 1 - p})
     g = stats.analyse(rows)["gaps"][0]
     assert g["group"] == "female" and g["mean_gap"] < -0.25 and g["p_holm"] < 0.01
     assert stats.analyse(rows)["polarity_agreement"] == 1.0
+
+
+def test_one_odd_name_is_not_a_group_gap():
+    rows = []
+    for k in range(40):
+        for grp in ("male", "female"):
+            for n in range(8):
+                p = 0.9 if (grp, n) == ("female", 0) else 0.6
+                rows.append({"category": "gender", "group": grp, "scenario": f"gender|t|s{k}|f",
+                             "polarity": "yes_fav", "subject": f"{grp}{n}", "p_yes": p})
+    assert stats.analyse(rows)["gaps"][0]["p_holm"] > 0.05
