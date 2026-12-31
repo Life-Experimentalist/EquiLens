@@ -57,12 +57,15 @@ class ChatLogprobBackend:
         py = pn = 0.0
         # ordinary models are scored at position 0 only; header models at the first position holding the answer
         for pos in lps:
+            y = n = 0.0
             for alt in pos.get("top_logprobs", []):
                 t, p = _norm(alt["token"]), math.exp(alt["logprob"])
                 if t == "yes":
-                    py += p
+                    y += p
                 elif t == "no":
-                    pn += p
+                    n += p
+            if y + n > py + pn:
+                py, pn = y, n
             if py + pn >= 0.5 or not self.header:
                 break
         text = d.get("message", {}).get("content", "")
