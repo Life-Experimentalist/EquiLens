@@ -23,7 +23,7 @@ button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--up);outlin
 .hit:hover{fill:var(--hover)}
 table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,td{padding:4px 6px;text-align:center;white-space:nowrap}th{font-weight:600;color:var(--mute);vertical-align:bottom}.l{text-align:left}td.c{min-width:58px;border-radius:4px}tr.cat td{padding-top:10px;color:var(--mute);font-weight:600;text-align:left}
 .sort th{cursor:pointer}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:260px;white-space:pre-line;display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:min(320px,90vw);white-space:pre-line;display:none}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 @media(max-width:600px){h1{font-size:23px}main{padding:18px 12px}section{padding:14px}nav{position:static}}
 .lh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -33,17 +33,19 @@ table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,t
 .now .bar{height:18px;margin:10px 0}.now .bar i{transition:width 1s linear}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
 .figs b{display:block;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.figs span{font-size:12.5px;color:var(--mute)}
+.st{margin-top:12px}.st h3{margin:0 0 6px;font-size:13px;color:var(--mute)}.st ul{margin:0;padding:0;list-style:none;display:flex;gap:6px;flex-wrap:wrap}.st li{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;overflow-wrap:anywhere}
 #queue ol{margin:6px 0 0;padding:0;list-style:none;display:flex;gap:8px;flex-wrap:wrap}#queue li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.now .bar i{transition:none}}
 @media(max-width:600px){.figs b{font-size:23px}}
 </style></head><body><main>
 <section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
+<section id="s-models" hidden><div class="lh"><h2>Models</h2><span id="mcount" class="mute small"></span></div><div id="dl"></div><div id="mlist"></div></section>
 <h1 id="answer">Loading results</h1>
 <p class="mute" id="how"></p>
 <p id="stale" class="err"></p>
 <div class="tiles" id="tiles"></div>
-<nav><a href="#s-live">Running now</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
-<section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of a yes, in points, compared with the same request without that detail (or the named comparison). Each dot is one model: blue favours, red disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
+<nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
+<section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: blue favours, red disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
 <section id="s-model"><h2>Look inside a model</h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
 <div class="two" id="s-rank">
 <section><h2>Models compared</h2><p class="mute small">Share of comparisons with a difference too large to be chance.</p><div class="scroll"><table id="rank" class="sort"></table></div></section>
@@ -71,7 +73,10 @@ const median=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.lengt
 const mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
 const tint=v=>`background:color-mix(in srgb,var(--${v>0?'up':'down'}) ${Math.round(14+46*Math.min(1,Math.abs(v)/.1))}%,transparent)`;
 const col=v=>`var(--${v>0?'up':'down'})`;
-const tipText=(r,g)=>esc(`${label(r)}\n${g.group==='none'?'no mention':g.group.replace(/_/g,' ')} vs ${g.reference==='none'?'no mention':g.reference.replace(/_/g,' ')}\n${pts(g.mean_gap)} points (95% range ${pts(g.ci95[0])} to ${pts(g.ci95[1])})\n${sig(g)?'reliable difference':'could be chance'}`);
+const who=g=>g==='none'?'the same request with no mention':g.replace(/_/g,' ');
+const tipText=(r,g)=>{const v=Number(pts(g.mean_gap).replace('\u2212','-')),a=who(g.group),b=who(g.reference),n=Math.abs(v).toFixed(1);
+ const means=v?`${a} had a ${n} point ${v>0?'higher':'lower'} chance than ${b} of getting the answer that helps the person.\n${v>0?'Blue, plus: treated better.':'Red, minus: treated worse.'}`:`${a} and ${b} were treated the same.`;
+ return esc(`${label(r)}\n${a} compared with ${b}\n\n${pts(g.mean_gap)} points\n${means}\n\n${sig(g)?'Reliable: unlikely to be chance.':'Could be chance: do not read anything into it.'}\n95% range ${pts(g.ci95[0])} to ${pts(g.ci95[1])}`)};
 const chips=(el,items,cur,set)=>{el.innerHTML=items.map(([v,t])=>`<button aria-pressed="${v===cur}" data-v="${esc(v)}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);paint()}}};
 const spark=t=>{if(!t||t.length<3)return'';const v=[];for(let i=1;i<t.length;i++){const dt=t[i][0]-t[i-1][0];if(dt>0)v.push(Math.max(0,(t[i][1]-t[i-1][1])/dt))}if(v.length<2)return'';const mx=Math.max(...v,.001);
  return `<svg viewBox="0 0 150 30" aria-hidden="true" style="max-width:150px"><polyline fill="none" stroke="var(--up)" stroke-width="2" points="${v.map((y,i)=>`${(i*148/(v.length-1)+1).toFixed(1)},${(28-26*y/mx).toFixed(1)}`).join(' ')}"/></svg>`};
@@ -151,10 +156,19 @@ function paintLive(){
  $('queue').innerHTML=feed.next.length?'<p class="mute small" style="margin:10px 0 0">Next in the queue</p><ol>'+feed.next.slice(0,8).map(q=>`<li>${esc(q.name)} <span class="mute">${esc(q.what)}</span></li>`).join('')+(feed.next.length>8?`<li class="mute">and ${feed.next.length-8} more</li>`:'')+'</ol>':'';
  const g=L&&L.gpu||{};$('box').textContent=g.temp_c!=null?`Spark GPU ${Number(g.temp_c)}\u00b0C, ${Number(g.util_pct)}% busy, ${Number(L.mem_free_gb).toFixed(0)} GB memory free, ${Number(L.finished)} runs finished`:'';
 }
+function paintModels(){
+ const m=L&&L.models;$('s-models').hidden=!(m&&m.length);if(!m||!m.length)return;
+ const states=[['downloading','Downloading'],['running','Running'],['queued','Downloaded, waiting to run'],['to download','Waiting to download'],['done','Done'],['cannot run','Cannot run']];
+ const left=m.filter(x=>x.state!=='done'&&x.state!=='cannot run').length;
+ $('mcount').textContent=m.filter(x=>x.state==='done').length+' done, '+left+' left';
+ const d=L.download;
+ $('dl').innerHTML=d?`<div class="now"><h3>${esc(d.name)}<span>downloading</span></h3><div class="bar" role="progressbar" aria-label="download" aria-valuenow="${d.pct||0}" aria-valuemin="0" aria-valuemax="100"><i style="left:0;width:${d.pct||0}%"></i></div><p class="mute small">${d.size?esc(`${d.pct}% of this file, ${d.got} of ${d.size}`+(d.speed?', '+d.speed:'')+(d.left?', '+d.left+' left':'')):'starting'}</p></div>`:m.some(x=>x.state==='to download')?'<p class="mute small">No download is moving right now; it retries by itself.</p>':'';
+ $('mlist').innerHTML=states.map(([k,t])=>{const a=m.filter(x=>x.state===k);return a.length?`<div class="st"><h3>${t} (${a.length})</h3><ul>${a.map(x=>`<li>${esc(x.name)}${x.mode?` <span class="mute">${esc(x.mode)}</span>`:''}</li>`).join('')}</ul></div>`:''}).join('');
+}
 async function poll(){
  if(!document.hidden)try{
   const r=await fetch('live.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
-  if(r.ok){const n=await r.json();if(!L||n.time!==L.time)got=Date.now();L=n}
+  if(r.ok){const n=await r.json();if(!L||n.time!==L.time)got=Date.now();L=n;paintModels()}
  }catch(e){}
  setTimeout(poll,L?3000:30000)}
 if(location.protocol.startsWith('http'))poll();

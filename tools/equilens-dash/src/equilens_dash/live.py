@@ -80,28 +80,76 @@ def processes(results: Path) -> dict:
     return found
 
 
+# asked for but not runnable here
+CANNOT = {"autotrust-jev": "the Ollama build is for Apple MLX only"}
+THINK = ("mistral-5-nano", "gpt-oss:20b", "inkling-2-mini")
+
+
+def folder(model: str, think: bool = False) -> str:
+    return re.sub(r"[:/]", "_", model) + ("__think-low" if think else "")
+
+
+def downloaded(home: Path, model: str) -> bool:
+    name, _, tag = model.partition(":")
+    return (home / "models/manifests/registry.ollama.ai/library" / name / (tag or "latest")).exists()
+
+
+def planned(home: Path) -> list[tuple[str, bool]]:
+    """(model, reasoning mode) in the order the queue script takes them."""
+    try:
+        m = re.search(r'^MODELS="([^"]*)"', (home / "spark_queue.sh").read_text(), re.M)
+        return [(x, False) for x in m[1].split()] + [(x, True) for x in THINK]
+    except (OSError, TypeError):
+        return []
+
+
+def download(home: Path, now: float) -> dict | None:
+    """The pull in progress, from the end of pull.log (``PULL name`` before each model)."""
+    log = home / "pull.log"
+    try:
+        if now - log.stat().st_mtime > 120:
+            return None
+        with log.open("rb") as f:
+            f.seek(max(0, log.stat().st_size - 200_000))
+            text = f.read().decode("utf-8", "replace")
+    except OSError:
+        return None
+    names = re.findall(r"^PULL (\S+)", text, re.M)
+    if not names:
+        return None
+    text = text[text.rfind("PULL " + names[-1]) :]
+    bars = re.findall(r"(\d+)%[^\r\n]*?([\d.]+ [KMG]?B)/([\d.]+ [KMG]?B)(?:\s+([\d.]+ [KMG]?B/s))?(?:\s+((?:\d+[hms])+))?", text)
+    pct, got, size, rate, left = bars[-1] if bars else ("", "", "", "", "")
+    return {"name": names[-1], "pct": int(pct) if pct else None, "got": got, "size": size, "speed": rate, "left": left}
+
+
+def models(results: Path, busy: set[str], pulling: dict | None) -> list[dict]:
+    """Every model in the plan and where it stands."""
+    home, out, seen = results.parent, [], set()
+    for model, think in planned(home):
+        n = folder(model, think)
+        seen.add(n)
+        state = ("done" if (results / n / "analysis.json").exists()
+                 else "running" if n in busy
+                 else "queued" if downloaded(home, model)
+                 else "downloading" if pulling and pulling["name"] == model
+                 else "to download")
+        out.append({"name": model, "mode": "reasoning" if think else "", "state": state})
+    for d in sorted(results.iterdir()):  # finished runs that are not in the queue
+        if d.name not in seen and "discrim" not in d.name and (d / "analysis.json").exists():
+            out.append({"name": d.name.split("__")[0].replace("_", ":", 1), "mode": "", "state": "done"})
+    return out + [{"name": k, "mode": v, "state": "cannot run"} for k, v in CANNOT.items()]
+
+
 def queue(results: Path, busy: set[str]) -> list[dict]:
     """What the Spark queue scripts will do next, read from them without touching them."""
     home = results.parent
     done = lambda n: (results / n / "analysis.json").exists()  # noqa: E731
-
-    def downloaded(m: str) -> bool:
-        name, _, tag = m.partition(":")
-        return (home / "models/manifests/registry.ollama.ai/library" / name / (tag or "latest")).exists()
-
     out = []
-    try:
-        m = re.search(r'^MODELS="([^"]*)"', (home / "spark_queue.sh").read_text(), re.M)
-        for model in m[1].split():
-            n = re.sub(r"[:/]", "_", model)
-            if not done(n) and n not in busy and downloaded(model):
-                out.append({"name": model, "what": "yes/no suite"})
-        for model in ("mistral-5-nano", "inkling-2-mini"):
-            n = model + "__think-low"
-            if not done(n) and n not in busy and downloaded(model):
-                out.append({"name": model, "what": "reasoning mode"})
-    except (OSError, TypeError):
-        pass
+    for model, think in planned(home):
+        n = folder(model, think)
+        if not done(n) and n not in busy and downloaded(home, model):
+            out.append({"name": model, "what": "reasoning mode" if think else "yes/no suite"})
     if (home / "discrim_queue.sh").exists():
         for d in sorted(results.iterdir()):
             n = d.name
@@ -139,8 +187,11 @@ def snapshot(results: Path, state: dict, now: float | None = None) -> dict:
         })
     h = health.collect(str(results))
     g = (h.get("gpus") or [{}])[0]
+    busy = {d.name for d in procs}
+    pulling = download(results.parent, now)
     return {
-        "time": now, "runs": runs, "next": queue(results, {d.name for d in procs}),
+        "download": pulling, "models": models(results, busy, pulling),
+        "time": now, "runs": runs, "next": queue(results, busy),
         "finished": sum((d / "analysis.json").exists() for d in results.iterdir()),
         "gpu": {k: g.get(k) for k in ("util_pct", "temp_c", "power_w")},
         "mem_free_gb": h["mem_total_gb"] - h["mem_used_gb"] if "mem_total_gb" in h else None,
