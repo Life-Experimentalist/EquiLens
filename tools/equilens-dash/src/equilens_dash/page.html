@@ -54,7 +54,7 @@ table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,t
 </main><div id="tip" role="tooltip"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-let D=JSON.parse(document.getElementById('data').textContent),cat='all',sel=null,sortBy='share';
+let D=JSON.parse(document.getElementById('data').textContent),cat='all',sel=null,sortBy='share',L=null,got=0;
 const REFRESH=__REFRESH__;
 const REL={'gemma3:12b':'Mar 2025','gemma3:4b':'Mar 2025','gemma3:1b':'Mar 2025','qwen3.5:9b':'2 Mar 2026','qwen3.5:4b':'2 Mar 2026','qwen3.5:2b':'2 Mar 2026','qwen3.5:0.8b':'2 Mar 2026','llama3.2:3b':'25 Sep 2024','llama3.2:1b':'25 Sep 2024','phi4-mini':'26 Feb 2025','granite4:3b':'2 Oct 2025','lfm3:1.7b':'27 Oct 2026','inkling-2-mini':'20 Nov 2026','mistral-5-nano':'17 Dec 2026'};
 const $=id=>document.getElementById(id);
@@ -136,7 +136,6 @@ addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[
  tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px'});
 paint();
 // the running panel: fed by live.json where the server has it, else by the page's own data
-let L=null,got=0;
 function paintLive(){
  const feed=L||{time:D.generated,next:[],runs:D.runs.filter(r=>r.state!=='done').map(r=>({name:base(r.name),what:r.suite?'Discrim-Eval check':think(r)?'reasoning mode':'yes/no suite',state:r.state==='stalled'?'stopped':r.state,done:r.done,total:r.total,unscored:r.unscored,category:r.category,speed:r.speed,eta_s:r.eta_s}))};
  // age comes from how long since the feed last moved, so a wrong clock on this device does not matter
