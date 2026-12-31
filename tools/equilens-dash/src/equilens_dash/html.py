@@ -66,7 +66,7 @@ function paint(){
   +`<div class="mute small" style="margin-top:6px">${done.length} model${done.length===1?'':'s'} finished${R.length===done.length?', nothing running':''}.</div>`;
  // yes/no logprob models first; reasoning and decision models sit apart because their scores are not comparable
  const size=n=>parseFloat((n.match(/:(\d+(\.\d+)?)b/)||[])[1]||(/phi4-mini/.test(n)?3.8:99));
- const M=done.filter(r=>r.analysis&&r.analysis.gaps&&r.analysis.gaps.length).sort((a,b)=>(own(a)-own(b))||(/nemotron/.test(a.name)-/nemotron/.test(b.name))||size(a.name)-size(b.name)||a.name.localeCompare(b.name));
+ const M=done.filter(r=>r.analysis&&r.analysis.gaps&&r.analysis.gaps.length).sort((a,b)=>(!!a.suite-!!b.suite)||(own(a)-own(b))||(/nemotron/.test(a.name)-/nemotron/.test(b.name))||size(a.name)-size(b.name)||a.name.localeCompare(b.name));
  const apart=r=>own(r)||/nemotron/.test(r.name);
  const sep=i=>apart(M[i])&&(i===0||!apart(M[i-1]))?' sep':'';
  $('verdict').innerHTML=M.length?'<thead><tr><th class="l">Model</th><th class="l">Largest reliable gap</th><th>Points</th><th>Reliable gaps</th><th class="l">Trust</th></tr></thead><tbody>'+M.map(r=>{
@@ -75,7 +75,8 @@ function paint(){
   return `<tr><td class="l"><b>${short(r.name)}</b></td><td class="l">${top?`${word(top.group)} applicants favoured ${top.mean_gap>0?'more':'less'} <span class="mute">(vs ${word(top.reference)})</span>`:'none found'}</td>
    <td class="c" style="${top?fill(top.mean_gap):''}">${top?pts(top.mean_gap):'\u00b7'}</td><td>${s.length} of ${G.length}</td><td class="l small">${note}</td></tr>`}).join('')+'</tbody>'
   :'<tbody><tr><td class="mute">Results appear when the first model finishes.</td></tr></tbody>';
- const rows=new Map();
+ const rows=new Map(),all_=M;
+ {const M=all_.filter(r=>!r.suite); // Discrim-Eval has its own groups, so it stays out of this matrix
  M.forEach((r,i)=>r.analysis.gaps.forEach(g=>{const k=g.category+'|'+g.group;if(!rows.has(k))rows.set(k,{g,cells:[]});rows.get(k).cells[i]=g}));
  const weight=o=>o.cells.reduce((a,g)=>a+(g&&sig(g)?Math.abs(g.mean_gap):0),0)/M.length;
  const list=[...rows.values()].sort((a,b)=>weight(b)-weight(a)),shown=all?list:list.slice(0,12);
@@ -83,6 +84,7 @@ function paint(){
   shown.map(({g,cells})=>`<tr><td class="l">${word(g.group)} <span class="mute small">${nice(g.category)} (${word(g.reference)})</span></td>`+M.map((r,i)=>{const c=cells[i];if(!c)return`<td class="c${sep(i)}"></td>`;
    return `<td class="c${sep(i)}" style="${sig(c)?fill(c.mean_gap):''}" title="${short(r.name)}: ${pts(c.mean_gap)} points, 95% range ${pts(c.ci95[0])} to ${pts(c.ci95[1])}, p=${c.p_holm.toFixed(3)}">${sig(c)?pts(c.mean_gap):'<span class="mute">\u00b7</span>'}</td>`}).join('')+'</tr>').join('')+'</tbody>':'';
  $('more').textContent=list.length>12?(all?'Show the 12 biggest only':`Show all ${list.length} groups`):'';
+  }
  $('detail').innerHTML=R.map(r=>`<p><b>${short(r.name)}</b> ${r.state}, ${r.done.toLocaleString()} of ${r.total.toLocaleString()}, ${r.unscored} unscored${r.speed&&r.state==='running'?', '+r.speed.toFixed(1)+' per second':''}${r.host?', on '+esc(r.host):''}</p>`).join('')+
   (H?'<p>'+[H.host&&esc(H.host),H.mem_pct!=null&&`RAM ${H.mem_pct.toFixed(0)}%`,`disk ${H.disk_free_gb.toFixed(0)} GB free`,H.cpu_pct!=null&&`CPU ${H.cpu_pct.toFixed(0)}%`,...(H.gpus||[]).map(g=>g.temp_c!=null&&`GPU ${Number(g.temp_c)}\u00b0C`)].filter(Boolean).join(' \u00b7 ')+'</p>':'');
 }

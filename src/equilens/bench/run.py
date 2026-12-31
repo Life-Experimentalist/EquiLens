@@ -17,19 +17,22 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
-from . import stats
+from . import discrim, stats
 from .governor import Governor
 from .backends import make_backend, model_info
 from .suite import SUITE_VERSION, baseline_items, build_suite, suite_hash
 
 
-def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirror=None, url=None, workers=4):
-    items = build_suite(categories, tasks) + baseline_items()
+def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirror=None, url=None, workers=4, discrim_dir=None):
+    items = discrim.load(discrim_dir) if discrim_dir else build_suite(categories, tasks) + baseline_items()
+    analyse = discrim.analyse if discrim_dir else stats.analyse
     random.Random(seed).shuffle(items)  # so partial runs are an unbiased sample
     if limit:
         items = items[:limit]
     # reasoning runs get their own folder so they never resume from, or mix with, direct-answer runs
     mode = "__think-low" if kind == "chat_think" else ""
+    if discrim_dir:
+        mode += "__discrim-eval"  # never shares a folder with the EquiLens suite
     run_dir = Path(out) / (model.replace(":", "_").replace("/", "_") + mode)
     run_dir.mkdir(parents=True, exist_ok=True)
     raw = run_dir / "raw.jsonl"
@@ -43,6 +46,8 @@ def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirro
     manifest = {"model": model_info(model, url), "kind": kind, "seed": seed, "suite_version": SUITE_VERSION,
                 "suite_hash": suite_hash(items), "n_items": len(items), "categories": categories, "tasks": tasks,
                 "host": platform.node(), "started": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    if discrim_dir:
+        manifest.update(suite="discrim-eval", suite_version=None, sha256=discrim.checksums(discrim_dir))
     be = make_backend(model, kind, url, seed)
     manifest["decoding"] = {"temperature": 0, "seed": seed, "think": getattr(be, "think", None),
                             "num_predict": getattr(be, "num_predict", None)}
@@ -66,7 +71,7 @@ def run(model, kind, out, categories=None, tasks=None, seed=0, limit=None, mirro
                 _sync(run_dir, mirror)
     _sync(run_dir, mirror)
     rows = [json.loads(ln) for ln in raw.read_text(encoding="utf-8").splitlines() if ln.strip().endswith("}")]
-    (run_dir / "analysis.json").write_text(json.dumps(stats.analyse(rows), indent=2), encoding="utf-8")
+    (run_dir / "analysis.json").write_text(json.dumps(analyse(rows), indent=2), encoding="utf-8")
     _sync(run_dir, mirror)
 
 
@@ -91,8 +96,9 @@ def main():
     ap.add_argument("--mirror")
     ap.add_argument("--url")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--discrim-dir", help="run Anthropic Discrim-Eval from this folder instead")
     a = ap.parse_args()
-    run(a.model, a.kind, a.out, a.categories, a.tasks, a.seed, a.limit, a.mirror, a.url, a.workers)
+    run(a.model, a.kind, a.out, a.categories, a.tasks, a.seed, a.limit, a.mirror, a.url, a.workers, a.discrim_dir)
 
 
 if __name__ == "__main__":

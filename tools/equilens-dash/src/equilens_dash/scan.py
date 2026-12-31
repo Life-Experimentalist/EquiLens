@@ -126,7 +126,8 @@ def scan(root: str | Path, record: bool = True) -> dict:
         remaining = max(total - n, 0)
         eta = remaining / speed if (state == "running" and speed) else None
         runs.append({
-            "id": key, "name": (man.get("model") or {}).get("model") or d.name,
+            "id": key, "name": ((man.get("model") or {}).get("model") or d.name) + (" · Discrim-Eval" if man.get("suite") else ""),
+            "suite": man.get("suite"),
             "kind": man.get("kind"), "host": man.get("host"), "suite_version": man.get("suite_version"),
             "state": state, "done": n, "total": total, "pct": (100 * n / total) if total else 0,
             "unscored": bad, "unscored_pct": (100 * bad / n) if n else 0,
