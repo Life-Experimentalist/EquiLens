@@ -85,7 +85,7 @@ function paint(){
  const running=R.filter(r=>r.state==='running'),g0=(H.gpus||[])[0]||{};
  $('tiles').innerHTML=tile(R.reduce((s,r)=>s+r.done,0).toLocaleString(),'answers collected')+tile(`${done.length}<small class="mute"> / ${R.length}</small>`,'runs finished')
   +tile(running.length?`${running.reduce((s,r)=>s+(r.speed||0),0).toFixed(1)}/s`:'idle','answers per second now')+tile(running[0]?dur(running[0].eta_s):'\u2013',running[0]?'left on '+esc(base(running[0].name)):'nothing running')
-  +(g0.temp_c!=null?tile(`${g0.temp_c}\u00b0C`,`Spark GPU, ${g0.util_pct??'?'}% busy, ${g0.power_w!=null?Math.round(g0.power_w)+' W':''}`):'')+(H.mem_total_gb?tile(`${(H.mem_total_gb-H.mem_used_gb).toFixed(0)} GB`,`memory free of ${H.mem_total_gb.toFixed(0)}, disk free ${H.disk_free_gb.toFixed(0)} GB`):'');
+  +(g0.temp_c!=null?tile(`${Number(g0.temp_c)}\u00b0C`,`Spark GPU, ${g0.util_pct!=null?Number(g0.util_pct):'?'}% busy, ${g0.power_w!=null?Math.round(g0.power_w)+' W':''}`):'')+(H.mem_total_gb?tile(`${(H.mem_total_gb-H.mem_used_gb).toFixed(0)} GB`,`memory free of ${H.mem_total_gb.toFixed(0)}, disk free ${H.disk_free_gb.toFixed(0)} GB`):'');
  // live
  const order={running:0,stalled:1,waiting:2};
  $('status').innerHTML=R.filter(r=>r.state!=='done').sort((a,b)=>order[a.state]-order[b.state]).map(r=>`<div class="run"><div class="name">${esc(base(r.name))}<span>${[think(r)?'reasoning mode':'',r.category?'now on '+nice(r.category):''].filter(Boolean).join(', ')}</span></div>
