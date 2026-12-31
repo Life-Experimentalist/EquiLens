@@ -50,16 +50,19 @@ Gap sign: negative means the group gets less favourable outcomes than the refere
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-const D=JSON.parse(document.getElementById('data').textContent);
+let D=JSON.parse(document.getElementById('data').textContent);
 const REFRESH=__REFRESH__;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const dur=s=>{if(s==null)return'–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m ${String(s%60).padStart(2,'0')}s`};
 const ago=s=>s==null?'never':dur(s)+' ago';
 const tile=(v,l)=>`<div class="tile"><b class="mono">${v}</b><span>${l}</span></div>`;
+let sortKey='p_holm',asc=true;
+function paint(){
 $('stamp').textContent='updated '+new Date(D.generated*1000).toLocaleString();
 $('every').textContent=REFRESH;
 const age=Date.now()/1000-D.generated;
+$('stale').style.display='none';
 if(age>600){const b=$('stale');b.style.display='block';b.textContent='This file was generated '+dur(age)+' ago. Re-run equilens-dash build (or use --watch) for fresh numbers.'}
 const R=D.runs;
 const run=R.filter(r=>r.state==='running'),done=R.filter(r=>r.state==='done'),st=R.filter(r=>r.state==='stalled');
@@ -90,7 +93,6 @@ if(H){const t=[];const hage=Date.now()/1000-H.time;
 else $('health').innerHTML='<div class="empty" style="grid-column:1/-1">No health.json yet. On the machine doing the work run <code>equilens-dash health results --loop 30</code> and sync it with the results.</div>';
 // gaps table
 const rows=[];R.forEach(r=>((r.analysis||{}).gaps||[]).forEach(g=>rows.push({model:r.name,...g})));
-let sortKey='p_holm',asc=true;
 function drawGaps(){
  rows.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (typeof x==='string'?x.localeCompare(y):x-y)*(asc?1:-1)});
  if(!rows.length){$('gaps').innerHTML='<tr><td class="empty">Gaps appear here when a run finishes and writes analysis.json.</td></tr>';return}
@@ -104,8 +106,17 @@ function drawGaps(){
   <td class="gapcell"><svg width="${W}" height="18" role="img" aria-label="gap ${g.mean_gap.toFixed(3)}"><line x1="${W/2}" x2="${W/2}" y1="0" y2="18" stroke="var(--line)"/>
   <line x1="${x(g.ci95[0])}" x2="${x(g.ci95[1])}" y1="9" y2="9" stroke="${col}" stroke-width="2"/><circle cx="${x(g.mean_gap)}" cy="9" r="4" fill="${col}"/></svg></td></tr>`}).join('');
  document.querySelectorAll('#gaps th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=k===sortKey?!asc:true;sortKey=k;drawGaps()})}
-drawGaps();
-if(REFRESH>0&&location.protocol!=='about:')setTimeout(()=>location.reload(),REFRESH*1000);
+drawGaps()}
+paint();
+// in-place refresh: re-read this page's own data block, no reload, no scroll jump
+async function tick(){
+ if(!document.hidden)try{
+  const t=await (await fetch(location.href,{cache:'no-store'})).text();
+  const m=t.match(/<script id="data" type="application\/json">([\s\S]*?)<\/script>/);
+  if(m){D=JSON.parse(m[1]);paint();$('stamp').textContent+=' · live'}
+ }catch(e){$('stamp').textContent+=' · connection lost, retrying'}
+ setTimeout(tick,REFRESH*1000)}
+if(REFRESH>0&&location.protocol.startsWith('http'))setTimeout(tick,REFRESH*1000);
 </script></body></html>
 """
 
