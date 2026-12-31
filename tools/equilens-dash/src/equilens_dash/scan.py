@@ -131,7 +131,7 @@ def scan(root: str | Path, record: bool = True) -> dict:
             "kind": man.get("kind"), "host": man.get("host"), "suite_version": man.get("suite_version"),
             "state": state, "done": n, "total": total, "pct": (100 * n / total) if total else 0,
             "unscored": bad, "unscored_pct": (100 * bad / n) if n else 0,
-            "speed": speed, "eta_s": eta, "age_s": age, "started": man.get("started"),
+            "speed": speed, "trend": pts[-60:], "eta_s": eta, "age_s": age, "started": man.get("started"),
             "category": cat, "categories": man.get("categories"),
             "ollama": (man.get("model") or {}).get("ollama_version"),
             "log": log_tail(root, d.name), "analysis": _load(d / "analysis.json"),
