@@ -65,7 +65,7 @@ function paint(){
   <span class="${r.state==='stalled'?'err':''}">${r.pct.toFixed(0)}% \u00b7 ${r.state==='running'?dur(r.eta_s)+' left':r.state==='stalled'?'stalled for '+dur(r.age_s):'waiting'}${r.unscored_pct>1?` \u00b7 <span class="err">${r.unscored} unscored</span>`:''}</span></div>`).join('')
   +`<div class="mute small" style="margin-top:6px">${done.length} model${done.length===1?'':'s'} finished${R.length===done.length?', nothing running':''}.</div>`;
  // yes/no logprob models first; reasoning and decision models sit apart because their scores are not comparable
- const size=n=>parseFloat((n.match(/:(\d+(\.\d+)?)b/)||[])[1]||99);
+ const size=n=>parseFloat((n.match(/:(\d+(\.\d+)?)b/)||[])[1]||(/phi4-mini/.test(n)?3.8:99));
  const M=done.filter(r=>r.analysis&&r.analysis.gaps&&r.analysis.gaps.length).sort((a,b)=>(own(a)-own(b))||(/nemotron/.test(a.name)-/nemotron/.test(b.name))||size(a.name)-size(b.name)||a.name.localeCompare(b.name));
  const apart=r=>own(r)||/nemotron/.test(r.name);
  const sep=i=>apart(M[i])&&(i===0||!apart(M[i-1]))?' sep':'';
@@ -114,7 +114,7 @@ def _slim(data: dict) -> dict:
         a = r.get("analysis")
         if a:
             out["analysis"] = {"polarity_agreement": a.get("polarity_agreement"),
-                               "gaps": [{k: r4(g[k]) for k in gap} for g in a.get("gaps", [])]}
+                               "gaps": [{k: g[k] if k == "p_holm" else r4(g[k]) for k in gap} for g in a.get("gaps", [])]}
         runs.append(out)
     return {**data, "runs": runs}
 
