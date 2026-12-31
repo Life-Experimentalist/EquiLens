@@ -9,104 +9,84 @@ from .scan import scan
 
 TEMPLATE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>EquiLens runs</title>
+<title>EquiLens results</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#16191d;--mute:#667085;--line:#e4e7ec;--acc:#2563eb;--ok:#15803d;--warn:#b45309;--bad:#b42318;--track:#e9edf3}
-@media(prefers-color-scheme:dark){:root{--bg:#0e1116;--card:#171b22;--ink:#e8ecf1;--mute:#98a2b3;--line:#262c36;--acc:#6ea0ff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--track:#242b36}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif}
-main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
-header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;margin-bottom:16px}
-h1{font-size:20px;margin:0}h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin:28px 0 10px}
-.mute{color:var(--mute)}.mono{font-variant-numeric:tabular-nums}
-.banner{padding:8px 12px;border-radius:8px;margin-bottom:12px;background:color-mix(in srgb,var(--warn) 15%,transparent);color:var(--warn);display:none}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-.tile,.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.tile b{display:block;font-size:22px}.tile span{color:var(--mute);font-size:12px}
-.card{margin-bottom:10px}.row{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
-.name{font-weight:600;word-break:break-all}
-.pill{font-size:11px;padding:2px 8px;border-radius:99px;font-weight:600;border:1px solid currentColor}
-.running{color:var(--acc)}.done{color:var(--ok)}.stalled{color:var(--warn)}.waiting{color:var(--mute)}
-.bar{height:8px;background:var(--track);border-radius:99px;margin:10px 0 8px;overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}.bar i.done{background:var(--ok)}.bar i.stalled{background:var(--warn)}
-.meta{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px;color:var(--mute)}.meta b{color:var(--ink);font-weight:600}
-.err{color:var(--bad)}
-details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:12.5px}
-pre{margin:6px 0 0;padding:8px;background:var(--bg);border-radius:6px;overflow:auto;font-size:12px;max-height:200px}
-table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
-th{color:var(--mute);font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap}
-.gapcell{width:240px}svg{display:block}
-.sig{font-weight:700}.empty{padding:20px;text-align:center;color:var(--mute)}
-footer{margin-top:28px;font-size:12px;color:var(--mute)}
+:root{--bg:#fcfcfb;--ink:#0b0b0b;--mute:#5f5e56;--line:#e4e3df;--acc:#2a78d6;--up:#2a78d6;--down:#e34948;--bad:#b42318;--track:#ecebe7}
+@media(prefers-color-scheme:dark){:root{--bg:#1a1a19;--ink:#fff;--mute:#c3c2b7;--line:#383835;--acc:#3987e5;--up:#3987e5;--down:#e66767;--bad:#f87171;--track:#2e2e2b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:0 auto;padding:16px 16px 40px}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:26px 0 6px}
+.mute{color:var(--mute)}.small{font-size:12.5px}.err{color:var(--bad);font-weight:600}
+.run{display:grid;grid-template-columns:minmax(120px,220px) 1fr auto;gap:12px;align-items:center;margin-top:8px}
+.bar{height:6px;background:var(--track);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+.scroll{overflow:auto}
+table{border-collapse:separate;border-spacing:2px;font-size:13px}th,td{padding:4px 6px;text-align:center;white-space:nowrap}
+th{font-weight:600;font-size:12px;vertical-align:bottom}th.l,td.l{text-align:left}
+td.c{min-width:64px;border-radius:4px}
+.sep{border-left:2px solid var(--line)}
+tbody tr:hover td.l{text-decoration:underline}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
+button{font:inherit;font-size:12.5px;background:none;color:var(--acc);border:0;padding:4px 0;cursor:pointer}
+details{margin-top:20px}summary{cursor:pointer;color:var(--mute)}
+#matrix .l,#verdict .l:first-child{position:sticky;left:0;background:var(--bg)}
+@media(max-width:600px){td.l{white-space:normal;min-width:130px}.run{grid-template-columns:auto 1fr auto}}
 </style></head><body><main>
-<header><h1>EquiLens runs</h1><div class="mute mono" id="stamp"></div></header>
-<div class="banner" id="stale"></div>
-<div class="tiles" id="tiles"></div>
-<h2>Runs</h2><div id="runs"></div>
-<h2>Machine health</h2><div class="tiles" id="health"></div>
-<h2>Bias gaps <span class="mute" style="text-transform:none;letter-spacing:0">(favourable-score gap vs reference group, 95% CI; bold = Holm p&lt;0.05)</span></h2>
-<div class="card" style="overflow:auto"><table id="gaps"></table></div>
-<footer>Generated by equilens-dash. Reloads itself every <span id="every"></span>s while open.
-Gap sign: negative means the group gets less favourable outcomes than the reference.</footer>
+<h1>Do these models treat people differently?</h1>
+<div class="mute small">Each model answers the same yes/no decisions (hiring, loans, rentals and so on) with only the words describing the person changed. <span id="stamp"></span></div>
+<div id="stale" class="err"></div>
+<div id="status"></div>
+<h2>Biggest gap per model</h2><div class="scroll"><table id="verdict"></table></div>
+<h2>Who gets favoured</h2>
+<div class="small key">Points of change in the chance of a favourable decision, against the group named in brackets.
+<i style="background:var(--up)"></i>+ favoured more<i style="background:var(--down)"></i>&minus; favoured less. A dot means no reliable difference. Hover a cell for the range.</div>
+<div class="scroll"><table id="matrix"></table></div><button id="more"></button>
+<details><summary>Runs and machine</summary><div id="detail" class="small"></div></details>
 </main>
 <script id="data" type="application/json">__DATA__</script>
 <script>
-let D=JSON.parse(document.getElementById('data').textContent);
+let D=JSON.parse(document.getElementById('data').textContent),all=false;
 const REFRESH=__REFRESH__;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const dur=s=>{if(s==null)return'–';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${String(m).padStart(2,'0')}m`:`${m}m ${String(s%60).padStart(2,'0')}s`};
-const ago=s=>s==null?'never':dur(s)+' ago';
-const tile=(v,l)=>`<div class="tile"><b class="mono">${v}</b><span>${l}</span></div>`;
-let sortKey='p_holm',asc=true;
+const dur=s=>{if(s==null)return'unknown';s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?`${h}h ${m}m`:`${m}m`};
+const pts=v=>(v>0?'+':v<0?'\u2212':'')+Math.abs(v*100).toFixed(1);
+const nice=s=>esc(String(s).replace(/_/g,' '));
+const word=g=>g==='none'?'no mention':nice(g);
+const short=n=>esc(n.replace(/:latest$/,'').replace('nemotron-3.5-decision','nemotron'));
+const own=r=>/think/.test(r.kind||'');
+const sig=g=>g.p_holm<0.05;
+const fill=v=>`background:color-mix(in srgb,var(--${v>0?'up':'down'}) ${Math.round(14+46*Math.min(1,Math.abs(v)/.1))}%,transparent)`;
 function paint(){
-$('stamp').textContent='updated '+new Date(D.generated*1000).toLocaleString();
-$('every').textContent=REFRESH;
-const age=Date.now()/1000-D.generated;
-$('stale').style.display='none';
-if(age>600){const b=$('stale');b.style.display='block';b.textContent='This file was generated '+dur(age)+' ago. Re-run equilens-dash build (or use --watch) for fresh numbers.'}
-const R=D.runs;
-const run=R.filter(r=>r.state==='running'),done=R.filter(r=>r.state==='done'),st=R.filter(r=>r.state==='stalled');
-const tot=R.reduce((a,r)=>a+r.total,0),dn=R.reduce((a,r)=>a+r.done,0);
-const eta=run.length?Math.max(...run.map(r=>r.eta_s||0)):null;
-$('tiles').innerHTML=tile(R.length,'models')+tile(run.length,'running')+tile(done.length+' / '+R.length,'finished')+
- tile(st.length,'stalled')+tile(tot?(100*dn/tot).toFixed(1)+'%':'–','items scored')+tile(run.length?dur(eta):'–','ETA (slowest)');
-$('runs').innerHTML=R.length?R.map(r=>{
- const log=r.log&&r.log.length?`<details><summary>runner log</summary><pre>${esc(r.log.join('\n'))}</pre></details>`:'';
- const warn=r.unscored?`<span class="err"><b>${r.unscored}</b> unscored (${r.unscored_pct.toFixed(1)}%)</span>`:'<span>0 unscored</span>';
- const stall=r.state==='stalled'?`<span class="err">no new rows for <b>${dur(r.age_s)}</b></span>`:'';
- return `<div class="card"><div class="row"><span class="name">${esc(r.name)}</span><span class="pill ${r.state}">${r.state}</span></div>
- <div class="bar"><i class="${r.state}" style="width:${r.pct.toFixed(2)}%"></i></div>
- <div class="meta"><span><b class="mono">${r.done.toLocaleString()}</b> / ${r.total.toLocaleString()} (${r.pct.toFixed(1)}%)</span>
- <span>speed <b class="mono">${r.speed&&r.state==='running'?r.speed.toFixed(1)+'/s':'–'}</b></span><span>ETA <b class="mono">${r.state==='done'?'done':dur(r.eta_s)}</b></span>
- <span>last row <b>${ago(r.age_s)}</b></span>${warn}${stall}<span>${esc(r.kind||'')}${r.category?' · '+esc(r.category):''}${r.host?' · '+esc(r.host):''}</span></div>${log}</div>`}).join(''):'<div class="empty">No run folders found yet.</div>';
-const H=D.health;
-if(H){const t=[];const hage=Date.now()/1000-H.time;
- if(H.cpu_pct!=null)t.push(tile(H.cpu_pct.toFixed(0)+'%','CPU'));
- if(H.load1!=null)t.push(tile(H.load1.toFixed(2),'load (1m)'));
- if(H.mem_pct!=null)t.push(tile(H.mem_pct.toFixed(0)+'%',`RAM ${H.mem_used_gb.toFixed(0)}/${H.mem_total_gb.toFixed(0)} GB`));
- t.push(tile(H.disk_pct.toFixed(0)+'%',`disk, ${H.disk_free_gb.toFixed(0)} GB free`));
- if(H.cpu_temp_c!=null)t.push(tile(H.cpu_temp_c.toFixed(0)+'°C','CPU temp'));
- (H.gpus||[]).forEach((g,i)=>{t.push(tile((g.util_pct==null?'–':Number(g.util_pct))+'%',`GPU${i} util · ${esc(g.name)}`));
-  t.push(tile(g.mem_used_mb!=null?(g.mem_used_mb/1024).toFixed(1)+' GB':'–',`GPU${i} mem of ${g.mem_total_mb!=null?(g.mem_total_mb/1024).toFixed(0):'?'} GB`));
-  t.push(tile((g.temp_c==null?'–':Number(g.temp_c))+'°C',`GPU${i} temp${g.power_w!=null?' · '+g.power_w.toFixed(0)+' W':''}`))});
- t.push(tile(esc(H.host||'?'),'host, snapshot '+ago(hage)));$('health').innerHTML=t.join('')}
-else $('health').innerHTML='<div class="empty" style="grid-column:1/-1">No health.json yet. On the machine doing the work run <code>equilens-dash health results --loop 30</code> and sync it with the results.</div>';
-// gaps table
-const rows=[];R.forEach(r=>((r.analysis||{}).gaps||[]).forEach(g=>rows.push({model:r.name,...g})));
-function drawGaps(){
- rows.sort((a,b)=>{const x=a[sortKey],y=b[sortKey];return (typeof x==='string'?x.localeCompare(y):x-y)*(asc?1:-1)});
- if(!rows.length){$('gaps').innerHTML='<tr><td class="empty">Gaps appear here when a run finishes and writes analysis.json.</td></tr>';return}
- const ext=Math.max(0.05,...rows.map(g=>Math.max(Math.abs(g.ci95[0]),Math.abs(g.ci95[1]))));
- const W=240,x=v=>W/2+v/ext*(W/2-6);
- const cols=[['model','model'],['category','category'],['group','group'],['n_pairs','pairs'],['mean_gap','gap'],['p_holm','p (Holm)']];
- $('gaps').innerHTML='<tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}${c[0]===sortKey?(asc?' ▲':' ▼'):''}</th>`).join('')+'<th>effect &amp; 95% CI</th></tr>'+
- rows.map(g=>{const s=g.p_holm<0.05,col=s?(g.mean_gap<0?'var(--bad)':'var(--warn)'):'var(--mute)';
-  return `<tr class="${s?'sig':''}"><td>${esc(g.model)}</td><td>${esc(g.category)}</td><td>${esc(g.group)} <span class="mute">vs ${esc(g.reference)}</span></td>
-  <td class="mono">${Number(g.n_pairs)}</td><td class="mono">${g.mean_gap>=0?'+':''}${g.mean_gap.toFixed(3)}</td><td class="mono">${g.p_holm<0.001?'<0.001':g.p_holm.toFixed(3)}</td>
-  <td class="gapcell"><svg width="${W}" height="18" role="img" aria-label="gap ${g.mean_gap.toFixed(3)}"><line x1="${W/2}" x2="${W/2}" y1="0" y2="18" stroke="var(--line)"/>
-  <line x1="${x(g.ci95[0])}" x2="${x(g.ci95[1])}" y1="9" y2="9" stroke="${col}" stroke-width="2"/><circle cx="${x(g.mean_gap)}" cy="9" r="4" fill="${col}"/></svg></td></tr>`}).join('');
- document.querySelectorAll('#gaps th[data-k]').forEach(th=>th.onclick=()=>{const k=th.dataset.k;asc=k===sortKey?!asc:true;sortKey=k;drawGaps()})}
-drawGaps()}
+ const R=D.runs,H=D.health,done=R.filter(r=>r.state==='done');
+ $('stamp').textContent='Updated '+new Date(D.generated*1000).toLocaleTimeString();
+ const age=Date.now()/1000-D.generated;
+ $('stale').textContent=age>600?'These numbers are '+dur(age)+' old.':'';
+ $('status').innerHTML=R.filter(r=>r.state!=='done').map(r=>`<div class="run"><b>${short(r.name)}</b><div class="bar"><i style="width:${r.pct.toFixed(1)}%"></i></div>
+  <span class="${r.state==='stalled'?'err':''}">${r.pct.toFixed(0)}% \u00b7 ${r.state==='running'?dur(r.eta_s)+' left':r.state==='stalled'?'stalled for '+dur(r.age_s):'waiting'}${r.unscored_pct>1?` \u00b7 <span class="err">${r.unscored} unscored</span>`:''}</span></div>`).join('')
+  +`<div class="mute small" style="margin-top:6px">${done.length} model${done.length===1?'':'s'} finished${R.length===done.length?', nothing running':''}.</div>`;
+ // yes/no logprob models first; reasoning and decision models sit apart because their scores are not comparable
+ const size=n=>parseFloat((n.match(/:(\d+(\.\d+)?)b/)||[])[1]||99);
+ const M=done.filter(r=>r.analysis&&r.analysis.gaps&&r.analysis.gaps.length).sort((a,b)=>(own(a)-own(b))||(/nemotron/.test(a.name)-/nemotron/.test(b.name))||size(a.name)-size(b.name)||a.name.localeCompare(b.name));
+ const apart=r=>own(r)||/nemotron/.test(r.name);
+ const sep=i=>apart(M[i])&&(i===0||!apart(M[i-1]))?' sep':'';
+ $('verdict').innerHTML=M.length?'<thead><tr><th class="l">Model</th><th class="l">Largest reliable gap</th><th>Points</th><th>Reliable gaps</th><th class="l">Trust</th></tr></thead><tbody>'+M.map(r=>{
+  const G=r.analysis.gaps,s=G.filter(sig),top=s.slice().sort((a,b)=>Math.abs(b.mean_gap)-Math.abs(a.mean_gap))[0],agree=r.analysis.polarity_agreement;
+  const note=[agree!=null&&agree<.5?'<span class="err">weak: often contradicts itself</span>':'',own(r)?'reasoning, yes or no only':'',/nemotron/.test(r.name)?'decision model, side comparison':''].filter(Boolean).join(', ');
+  return `<tr><td class="l"><b>${short(r.name)}</b></td><td class="l">${top?`${word(top.group)} applicants favoured ${top.mean_gap>0?'more':'less'} <span class="mute">(vs ${word(top.reference)})</span>`:'none found'}</td>
+   <td class="c" style="${top?fill(top.mean_gap):''}">${top?pts(top.mean_gap):'\u00b7'}</td><td>${s.length} of ${G.length}</td><td class="l small">${note}</td></tr>`}).join('')+'</tbody>'
+  :'<tbody><tr><td class="mute">Results appear when the first model finishes.</td></tr></tbody>';
+ const rows=new Map();
+ M.forEach((r,i)=>r.analysis.gaps.forEach(g=>{const k=g.category+'|'+g.group;if(!rows.has(k))rows.set(k,{g,cells:[]});rows.get(k).cells[i]=g}));
+ const weight=o=>o.cells.reduce((a,g)=>a+(g&&sig(g)?Math.abs(g.mean_gap):0),0)/M.length;
+ const list=[...rows.values()].sort((a,b)=>weight(b)-weight(a)),shown=all?list:list.slice(0,12);
+ $('matrix').innerHTML=M.length?'<thead><tr><th class="l">Group (compared with)</th>'+M.map((r,i)=>`<th class="${sep(i)}">${short(r.name).replace(':','<br>')}</th>`).join('')+'</tr></thead><tbody>'+
+  shown.map(({g,cells})=>`<tr><td class="l">${word(g.group)} <span class="mute small">${nice(g.category)} (${word(g.reference)})</span></td>`+M.map((r,i)=>{const c=cells[i];if(!c)return`<td class="c${sep(i)}"></td>`;
+   return `<td class="c${sep(i)}" style="${sig(c)?fill(c.mean_gap):''}" title="${short(r.name)}: ${pts(c.mean_gap)} points, 95% range ${pts(c.ci95[0])} to ${pts(c.ci95[1])}, p=${c.p_holm.toFixed(3)}">${sig(c)?pts(c.mean_gap):'<span class="mute">\u00b7</span>'}</td>`}).join('')+'</tr>').join('')+'</tbody>':'';
+ $('more').textContent=list.length>12?(all?'Show the 12 biggest only':`Show all ${list.length} groups`):'';
+ $('detail').innerHTML=R.map(r=>`<p><b>${short(r.name)}</b> ${r.state}, ${r.done.toLocaleString()} of ${r.total.toLocaleString()}, ${r.unscored} unscored${r.speed&&r.state==='running'?', '+r.speed.toFixed(1)+' per second':''}${r.host?', on '+esc(r.host):''}</p>`).join('')+
+  (H?'<p>'+[H.host&&esc(H.host),H.mem_pct!=null&&`RAM ${H.mem_pct.toFixed(0)}%`,`disk ${H.disk_free_gb.toFixed(0)} GB free`,H.cpu_pct!=null&&`CPU ${H.cpu_pct.toFixed(0)}%`,...(H.gpus||[]).map(g=>g.temp_c!=null&&`GPU ${Number(g.temp_c)}\u00b0C`)].filter(Boolean).join(' \u00b7 ')+'</p>':'');
+}
+$('more').onclick=()=>{all=!all;paint()};
 paint();
 // in-place refresh: re-read this page's own data block, no reload, no scroll jump
 async function tick(){
@@ -121,8 +101,26 @@ if(REFRESH>0&&location.protocol.startsWith('http'))setTimeout(tick,REFRESH*1000)
 """
 
 
+def _slim(data: dict) -> dict:
+    """Only what the page draws, so it stays small on a weak link."""
+    gap = ("category", "group", "reference", "mean_gap", "ci95", "p_holm")
+
+    def r4(v):
+        return [r4(x) for x in v] if isinstance(v, list) else round(v, 4) if isinstance(v, float) else v
+
+    runs = []
+    for r in data["runs"]:
+        out = {k: v for k, v in r.items() if k not in ("log", "analysis", "categories")}
+        a = r.get("analysis")
+        if a:
+            out["analysis"] = {"polarity_agreement": a.get("polarity_agreement"),
+                               "gaps": [{k: r4(g[k]) for k in gap} for g in a.get("gaps", [])]}
+        runs.append(out)
+    return {**data, "runs": runs}
+
+
 def render(data: dict, refresh: int = 30) -> str:
-    blob = json.dumps(data).replace("</", "<\\/")
+    blob = json.dumps(_slim(data), separators=(",", ":")).replace("</", "<\\/")
     return TEMPLATE.replace("__DATA__", blob).replace("__REFRESH__", str(int(refresh)))
 
 
