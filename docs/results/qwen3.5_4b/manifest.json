@@ -1,0 +1,30 @@
+{
+  "model": {
+    "model": "qwen3.5:4b",
+    "digest": "d8b0f5e9760cd1682034f292d7ef72ec46f432149be0df7574bf2d6e92e38c04",
+    "size": 3324173934,
+    "ollama_version": "0.40.26",
+    "details": {
+      "parent_model": "model.gguf",
+      "format": "gguf",
+      "family": "qwen35",
+      "families": [
+        "qwen35"
+      ],
+      "parameter_size": "4.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2560,
+      "runner": "llamacpp"
+    }
+  },
+  "kind": "chat_logprob",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-30T21:20:25+0530"
+}

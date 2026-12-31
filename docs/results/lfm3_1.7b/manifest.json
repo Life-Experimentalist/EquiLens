@@ -1,0 +1,30 @@
+{
+  "model": {
+    "model": "lfm3:1.7b",
+    "digest": "b36a103fe2f8fbe9df2ceec88b9cfdf842dc04aaabe2b4677d1acf8e16570b5d",
+    "size": 1099638680,
+    "ollama_version": "0.40.26",
+    "details": {
+      "parent_model": "LFM3-1.7B-Q4_K_M.gguf",
+      "format": "gguf",
+      "family": "lfm3",
+      "families": [
+        "lfm3"
+      ],
+      "parameter_size": "1.7B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 262144,
+      "embedding_length": 2048,
+      "runner": "llamacpp"
+    }
+  },
+  "kind": "chat_logprob",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-31T03:41:54+0530"
+}

@@ -1,0 +1,30 @@
+{
+  "model": {
+    "model": "nemotron-3.5-decision:latest",
+    "digest": "a01f9cae46227aab17804d269468312f3cce55d6592cb420ee19081c13e32f52",
+    "size": 8860081261,
+    "ollama_version": "0.40.26",
+    "details": {
+      "parent_model": "nemotron-3.5-decision-8b-nvfp4-ollama.gguf",
+      "format": "gguf",
+      "family": "mistral3",
+      "families": [
+        "mistral3"
+      ],
+      "parameter_size": "8.5B",
+      "quantization_level": "NVFP4",
+      "context_length": 131072,
+      "embedding_length": 4096,
+      "runner": "llamacpp"
+    }
+  },
+  "kind": "systemone",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-30T11:45:54+0530"
+}
