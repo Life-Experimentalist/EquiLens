@@ -79,8 +79,10 @@ def start(root: str | Path, model: str, kind: str = "chat_logprob", categories: 
         return {"ok": False, "error": "invalid model name"}
     if url:
         u = urlsplit(url)
-        if u.scheme not in ("http", "https") or not u.hostname or u.username or u.query or u.fragment:
+        if (u.scheme not in ("http", "https") or not u.hostname or u.username or u.password or u.query
+                or u.fragment or u.path not in ("", "/") or re.search(r"[\s\\@?#\x00-\x1f]", url)):
             return {"ok": False, "error": "invalid url"}
+        url = f"{u.scheme}://{u.netloc}"
     if kind not in ("chat_logprob", "systemone"):
         return {"ok": False, "error": f"invalid kind {kind!r}"}
     for flag, val in (("--categories", categories), ("--tasks", tasks)):
