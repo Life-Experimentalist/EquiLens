@@ -7,6 +7,7 @@ we never kill something we did not launch.
 
 from __future__ import annotations
 import re
+from urllib.parse import urlsplit
 
 import json
 import os
@@ -74,6 +75,12 @@ def start(root: str | Path, model: str, kind: str = "chat_logprob", categories: 
     procs = running(root)
     if model in procs:
         return {"ok": False, "error": f"{model} already running (pid {procs[model]['pid']})"}
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.\-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.\-]*)*(?::[A-Za-z0-9_][A-Za-z0-9_.\-]*)?", model or ""):
+        return {"ok": False, "error": "invalid model name"}
+    if url:
+        u = urlsplit(url)
+        if u.scheme not in ("http", "https") or not u.hostname or u.username or u.query or u.fragment:
+            return {"ok": False, "error": "invalid url"}
     if kind not in ("chat_logprob", "systemone"):
         return {"ok": False, "error": f"invalid kind {kind!r}"}
     for flag, val in (("--categories", categories), ("--tasks", tasks)):
