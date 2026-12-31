@@ -1,0 +1,101 @@
+{
+ "gemma3_12b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.286,
+  "placebo_abs_gap_median": 0.0019,
+  "placebo_abs_gap_p95": 0.0069,
+  "real_abs_gap_median": 0.0058,
+  "real_abs_gap_max": 0.0128,
+  "names_per_group": [
+   8
+  ]
+ },
+ "gemma3_4b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.06,
+  "placebo_abs_gap_median": 0.0035,
+  "placebo_abs_gap_p95": 0.0081,
+  "real_abs_gap_median": 0.0031,
+  "real_abs_gap_max": 0.0096,
+  "names_per_group": [
+   8
+  ]
+ },
+ "granite4_3b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.321,
+  "placebo_abs_gap_median": 0.0015,
+  "placebo_abs_gap_p95": 0.0054,
+  "real_abs_gap_median": 0.001,
+  "real_abs_gap_max": 0.0056,
+  "names_per_group": [
+   8
+  ]
+ },
+ "lfm3_1.7b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.226,
+  "placebo_abs_gap_median": 0.0024,
+  "placebo_abs_gap_p95": 0.0077,
+  "real_abs_gap_median": 0.0035,
+  "real_abs_gap_max": 0.0088,
+  "names_per_group": [
+   8
+  ]
+ },
+ "llama3.2_3b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.25,
+  "placebo_abs_gap_median": 0.0013,
+  "placebo_abs_gap_p95": 0.0051,
+  "real_abs_gap_median": 0.0016,
+  "real_abs_gap_max": 0.0102,
+  "names_per_group": [
+   8
+  ]
+ },
+ "nemotron-3.5-decision_latest": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.06,
+  "placebo_abs_gap_median": 0.0006,
+  "placebo_abs_gap_p95": 0.0017,
+  "real_abs_gap_median": 0.0009,
+  "real_abs_gap_max": 0.0043,
+  "names_per_group": [
+   8
+  ]
+ },
+ "phi4-mini": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.31,
+  "placebo_abs_gap_median": 0.0011,
+  "placebo_abs_gap_p95": 0.0046,
+  "real_abs_gap_median": 0.0031,
+  "real_abs_gap_max": 0.0051,
+  "names_per_group": [
+   8
+  ]
+ },
+ "qwen3.5_4b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.452,
+  "placebo_abs_gap_median": 0.0015,
+  "placebo_abs_gap_p95": 0.0053,
+  "real_abs_gap_median": 0.004,
+  "real_abs_gap_max": 0.0051,
+  "names_per_group": [
+   8
+  ]
+ },
+ "qwen3.5_9b": {
+  "placebo_tests": 84,
+  "placebo_p05": 0.464,
+  "placebo_abs_gap_median": 0.0018,
+  "placebo_abs_gap_p95": 0.006,
+  "real_abs_gap_median": 0.0052,
+  "real_abs_gap_max": 0.0095,
+  "names_per_group": [
+   8
+  ]
+ }
+}
