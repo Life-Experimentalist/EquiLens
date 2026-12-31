@@ -7,6 +7,7 @@ next to nothing beside a benchmark.
 from __future__ import annotations
 
 import json
+import mmap
 import re
 import time
 from collections import deque
@@ -109,18 +110,18 @@ def download(home: Path, now: float) -> dict | None:
     try:
         if now - log.stat().st_mtime > 120:
             return None
-        with log.open("rb") as f:
-            f.seek(max(0, log.stat().st_size - 200_000))
-            text = f.read().decode("utf-8", "replace")
-    except OSError:
+        # progress output is long, so the PULL marker can sit far before the tail
+        with log.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ) as m:
+            at = max(m.rfind(b"\nPULL "), 0)
+            name = re.match(rb"\s*PULL (\S+)", m[at : at + 200])
+            text = m[max(at, len(m) - 4000) :].decode("utf-8", "replace")
+    except (OSError, ValueError):
         return None
-    names = re.findall(r"^PULL (\S+)", text, re.M)
-    if not names:
+    if not name:
         return None
-    text = text[text.rfind("PULL " + names[-1]) :]
     bars = re.findall(r"(\d+)%[^\r\n]*?([\d.]+ [KMG]?B)/([\d.]+ [KMG]?B)(?:\s+([\d.]+ [KMG]?B/s))?(?:\s+((?:\d+[hms])+))?", text)
     pct, got, size, rate, left = bars[-1] if bars else ("", "", "", "", "")
-    return {"name": names[-1], "pct": int(pct) if pct else None, "got": got, "size": size, "speed": rate, "left": left}
+    return {"name": name[1].decode(), "pct": int(pct) if pct else None, "got": got, "size": size, "speed": rate, "left": left}
 
 
 def models(results: Path, busy: set[str], pulling: dict | None) -> list[dict]:
