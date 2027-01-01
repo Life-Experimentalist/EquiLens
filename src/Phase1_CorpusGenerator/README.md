@@ -195,7 +195,7 @@ This project is licensed under the [Apache License 2.0](../../LICENSE.md). See `
 ---
 
 ## 🌍 Acknowledgments
-EquiLens is a research project that started at *Amrita Vishwa Vidyapeetham*, focusing on **auditing and mitigating bias in Small Language Models (SLMs)**.
+EquiLens is an active research project, focusing on **auditing and mitigating bias in Small Language Models (SLMs)**.
 We thank our guide, **Dr. Riyanka Manna**, for supervision and support.
 
 ---

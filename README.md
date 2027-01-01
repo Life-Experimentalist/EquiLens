@@ -33,7 +33,7 @@
 
 **EquiLens** is a **black-box bias detection framework** for Small Language Models (SLMs) and Large Language Models (LLMs). It probes models purely through their input/output interface — no weight access required — using systematic **prompt engineering** to surface differential responses across demographic groups.
 
-A research project that started at **Amrita Vishwa Vidyapeetham**, EquiLens gives researchers, developers, and compliance teams rigorous tools to identify, quantify, and report on bias — all running **locally via Ollama**, keeping data and model interactions private.
+A research project, EquiLens gives researchers, developers, and compliance teams rigorous tools to identify, quantify, and report on bias — all running **locally via Ollama**, keeping data and model interactions private.
 
 ### Research Context (STAR)
 
