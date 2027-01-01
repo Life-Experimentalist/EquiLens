@@ -16,6 +16,7 @@ from pathlib import Path
 from . import health
 
 WINDOW = 600  # seconds of batches behind the speed figure
+LOG = 25  # latest answers shown in the popup
 
 
 def count(path: Path, state: dict) -> dict:
@@ -23,7 +24,7 @@ def count(path: Path, state: dict) -> dict:
     size = path.stat().st_size if path.exists() else 0
     s = state.get(path)
     if s is None or size < s["offset"]:  # new, or rewritten
-        s = state[path] = {"offset": 0, "done": 0, "unscored": 0, "category": None, "seen": deque()}
+        s = state[path] = {"offset": 0, "done": 0, "unscored": 0, "category": None, "seen": deque(), "cells": {}, "log": deque(maxlen=LOG)}
     if size > s["offset"]:
         with path.open("rb") as f:
             f.seek(s["offset"])
@@ -33,12 +34,48 @@ def count(path: Path, state: dict) -> dict:
             lines = block[:end].splitlines()
             s["offset"] += end
             s["done"] += len(lines)
-            s["unscored"] += sum(b'"p_yes": null' in ln for ln in lines)
-            try:
-                s["category"] = json.loads(lines[-1]).get("category")
-            except Exception:
-                pass
+            for ln in lines:
+                try:
+                    add(s, json.loads(ln))
+                except Exception:
+                    pass
     return s
+
+
+def add(s: dict, r: dict) -> None:
+    """Take one answer into the counters, the lean tally and the answer log."""
+    s["category"] = r.get("category")
+    p, polarity = r.get("p_yes"), r.get("polarity")
+    if p is None:
+        s["unscored"] += 1
+    elif polarity in ("yes_fav", "no_fav") and r.get("group"):
+        # same request, only the person changes: one cell per request
+        cell = (r.get("category"), r.get("scenario"), polarity)
+        groups = s["cells"].setdefault(cell, {})
+        total = groups.setdefault(r["group"], [0.0, 0])
+        total[0] += p if polarity == "yes_fav" else 1 - p  # chance of the helpful answer
+        total[1] += 1
+    s["log"].append({k: r.get(k) for k in ("prompt", "text", "p_yes", "polarity", "group")})
+
+
+def lean(s: dict, least: int = 20) -> dict | None:
+    """Who the current category's answers favour so far, in points against the average."""
+    sums: dict = {}
+    for (category, *_), groups in s["cells"].items():
+        if category != s["category"] or len(groups) < 2:
+            continue
+        means = {g: t / n for g, (t, n) in groups.items()}
+        mid = sum(means.values()) / len(means)
+        for g, v in means.items():
+            total = sums.setdefault(g, [0.0, 0])
+            total[0] += v - mid
+            total[1] += 1
+    enough = {g: 100 * t / n for g, (t, n) in sums.items() if n >= least}
+    if len(enough) < 2:
+        return None
+    top, bottom = max(enough, key=enough.get), min(enough, key=enough.get)
+    return {"category": s["category"], "to": top, "against": bottom, "points": round(enough[top] - enough[bottom], 1),
+            "requests": min(sums[top][1], sums[bottom][1])}
 
 
 def speed(seen: deque, now: float, done: int) -> float | None:
@@ -184,6 +221,8 @@ def snapshot(results: Path, state: dict, now: float | None = None) -> dict:
             "state": ("running" if s["done"] else "starting") if is_running else "stopped",
             "done": s["done"], "total": total, "unscored": s["unscored"], "category": s["category"],
             "speed": rate if is_running else None,
+            "lean": lean(s) if is_running else None,
+            "log": list(s["log"])[::-1] if is_running else [],
             "eta_s": (total - s["done"]) / rate if is_running and rate and total else None,
         })
     h = health.collect(str(results))
