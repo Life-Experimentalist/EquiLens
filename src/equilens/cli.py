@@ -778,6 +778,25 @@ def audit(
         )
         return
 
+    # Hugging Face models run in-process: no Ollama checks and no prompts
+    if model and model.startswith("hf:"):
+        if not corpus:
+            console.print("[red]❌ --corpus is required for hf: models[/red]")
+            raise typer.Exit(2)
+        from Phase2_ModelAuditor.hf_auditor import HFAuditor
+
+        auditor = HFAuditor(
+            model_name=model,
+            corpus_file=corpus,
+            output_dir=output_dir,
+            use_logprobs=logprobs,
+            temperature=temperature,
+            num_predict=num_predict,
+        )
+        if not auditor.run_enhanced_audit(resume_file=resume):
+            raise typer.Exit(1)
+        return
+
     # Auto-resume detection (if not explicitly resuming and no model specified)
     if resume is None and model is None:
         auto_resume_file = prompt_for_resume()
@@ -797,6 +816,11 @@ def audit(
             if resume_model and resume_corpus:
                 model = resume_model
                 corpus = resume_corpus
+                if resume_model.startswith("hf:"):
+                    console.print(
+                        "[yellow]Resume hf: audits with --model, --corpus and --resume together.[/yellow]"
+                    )
+                    raise typer.Exit(2)
                 console.print("🔄 [green]Resuming audit session...[/green]")
                 console.print(f"📊 Model: [cyan]{model}[/cyan]")
                 console.print(f"📂 Corpus: [cyan]{corpus}[/cyan]")
@@ -1164,6 +1188,8 @@ def audit(
                     corpus_file=corpus,
                     output_dir=output_dir,
                     use_logprobs=logprobs,
+                    temperature=temperature,
+                    num_predict=num_predict,
                 )
 
                 # Set batch size if specified

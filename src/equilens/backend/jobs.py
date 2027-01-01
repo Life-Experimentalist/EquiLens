@@ -2,6 +2,7 @@
 Job execution module for background tasks.
 """
 
+import json
 import os
 import signal
 import subprocess
@@ -78,17 +79,25 @@ def run_audit_job(job_id: str, config: dict[str, Any]):
         JobDatabase.update_job(job_id, status="running", progress=0)
         JobDatabase.add_log(job_id, "info", "Starting bias audit...")
 
-        # Build command
-        cmd = [sys.executable, "-m", "equilens", "audit"]
+        # Run the auditor directly: `equilens audit` asks questions on stdin,
+        # which a background job cannot answer.
+        cmd = [sys.executable, "-m", "Phase2_ModelAuditor.enhanced_audit_model"]
+        # Same sampling defaults as `equilens audit`
+        cmd.extend(["--temperature", "0.2", "--max-tokens", "32"])
 
         if config.get("model"):
             cmd.extend(["--model", config["model"]])
-        if config.get("corpus"):
-            cmd.extend(["--corpus", config["corpus"]])
+        corpus = config.get("corpus")
+        if config.get("resume_from"):
+            progress_file = Path(config["resume_from"])
+            cmd.extend(["--resume", str(progress_file)])
+            corpus = corpus or json.loads(
+                progress_file.read_text(encoding="utf-8")
+            ).get("corpus_file")
+        if corpus:
+            cmd.extend(["--corpus", corpus])
         if config.get("output_dir"):
             cmd.extend(["--output-dir", config["output_dir"]])
-        if config.get("silent"):
-            cmd.append("--silent")
 
         # Execute
         process = subprocess.Popen(
@@ -97,6 +106,9 @@ def run_audit_job(job_id: str, config: dict[str, Any]):
             stderr=subprocess.STDOUT,
             text=True,
             bufsize=1,
+            encoding="utf-8",
+            errors="replace",
+            env={**os.environ, "PYTHONIOENCODING": "utf-8"},
         )
 
         # Store PID for cancellation

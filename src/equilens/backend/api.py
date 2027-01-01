@@ -17,8 +17,10 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
+from .compare import router as _compare_router
+from .corpus_builder import router as _corpus_router
 from .database import JobDatabase, init_db
 from .export import create_results_export
 from .jobs import (
@@ -73,6 +75,8 @@ app.mount("/static", StaticFiles(directory=_STATIC_DIR), name="static")
 from equilens.dashboard.routes import router as _dashboard_router  # noqa: E402
 
 app.include_router(_dashboard_router)
+app.include_router(_corpus_router)
+app.include_router(_compare_router)
 
 
 # ===== Models =====
@@ -189,6 +193,31 @@ async def create_job(job: JobCreate, background_tasks: BackgroundTasks):
 
     job_data = JobDatabase.get_job(job_id)
     return JobResponse(**job_data) if job_data else None
+
+
+class MultiAudit(BaseModel):
+    models: list[str] = Field(min_length=1, max_length=12)
+    corpus: str
+
+
+@app.post(
+    "/api/compare/run",
+    tags=["Model comparison"],
+    summary="Queue one audit per model on the same corpus, run in turn",
+)
+async def run_comparison(request: MultiAudit, background_tasks: BackgroundTasks):
+    job_ids = []
+    for model in request.models:
+        job_id = (
+            f"audit_{uuid.uuid4().hex[:8]}_{datetime.now().strftime('%Y%m%d_%H%M%S')}"
+        )
+        config = {"model": model, "corpus": request.corpus}
+        if not JobDatabase.create_job(job_id=job_id, job_type="audit", config=config):
+            raise HTTPException(status_code=400, detail="Job creation failed")
+        # Background tasks of one response run sequentially
+        background_tasks.add_task(run_audit_job, job_id, config)
+        job_ids.append(job_id)
+    return {"job_ids": job_ids}
 
 
 @app.get(

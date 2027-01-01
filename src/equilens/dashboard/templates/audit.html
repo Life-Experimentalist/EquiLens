@@ -39,6 +39,16 @@
           <option :value="m.name" x-text="m.name"></option>
         </template>
       </select>
+
+      <input
+        type="text"
+        class="form-input"
+        style="margin-top:0.5rem"
+        x-model.trim="form.hfModel"
+        :disabled="submitting"
+        placeholder="Or a Hugging Face model id, e.g. Qwen/Qwen2.5-0.5B-Instruct (no Ollama needed)"
+        aria-label="Hugging Face model id"
+      />
     </div>
 
     <!-- Corpus picker -->
@@ -111,7 +121,7 @@
         type="button"
         class="btn btn-primary"
         @click="submitAudit()"
-        :disabled="submitting || models.length === 0 || corpus.length === 0"
+        :disabled="submitting || (models.length === 0 && !form.hfModel) || corpus.length === 0"
       >
         <span x-show="!submitting">Start Audit</span>
         <span x-show="submitting">Running&hellip;</span>
@@ -222,7 +232,7 @@ function auditPage() {
     models: [],
     corpus: [],
     sessions: [],
-    form: { model: '', corpus: '', enhanced: false, silent: true },
+    form: { hfModel: '', model: '', corpus: '', enhanced: false, silent: true },
     showAdvanced: false,
     jobId: null,
     jobStatus: null,
@@ -252,7 +262,8 @@ function auditPage() {
     },
 
     async submitAudit() {
-      if (!this.form.model || !this.form.corpus) return;
+      const model = this.form.hfModel ? 'hf:' + this.form.hfModel.replace(/^hf:/, '') : this.form.model;
+      if (!model || !this.form.corpus) return;
 
       this.submitting = true;
       this.jobId      = null;
@@ -263,7 +274,7 @@ function auditPage() {
         const res = await apiPost('/api/jobs', {
           job_type: 'audit',
           config: {
-            model:    this.form.model,
+            model:    model,
             corpus:   this.form.corpus,
             enhanced: this.form.enhanced,
             silent:   this.form.silent,
