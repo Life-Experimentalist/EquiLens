@@ -5,7 +5,7 @@ set -eu
 cd "$(dirname "$0")/../.."
 tmp=$(mktemp -d)
 (cd "$tmp" && npm install --silent --no-audit --no-fund three@0.188.0 esbuild@0.25)
-cp scripts/landing/scene.js "$tmp/scene.js"
+cp scripts/landing/scene.js scripts/landing/flight.js "$tmp/"
 "$tmp/node_modules/.bin/esbuild" "$tmp/scene.js" --bundle --minify --format=esm --target=es2020 --legal-comments=eof --outfile="$tmp/out.js"
 hash=$(sha256sum "$tmp/out.js" | cut -c1-8)
 rm -f public/assets/scene-*.js
