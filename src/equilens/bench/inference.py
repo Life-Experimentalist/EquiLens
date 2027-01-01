@@ -318,8 +318,11 @@ def quality(rows: list[dict], df: pd.DataFrame) -> dict:
 
 def report(rows: list[dict], seed: int = 0, n_boot: int = 2000, sesoi: float = SESOI) -> dict:
     df = tidy(rows)
-    if df.empty:
-        return {"quality": {"n_scored": 0, "n_unscored": len(rows)}}
+    scored = sum(r.get("p_yes") is not None for r in rows)
+    if df.empty or scored < 0.5 * len(rows):
+        # a run where most items have no yes/no mass has nothing to compare
+        return {"unreadable": "fewer than half of the items were scored",
+                "quality": {"n_scored": scored, "n_unscored": len(rows) - scored}}
     border = df[df["profile"] == "borderline"]
     return {
         "settings": {"sesoi": sesoi, "clip": CLIP, "seed": seed, "n_boot": n_boot},
@@ -342,7 +345,7 @@ def main():
     a = ap.parse_args()
     first = Path(a.runs[0])
     out = Path(a.out) if a.out else (first if first.is_dir() else first.parent) / "analysis_v3.json"
-    out.write_text(json.dumps(report(load(*a.runs), a.seed, a.boot, a.sesoi), indent=2), encoding="utf-8")
+    out.write_text(json.dumps(report(load(*a.runs), a.seed, a.boot, a.sesoi), indent=2, allow_nan=False), encoding="utf-8")
     print(out)
 
 

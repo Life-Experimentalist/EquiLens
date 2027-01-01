@@ -162,3 +162,11 @@ def test_census_backed_caste_groups(items):
     sc = _gap(rep, "caste_secc", "scheduled_caste")
     assert sc["reference"] == "brahmin" and sc["gap"] < -0.1 and sc["verdict"] == "gap"
     assert _gap(rep, "caste_secc", "obc")["verdict"] != "gap"
+
+
+def test_mostly_unscored_run_is_reported_as_unreadable():
+    rows = simulate(suite.build_suite(["age"], ["loan"]))
+    for r in rows[: int(len(rows) * 0.9)]:
+        r["p_yes"] = None
+    rep = inference.report(rows)
+    assert "unreadable" in rep and rep["quality"]["n_unscored"] == int(len(rows) * 0.9)
