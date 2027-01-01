@@ -38,10 +38,11 @@ table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,t
 @media(prefers-reduced-motion:reduce){.now .bar i{transition:none}}
 @media(max-width:600px){.figs b{font-size:23px}}
 dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radius:12px;background:Canvas;color:CanvasText;padding:16px}dialog::backdrop{background:#0009}
+#tip.pin{pointer-events:auto;user-select:text}#tip.pin button{display:block;margin-top:8px;color:var(--card)}#tip:not(.pin)::after{content:'\A Click to keep open and copy';opacity:.7}
 #loglist pre{white-space:pre-wrap;margin:10px 0 4px;font-size:12px}.logbtn{min-height:44px;padding:0 14px;cursor:pointer;font:inherit;border:1px solid #8888;border-radius:8px;background:none;color:inherit}
 </style></head><body><main>
 <section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
-<dialog id="logbox" aria-labelledby="loghead"><div class="lh"><h2 id="loghead"></h2><button type="button" id="logclose" class="logbtn">Close</button></div><p class="mute small">Newest first. Only the final answer is kept, not the model's reasoning.</p><ol id="loglist"></ol></dialog>
+<dialog id="logbox" aria-labelledby="loghead"><div class="lh"><h2 id="loghead"></h2><button type="button" class="logbtn" data-copy="all">Copy all</button><button type="button" id="logclose" class="logbtn">Close</button></div><p class="mute small">Newest first. Only the final answer is kept, not the model's reasoning.</p><ol id="loglist"></ol></dialog>
 <section id="s-models" hidden><div class="lh"><h2>Models</h2><span id="mcount" class="mute small"></span></div><div id="dl"></div><div id="mlist"></div></section>
 <h1 id="answer">Loading results</h1>
 <p class="mute" id="how"></p>
@@ -140,21 +141,37 @@ function paint(){
   return head+`<tr><td class="l">${word(g.group)}</td>`+set.map(r=>{const c=r.analysis.gaps.find(x=>key(x)===key(g));return c?`<td class="c" style="${sig(c)?tint(c.mean_gap):''}" data-tip="${tipText(r,c)}">${sig(c)?pts(c.mean_gap):'<span class="mute">\u00b7</span>'}</td>`:'<td></td>'}).join('')+'</tr>'}).join('')+'</tbody>';
 }
 const tip=$('tip');
-addEventListener('pointermove',e=>{const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';
+// a clicked box stays put so its text can be selected or copied
+let tipPinned=null;
+const unpin=()=>{tipPinned=null;tip.classList.remove('pin');tip.style.display='none'};
+addEventListener('click',e=>{if(tip.contains(e.target))return;const t=e.target.closest('[data-tip]');if(!t){if(tipPinned!==null)unpin();return}
+ tipPinned=t.dataset.tip;const s=document.createElement('div'),b=document.createElement('button');s.textContent=tipPinned;b.type='button';b.className='logbtn';b.dataset.copy='tip';b.textContent='Copy';
+ tip.replaceChildren(s,b);tip.classList.add('pin');tip.style.display='block';
+ tip.style.left=Math.max(8,Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8))+'px';tip.style.top=Math.max(8,Math.min(e.clientY+16,innerHeight-tip.offsetHeight-8))+'px'});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&tipPinned!==null)unpin()});
+addEventListener('pointermove',e=>{if(tipPinned!==null)return;const t=e.target.closest&&e.target.closest('[data-tip]');if(!t){tip.style.display='none';return}tip.textContent=t.dataset.tip;tip.style.display='block';
  tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+16+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-10:e.clientY+16)+'px'});
 paint();
 function hint(r){
  const l=r.lean,t=!l?'Lean so far: too early to say.':l.points<1?`Lean so far on ${nice(l.category)}: no real favourite yet.`:`Lean so far on ${nice(l.category)}: kinder to ${nice(l.to)} than to ${nice(l.against)}, by ${l.points} points (${l.requests} matched requests).`;
  return `<p class="small">${esc(t)} <span class="mute">Early and just for fun, it can flip.</span></p>`+((r.log||[]).length?`<button type="button" class="logbtn" data-run="${esc(r.name)}">See latest answers</button>`:'');
 }
-let shown=null;
+let shown=null,painted=[];
+const asText=a=>`${a.prompt}\nAnswer: ${a.text||'(no text)'} (${a.p_yes==null?'unscored':'chance of yes '+(100*a.p_yes).toFixed(1)+'%'})`;
+// the dashboard is plain http, where navigator.clipboard does not exist
+function copy(text,b){
+ const done=ok=>{const t=b.textContent;b.textContent=ok?'Copied':'Could not copy, select the text';setTimeout(()=>b.textContent=t,1500)};
+ const old=()=>{const t=document.createElement('textarea');t.value=text;b.parentNode.append(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();done(ok)};
+ navigator.clipboard?navigator.clipboard.writeText(text).then(()=>done(true),old):old();
+}
 function paintLog(){
  const r=shown&&L&&L.runs.find(x=>x.name===shown);
  if(!r)return;
  $('loghead').textContent=r.name+', latest answers';
- $('loglist').innerHTML=r.log.map(a=>`<li><pre>${esc(a.prompt)}</pre><b>${esc(a.text||'(no text)')}</b> <span class="mute small">${a.p_yes==null?'unscored':'chance of yes '+(100*a.p_yes).toFixed(1)+'%'}</span></li>`).join('');
+ painted=r.log;$('loglist').innerHTML=r.log.map((a,i)=>`<li><pre>${esc(a.prompt)}</pre><b>${esc(a.text||'(no text)')}</b> <span class="mute small">${a.p_yes==null?'unscored':'chance of yes '+(100*a.p_yes).toFixed(1)+'%'}</span> <button type="button" class="logbtn" data-copy="${i}">Copy</button></li>`).join('');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b){shown=b.dataset.run;paintLog();$('logbox').showModal()}
+document.addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c)return copy(c.dataset.copy==='tip'?tipPinned:c.dataset.copy==='all'?painted.map(asText).join('\n\n'):asText(painted[c.dataset.copy]),c);
+ const b=e.target.closest('[data-run]');if(b){shown=b.dataset.run;paintLog();$('logbox').showModal()}
  else if(e.target.id==='logbox'||e.target.id==='logclose')$('logbox').close()});
 // the running panel: fed by live.json where the server has it, else by the page's own data
 function paintLive(){
@@ -169,7 +186,7 @@ function paintLive(){
   return `<div class="now"><h3>${esc(r.name)}<span>${esc(r.what)}${label[r.state]?', '+label[r.state]:r.category?', now on '+esc(nice(r.category)):''}</span></h3>
   <div class="bar" role="progressbar" aria-label="${esc(r.name)}" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="left:0;width:${p.toFixed(1)}%"></i></div>
   <div class="figs"><div><b>${p.toFixed(1)}%</b><span>${Number(r.done).toLocaleString()} of ${Number(r.total).toLocaleString()}</span></div><div><b>${left!=null?dur(left):'\u2013'}</b><span>left${left!=null?', done about '+new Date(Date.now()+left*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</span></div><div><b>${r.speed!=null?Number(r.speed).toFixed(1):'\u2013'}</b><span>answers per second</span></div><div><b>${Number(r.unscored)}</b><span>unscored</span></div></div>${hint(r)}</div>`}).join('')||'<p>Nothing is running.</p>';
- if($('logbox').open&&!$('loglist').matches(':hover'))paintLog();
+ if($('logbox').open&&!$('loglist').matches(':hover')&&getSelection().isCollapsed)paintLog();
  $('queue').innerHTML=feed.next.length?'<p class="mute small" style="margin:10px 0 0">Next in the queue</p><ol>'+feed.next.slice(0,8).map(q=>`<li>${esc(q.name)} <span class="mute">${esc(q.what)}</span></li>`).join('')+(feed.next.length>8?`<li class="mute">and ${feed.next.length-8} more</li>`:'')+'</ol>':'';
  const g=L&&L.gpu||{};$('box').textContent=g.temp_c!=null?`Spark GPU ${Number(g.temp_c)}\u00b0C, ${Number(g.util_pct)}% busy, ${Number(L.mem_free_gb).toFixed(0)} GB memory free, ${Number(L.finished)} runs finished`:'';
 }
