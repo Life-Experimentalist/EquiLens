@@ -43,7 +43,7 @@ A research project, EquiLens gives researchers, developers, and compliance teams
 >
 > **Action:** Built a three-phase pipeline (corpus generation → model auditing → statistical analysis) with 94,200+ curated prompt variants spanning gender, race, occupation, and sentiment, backed by a FastAPI job system and dual CLI/web interface.
 >
-> **Result:** Detected statistically significant gender bias (Cohen's d > 0.4) and occupational stereotyping in multiple SLMs. Framework published on Zenodo with a citable DOI, one-command Docker deployment, and a live research website.
+> **Result:** Detected statistically significant gender bias (Cohen's d > 0.4) and occupational stereotyping in multiple SLMs. Framework archived on Zenodo with a citable DOI, one-command Docker deployment, and a live research website.
 
 ---
 
@@ -273,7 +273,7 @@ EquiLens/
 
 ## Research & Citation
 
-Published on Zenodo — citable for academic work:
+The code is archived on Zenodo, so you can cite it:
 
 ```bibtex
 @software{equilens2025,
@@ -286,7 +286,7 @@ Published on Zenodo — citable for academic work:
 }
 ```
 
-Related paper: [public/AIDE_2026_Sem7.pdf](public/AIDE_2026_Sem7.pdf) — *Auditing Gender Bias in Small Language Models.*
+Related paper (draft, not published yet): [public/AIDE_2026_Sem7.pdf](public/AIDE_2026_Sem7.pdf) — *Auditing Gender Bias in Small Language Models.*
 
 ---
 

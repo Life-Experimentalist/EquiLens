@@ -465,8 +465,8 @@
 			main,footer{position:relative;z-index:1}
 			html.gl .sec.alt,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}html.gl .noise{background:transparent}
 			html.gl .stage .scene,html.gl .deck .layers,html.gl .ring{visibility:hidden}
-			.gl3d{display:none}html.gl .gl3d{display:block;pointer-events:none}html.gl #march{height:300px}html.gl #balance{height:360px}
-			@media(max-width:900px){html.gl #march{height:200px}html.gl #balance{height:250px}}
+			.gl3d{display:none}html.gl .gl3d{display:block;pointer-events:none}html.gl #march{height:300px}html.gl #balance{height:360px}html.gl #xf{height:620px}
+			@media(max-width:900px){html.gl #march{height:200px}html.gl #balance{height:250px}html.gl #xf{height:360px}}
 			html.gl .ringstage{touch-action:pan-y;user-select:none}
 			.how4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:h}
 			.how4 li{border:1px solid var(--line);background:color-mix(in srgb,var(--ink2) 82%,transparent);padding:24px;counter-increment:h}
@@ -556,6 +556,13 @@
 					<li class="rv"><h3>Compare the pairs</h3><p>Differences are averaged over many pairs and tested, so a fluke on one prompt doesn't count. You get a report, including when nothing stands out.</p></li>
 				</ol>
 				<p class="contrib rv">The yes/no benchmark suite holds 56,448 items across 9 categories. That is the size of the test, not a result: runs on current models are under way, and results are not final or published yet.</p>
+			</div></section>
+
+		<section class="sec" id="transformer"><div class="wrap">
+				<p class="kicker rv">Inside the box</p>
+				<h2 class="rv">A transformer reads the prompt. <em>We only read the answer.</em></h2>
+				<p class="sub rv">Your words become tokens, each layer lets every token look at the others, and out comes a probability for each next word. EquiLens never opens this up. It changes the name going in and compares what comes out.</p>
+				<div class="gl3d" id="xf" aria-hidden="true"></div>
 			</div></section>
 
 		<section class="method" id="method">
@@ -755,13 +762,13 @@ Select model: 1
 
 		<section class="sec" id="research"><div class="wrap">
 				<p class="kicker rv">Research context</p>
-				<h2 class="rv">A research project, <em>published and citable.</em></h2>
-				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham and published on Zenodo with a citable DOI.</p>
+				<h2 class="rv">A research project, <em>open and citable.</em></h2>
+				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham. The code is archived on Zenodo with a citable DOI, and the paper is not published yet.</p>
 				<div class="star">
 					<div class="rv"><h3>Situation</h3><p>Language models are moving into hiring, healthcare and education, so uneven behaviour in their outputs matters. Most auditing tools want white-box access or a cloud API.</p></div>
 					<div class="rv"><h3>Task</h3><p>Design a framework that audits any Ollama-compatible model purely through prompts, gives statistically grounded scores, and can be run by one researcher without a GPU cluster.</p></div>
 					<div class="rv"><h3>Action</h3><p>Built a three-phase pipeline: corpus generation, model auditing and statistical analysis. It has a JSON-driven corpus, a FastAPI job system, and both a CLI and a web dashboard.</p></div>
-					<div class="rv"><h3>Result</h3><p>A working, citable framework with one-command Docker deployment. Audit results on current models are still being generated, and they'll be published here once they exist.</p></div>
+					<div class="rv"><h3>Result</h3><p>A working, citable framework with one-command Docker deployment. Audit results on current models are still being generated, and they'll be posted here once they exist.</p></div>
 				</div>
 				<div class="facts">
 					<div class="fact rv"><b>DOI 10.5281/zenodo.17014103</b>Citable research artifact on <a href="https://doi.org/10.5281/zenodo.17014103">Zenodo</a></div>
@@ -782,7 +789,7 @@ Select model: 1
 				<p class="kicker rv">Roadmap</p>
 				<h2 class="rv">What's shipped, <em>and what isn't yet.</em></h2>
 				<p class="sub rv">This is an active research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
-				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are under way.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b done">Released</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Non-English prompt sets</h3><p>Gender prompt sets in Hindi, Tamil and Spanish. The translations still need review by native speakers.</p></div></div>
+				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and released in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be posted here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are under way.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b done">Released</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Non-English prompt sets</h3><p>Gender prompt sets in Hindi, Tamil and Spanish. The translations still need review by native speakers.</p></div></div>
 				<p class="contrib rv">Want to contribute? Read the <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/CONTRIBUTING.md">contributing guide</a> or <a href="https://github.com/Life-Experimentalist/EquiLens/issues">open an issue</a>.</p>
 			</div></section>
 		</main>
@@ -906,7 +913,7 @@ Select model: 1
 			if(navigator.connection&&navigator.connection.saveData)return;
 			var still=matchMedia("(prefers-reduced-motion: reduce)").matches; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return}catch(e){return}
-			addEventListener("load",function(){import("./assets/scene-e6447911.js").then(function(m){m.start({still:still})}).catch(function(e){console.warn("3D layer unavailable",e)})});
+			addEventListener("load",function(){import("./assets/scene-cdf4036e.js").then(function(m){m.start({still:still})}).catch(function(e){console.warn("3D layer unavailable",e)})});
 		})();
 		</script>
 	</body>

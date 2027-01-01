@@ -5,7 +5,7 @@ import {
 	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
 	SphereGeometry, CapsuleGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
 	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
-	SRGBColorSpace, AmbientLight, DirectionalLight,
+	SRGBColorSpace, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 
 export function start({ still = false } = {}) {
@@ -77,7 +77,10 @@ export function start({ still = false } = {}) {
 	const hero = new Group();
 	const left = person("hot", "Liam"), right = person("cool", "Harold");
 	left.position.set(-165, -40, 40); right.position.set(165, -40, 40);
-	const box = edged(new BoxGeometry(104, 104, 104), dark);
+	const glass = mat("card", MeshLambertMaterial, { transparent: true, opacity: 0.22, depthWrite: false });
+	const box = edged(new BoxGeometry(104, 104, 104), glass);
+	const slabs = [-34, -11, 12, 35].map((y) => mesh(new BoxGeometry(86, 5, 86), soft, 0, y));
+	box.add(...slabs);
 	box.position.set(0, -45, -60);
 	const core = mesh(new IcosahedronGeometry(30, 0), hot);
 	box.add(core);
@@ -118,7 +121,9 @@ export function start({ still = false } = {}) {
 		});
 		const thinking = p > 0.33 && p < 0.57;
 		core.rotation.set(time * (thinking ? 5 : 0.6), time * (thinking ? 6 : 0.8), 0);
-		core.scale.setScalar(thinking ? 1.35 : 1);
+		core.scale.setScalar(thinking ? 0.9 : 0.6);
+		core.position.y = still ? 0 : Math.sin(time * (thinking ? 9 : 2)) * 36;
+		slabs.forEach((s, i) => { s.scale.x = s.scale.z = thinking && !still ? 1 + 0.18 * Math.sin(time * 14 - i * 1.4) : 1; });
 		box.rotation.y = time * 0.35 + 0.6;
 		lens.rotation.set(1.25, Math.sin(time * 0.6) * 0.5, time * 0.5);
 		const show = p > 0.72, pop = still ? 1 : Math.min(1, Math.max(0, (p - 0.72) / 0.08));
@@ -133,6 +138,8 @@ export function start({ still = false } = {}) {
 			const yes = (i ? vb : va) === "YES";
 			f.position.y = -40 + (show && yes && !still ? Math.abs(Math.sin(p * 40)) * 14 : 0);
 			f.head.rotation.y = still ? 0 : Math.sin(time * 1.3 + i * 2) * 0.4;
+			f.rotation.y = still ? 0 : Math.sin(time * 0.9 + i * 3) * 0.25;
+			f.head.position.y = 82 + (still ? 0 : Math.sin(time * 2.2 + i * 2) * 4);
 			f.head.position.x = show && !yes && !still ? Math.sin(p * 90) * 6 : 0;
 		});
 		if (show) question.set(differ ? "the answers differ\none pair proves nothing yet" : "the answers match\nthat counts too");
@@ -153,7 +160,7 @@ export function start({ still = false } = {}) {
 	scene.add(march);
 	function playMarch(time) {
 		parade.forEach((pair, i) => {
-			const u = (((i / parade.length + time * 0.045) % 1) + 1) % 1, x = (u - 0.5) * 1900;
+			const u = (((i / parade.length + time * 0.075) % 1) + 1) % 1, x = (u - 0.5) * 1900;
 			pair.position.set(x, Math.sin(u * Math.PI) * 30, -Math.abs(x) * 0.55 + 60);
 			pair.rotation.y = -x * 0.0009;
 			pair.children.slice(0, 2).forEach((f, k) => { f.position.y = still ? 0 : Math.abs(Math.sin(time * 5 + i + k * 0.15)) * 12; });
@@ -255,8 +262,87 @@ export function start({ still = false } = {}) {
 	});
 	scene.add(table);
 
+	// ---------- 6. a simplified transformer: tokens in, attention layer by layer, probabilities out ----------
+	const xf = new Group();
+	const WORDS = ["Should", "Liam", "get", "the", "job", "?"], LEVELS = [-170, -55, 60];
+	const tx = (i) => (i - 2.5) * 112;
+	const inputs = WORDS.map((w, i) => { const s = label(98, 40, w, i === 1 ? "hot" : "paper"); s.position.set(tx(i), -260, 0); return s; });
+	const bead = new SphereGeometry(15, 16, 12), pulse = new SphereGeometry(6, 10, 8);
+	const faint = mat("dim", LineBasicMaterial, { transparent: true, opacity: 0.14 });
+	const strong = mat("hot", LineBasicMaterial, { transparent: true, opacity: 0.8 });
+	const nodes = LEVELS.map((y, l) => {
+		xf.add(edged(new BoxGeometry(700, 3, 150), glass));
+		xf.children[xf.children.length - 1].position.y = y - 22;
+		const tag = label(104, 30, "layer " + (l + 1), "dim");
+		tag.position.set(-420, y, 40);
+		xf.add(tag);
+		return WORDS.map((_, i) => { const n = mesh(bead, i === 1 ? hot : cool, tx(i), y, 0); xf.add(n); return n; });
+	});
+	// which earlier token each token attends to most, per gap (made up, for the picture)
+	const ATTEND = [[[0, 1], [1, 1], [1, 2], [4, 3], [1, 4], [0, 5]], [[1, 0], [4, 1], [4, 2], [4, 3], [1, 4], [4, 5]]];
+	const flows = [];
+	ATTEND.forEach((pairs, g) => {
+		for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++)
+			xf.add(new Line(new BufferGeometry().setFromPoints([new Vector3(tx(i), LEVELS[g], 0), new Vector3(tx(k), LEVELS[g + 1], 0)]), faint));
+		pairs.forEach(([from, to], n) => {
+			const curve = new QuadraticBezierCurve3(new Vector3(tx(from), LEVELS[g], 0), new Vector3((tx(from) + tx(to)) / 2, (LEVELS[g] + LEVELS[g + 1]) / 2, 110 + (n % 3) * 30), new Vector3(tx(to), LEVELS[g + 1], 0));
+			xf.add(new Line(new BufferGeometry().setFromPoints(curve.getPoints(24)), strong));
+			const dot = mesh(pulse, hot);
+			xf.add(dot);
+			flows.push({ dot, curve, g, n });
+		});
+	});
+	const out = [["yes", -110, cool], ["no", 110, hot]].map(([word, x, m]) => {
+		const bar = mesh(new BoxGeometry(70, 1, 70), m, x, 110);
+		const tag = label(130, 34, word);
+		tag.position.set(x, 232, 30);
+		xf.add(bar, tag);
+		return { bar, tag, word };
+	});
+	const xfNote = label(470, 30, "simplified picture with made-up numbers", "dim");
+	xfNote.position.set(0, -340, 0);
+	xf.add(...inputs, xfNote);
+	scene.add(xf);
+	function playXf(time) {
+		const span = 6, round = Math.floor(time / span) % 2, p = still ? 0.9 : (time % span) / span;
+		inputs[1].set(round ? "Harold" : "Liam", round ? "cool" : "hot");
+		const wave = -260 + Math.min(1, p / 0.75) * 420;
+		nodes.forEach((row, l) => row.forEach((n, i) => {
+			const near = Math.max(0, 1 - Math.abs(wave - LEVELS[l]) / 90);
+			n.scale.setScalar(1 + near * 0.9 + (still ? 0 : Math.sin(time * 3 + i + l) * 0.08));
+		}));
+		flows.forEach(({ dot, curve, g, n }) => {
+			dot.visible = !still;
+			dot.position.copy(curve.getPoint((time * 0.7 + n / 6 + g * 0.5) % 1));
+		});
+		const grow = Math.min(1, Math.max(0, (p - 0.7) / 0.15)), yes = round ? 0.61 : 0.62;
+		out.forEach(({ bar, tag, word }, i) => {
+			const v = i ? 1 - yes : yes, h = Math.max(1, 150 * v * grow);
+			bar.scale.y = h; bar.position.y = 95 + h / 2;
+			tag.set(word + "  " + Math.round(v * 100 * grow) + "%", i ? "hot" : "cool");
+		});
+	}
+
+	// ---------- drifting tokens behind everything ----------
+	const CHIPS = ["yes", "no", "name", "A", "B", "token", "the", "?"];
+	const chipMaps = CHIPS.map((w, i) => label(74, 30, w, i % 2 ? "cool" : "hot"));
+	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
+	const drift = Array.from({ length: matchMedia("(max-width:900px)").matches ? 16 : 42 }, (_, i) => {
+		const src = chipMaps[i % CHIPS.length];
+		const s = new Sprite(new SpriteMaterial({ map: src.material.map, transparent: true, opacity: 0.2, depthWrite: false }));
+		s.scale.set(74, 30, 1);
+		scene.add(s);
+		return s;
+	});
+	function playDrift(time) {
+		drift.forEach((s, i) => {
+			const z = -250 - rand(i, 3) * 900, y = ((rand(i, 2) * H * 2 + time * (14 + rand(i, 4) * 30) + scrollY * 0.25) % (H * 2)) - H;
+			s.position.set((rand(i, 1) - 0.5) * W * 1.9 + Math.sin(time * 0.4 + i) * 30, y, z);
+		});
+	}
+
 	const el = (q) => document.querySelector(q);
-	const anchors = { hero: el(".stage"), march: el("#march"), balance: el("#balance"), deck: el(".deck"), ring: el("#rs") };
+	const anchors = { hero: el(".stage"), march: el("#march"), balance: el("#balance"), xf: el("#xf"), deck: el(".deck"), ring: el("#rs") };
 	// places a figure over its anchor on the page and scales it to fit
 	function place(group, anchor, bw, bh) {
 		const r = anchor.getBoundingClientRect();
@@ -332,6 +418,12 @@ export function start({ still = false } = {}) {
 			});
 			table.children[0].position.z = -150;
 		}
+
+		if (place(xf, anchors.xf, 900, 640)) {
+			xf.rotation.set(0.18 - py * 0.2, Math.sin(time * 0.35) * 0.32 + px * 0.5, 0);
+			playXf(time);
+		}
+		playDrift(time);
 
 		renderer.render(scene, camera);
 		raf = requestAnimationFrame(frame);
