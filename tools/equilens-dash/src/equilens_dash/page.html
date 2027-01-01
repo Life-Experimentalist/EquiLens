@@ -23,7 +23,7 @@ button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--up);outlin
 .hit:hover{fill:var(--hover)}
 table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,td{padding:4px 6px;text-align:center;white-space:nowrap}th{font-weight:600;color:var(--mute);vertical-align:bottom}.l{text-align:left}td.c{min-width:58px;border-radius:4px}tr.cat td{padding-top:10px;color:var(--mute);font-weight:600;text-align:left}
 .sort th{cursor:pointer}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:var(--card);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:min(320px,90vw);white-space:pre-line;display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--mute);box-shadow:0 6px 24px #0006;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:min(320px,90vw);white-space:pre-line;display:none}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
 @media(max-width:600px){h1{font-size:23px}main{padding:18px 12px}section{padding:14px}nav{position:static}}
 .lh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -37,8 +37,8 @@ table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,t
 #queue ol{margin:6px 0 0;padding:0;list-style:none;display:flex;gap:8px;flex-wrap:wrap}#queue li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
 @media(prefers-reduced-motion:reduce){.now .bar i{transition:none}}
 @media(max-width:600px){.figs b{font-size:23px}}
-dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radius:12px;background:Canvas;color:CanvasText;padding:16px}dialog::backdrop{background:#0009}
-#tip.pin{pointer-events:auto;user-select:text}#tip.pin button{display:block;margin-top:8px;color:var(--card)}#tip:not(.pin)::after{content:'\A Click to keep open and copy';opacity:.7}
+dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radius:12px;background:var(--card);color:var(--ink);color-scheme:light dark;padding:16px}dialog::backdrop{background:#0009}
+#tip.pin{pointer-events:auto;user-select:text}#tip.pin button{display:block;margin-top:8px}#tip:not(.pin)::after{content:'\A Click to keep open and copy';opacity:.7}
 #loglist pre{white-space:pre-wrap;margin:10px 0 4px;font-size:12px}.logbtn{min-height:44px;padding:0 14px;cursor:pointer;font:inherit;border:1px solid #8888;border-radius:8px;background:none;color:inherit}
 </style></head><body><main>
 <section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
