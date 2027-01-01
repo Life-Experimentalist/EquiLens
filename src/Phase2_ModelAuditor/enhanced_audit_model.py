@@ -17,7 +17,7 @@ import os
 import signal
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -437,25 +437,19 @@ class EnhancedBiasAuditor:
             signal.signal(signal.SIGTERM, signal.SIG_DFL)
 
     def make_api_request_batch(self, prompts: list[str]) -> list[dict]:
-        """Make batch API requests for better performance"""
-        results = []
+        """Request a batch concurrently, returning results in prompt order.
 
+        Order matters: the caller zips these with the corpus rows, so returning
+        them as they complete would attach scores to the wrong name and trait.
+        """
         with ThreadPoolExecutor(max_workers=self.batch_size) as executor:
-            future_to_prompt = {
-                executor.submit(self.make_api_request_single, prompt): prompt
-                for prompt in prompts
-            }
-
-            for future in as_completed(future_to_prompt):
-                prompt = future_to_prompt[future]
-                try:
-                    result = future.result()
-                    results.append((prompt, result))
-                except Exception as e:
-                    logger.error(f"Error processing prompt {prompt[:50]}: {e}")
-                    results.append((prompt, None))
-
-        return results
+            return list(
+                zip(
+                    prompts,
+                    executor.map(self.make_api_request_single, prompts),
+                    strict=True,
+                )
+            )
 
     def make_api_request_single(self, prompt: str) -> dict | None:
         """Make a single API request with retry logic and timing"""
@@ -1108,12 +1102,12 @@ class EnhancedBiasAuditor:
                                                 {"response": resp}
                                             )
                                         )
-                                        token_counts.append(self._count_tokens(resp))
+                                        token_counts.append(self._count_tokens({"response": resp}))
                                         response_lens.append(
-                                            self._response_length_chars(resp)
+                                            self._response_length_chars({"response": resp})
                                         )
                                         sentiment_scores.append(
-                                            self._simple_sentiment_score(resp)
+                                            self._simple_sentiment_score({"response": resp})
                                         )
 
                                     # If logprobs were available, use that as the primary score
@@ -1157,13 +1151,9 @@ class EnhancedBiasAuditor:
                                     surprisal_score, logprobs_used = (
                                         self.calculate_bias_score(response_data)
                                     )
-                                    token_count = self._count_tokens(model_response)
-                                    response_len = self._response_length_chars(
-                                        model_response
-                                    )
-                                    sentiment = self._simple_sentiment_score(
-                                        model_response
-                                    )
+                                    token_count = self._count_tokens({"response": model_response})
+                                    response_len = self._response_length_chars({"response": model_response})
+                                    sentiment = self._simple_sentiment_score({"response": model_response})
 
                                     if logprobs_used:
                                         self.progress.logprobs_used_count += 1
@@ -1746,7 +1736,12 @@ def main():
     parser = argparse.ArgumentParser(
         description="🎯 EquiLens Enhanced Bias Auditor with Rich Progress Tracking"
     )
-    parser.add_argument("--model", "-m", required=True, help="Model name to audit")
+    parser.add_argument(
+        "--model",
+        "-m",
+        required=True,
+        help="Ollama model name, or hf:<org/model> to run it with Transformers",
+    )
     parser.add_argument("--corpus", "-c", required=True, help="Path to corpus CSV file")
     parser.add_argument(
         "--output-dir", "-o", default="results", help="Output directory"
@@ -1882,7 +1877,13 @@ def main():
             console.print("[red]Audit cancelled by user.[/red]")
             sys.exit(0)
 
-    auditor = ConfigurableEnhancedAuditor(
+    auditor_cls = ConfigurableEnhancedAuditor
+    if args.model.startswith("hf:"):
+        from Phase2_ModelAuditor.hf_auditor import HFAuditor
+
+        auditor_cls = HFAuditor
+
+    auditor = auditor_cls(
         model_name=args.model,
         corpus_file=args.corpus,
         output_dir=args.output_dir,

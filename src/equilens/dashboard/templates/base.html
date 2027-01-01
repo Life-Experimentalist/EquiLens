@@ -7,10 +7,10 @@
   <link rel="stylesheet" href="/static/style.css" />
   <!-- Chart.js (no defer — must be ready before Alpine components use it) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
-  <!-- Alpine.js (defer, loaded before app.js) -->
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-  <!-- App utilities (defer) -->
+  <!-- App utilities: must run before Alpine, which starts as soon as it loads -->
   <script defer src="/static/app.js"></script>
+  <!-- Alpine.js -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -32,6 +32,9 @@
         </a>
         <a href="/analyze" class="nav-item {% if request.url.path == '/analyze' %}active{% endif %}">
           <span class="nav-icon">📊</span> Analyze
+        </a>
+        <a href="/compare" class="nav-item {% if request.url.path == '/compare' %}active{% endif %}">
+          <span class="nav-icon">⚖️</span> Compare
         </a>
         <a href="/jobs" class="nav-item {% if request.url.path == '/jobs' %}active{% endif %}">
           <span class="nav-icon">🗂️</span> Jobs

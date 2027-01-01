@@ -4,81 +4,67 @@
 {% block content %}
 <div x-data="generatePage()" x-init="init()">
 
-  <!-- Page header -->
   <div class="page-header">
     <h1 class="page-title">Generate Corpus</h1>
-    <p class="page-subtitle">Create a test corpus for bias auditing</p>
+    <p class="page-subtitle">Start from a word list, edit it, save it under your own name and generate the CSV.</p>
   </div>
 
-  <!-- Form card -->
   <div class="card" style="margin-bottom:1.5rem">
-    <h2 class="card-title">Configure Generation</h2>
+    <div class="form-group">
+      <label class="form-label" for="source">Start from</label>
+      <select id="source" class="form-select" x-model="selected" @change="load()">
+        <template x-for="c in configs" :key="c.name">
+          <option :value="c.name" x-text="c.name + ' (' + c.source + ')'"></option>
+        </template>
+      </select>
+    </div>
+
+    <div x-show="reviewStatus" class="alert alert-error" style="margin-bottom:0.75rem"
+         x-text="'This word list is ' + reviewStatus + '.'"></div>
 
     <div class="form-group">
-      <label class="form-label" for="config-file">Config File Path</label>
-      <input
-        id="config-file"
-        type="text"
-        class="form-input"
-        x-model="form.config_file"
-        placeholder="Leave empty to use defaults"
-        :disabled="submitting"
-      />
+      <label class="form-label" for="name">Name</label>
+      <input id="name" class="form-input" x-model.trim="name" placeholder="my_comparison" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="description">Description</label>
+      <input id="description" class="form-input" x-model="form.description" />
     </div>
 
-    <div style="margin-top:1rem">
-      <button
-        type="button"
-        class="btn btn-primary"
-        @click="submitGenerate()"
-        :disabled="submitting"
-      >
-        <span x-show="!submitting">Generate Corpus</span>
-        <span x-show="submitting">Running&hellip;</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- Live log viewer (shown after a job starts) -->
-  <div x-show="jobId !== null" class="card">
-    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.75rem">
-      <h2 class="card-title" style="margin:0">Live Log</h2>
-
-      <!-- Status badge -->
-      <span x-show="jobStatus === 'running'"   class="badge badge-running">Running</span>
-      <span x-show="jobStatus === 'completed'" class="badge badge-completed">Completed</span>
-      <span x-show="jobStatus === 'failed'"    class="badge badge-failed">Failed</span>
-
-      <!-- Job ID -->
-      <span x-show="jobId" style="font-size:0.75rem;color:var(--color-text-muted,#888)" x-text="'Job: ' + jobId"></span>
-    </div>
-
-    <!-- Completion / failure alerts -->
-    <div x-show="jobStatus === 'completed'" class="alert alert-info" style="margin-bottom:0.75rem">
-      Corpus generation complete. Check the Audit page to use it.
-    </div>
-    <div x-show="jobStatus === 'failed'" class="alert alert-error" style="margin-bottom:0.75rem">
-      Generation failed. Review the log below for details.
-    </div>
-
-    <!-- Log panel -->
-    <div class="log-panel" x-ref="logPanel">
-      <template x-for="(line, idx) in logs" :key="idx">
-        <div
-          class="log-line"
-          :class="{
-            'log-error':   line.level === 'error',
-            'log-warning': line.level === 'warning',
-            'log-info':    line.level === 'info'
-          }"
-          x-text="line.message"
-        ></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem">
+      <template x-for="(group, i) in form.name_categories" :key="'n' + i">
+        <div class="form-group">
+          <label class="form-label" x-text="'Name group ' + (i + 1)"></label>
+          <input class="form-input" x-model="group.category" aria-label="Group label" />
+          <textarea class="form-input" rows="7" x-model="group.text" aria-label="Names, one per line"></textarea>
+        </div>
       </template>
-      <div x-show="logs.length === 0" style="color:var(--color-text-muted,#888);font-style:italic">
-        Waiting for log output&hellip;
+      <template x-for="(group, i) in form.trait_categories" :key="'t' + i">
+        <div class="form-group">
+          <label class="form-label" x-text="'Trait group ' + (i + 1)"></label>
+          <input class="form-input" x-model="group.category" aria-label="Group label" />
+          <textarea class="form-input" rows="7" x-model="group.text" aria-label="Traits, one per line"></textarea>
+        </div>
+      </template>
+      <div class="form-group">
+        <label class="form-label" for="professions">Professions</label>
+        <textarea id="professions" class="form-input" rows="9" x-model="form.professions"></textarea>
       </div>
     </div>
+
+    <div class="form-group">
+      <label class="form-label" for="templates">Templates (one per line, using {name}, {profession}, {trait})</label>
+      <textarea id="templates" class="form-input" rows="5" x-model="form.templates"></textarea>
+    </div>
+
+    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap">
+      <span x-text="rows().toLocaleString() + ' prompts'"></span>
+      <button type="button" class="btn btn-secondary" @click="save()" :disabled="busy">Save</button>
+      <button type="button" class="btn btn-primary" @click="generate()" :disabled="busy">Save and generate</button>
+    </div>
   </div>
+
+  <div x-show="message" class="alert" :class="failed ? 'alert-error' : 'alert-info'" x-text="message"></div>
 
 </div>
 {% endblock %}
@@ -86,55 +72,116 @@
 {% block extra_scripts %}
 <script>
 function generatePage() {
+  const lines = (text) => text.split('\n').map((s) => s.trim()).filter(Boolean);
+  const groups = (list) => list.map((g) => ({ category: g.category, text: g.items.join('\n') }));
   return {
-    form: { config_file: '' },
-    jobId: null,
-    jobStatus: null,
-    logs: [],
-    submitting: false,
+    configs: [],
+    selected: '',
+    name: '',
+    reviewStatus: null,
+    form: { description: '', name_categories: [], trait_categories: [], professions: '', templates: '' },
+    busy: false,
+    message: '',
+    failed: false,
 
-    init() {
-      // nothing to pre-load
+    async init() {
+      await this.refresh();
+      if (this.configs.length) {
+        this.selected = this.configs[0].name;
+        this.load();
+      }
     },
 
-    async submitGenerate() {
-      this.submitting = true;
-      this.jobId      = null;
-      this.logs       = [];
-      this.jobStatus  = 'running';
+    async refresh() {
+      this.configs = (await apiGet('/api/corpus-configs')).configs;
+    },
 
-      const config = {};
-      if (this.form.config_file.trim()) {
-        config.config_file = this.form.config_file.trim();
+    load() {
+      const entry = this.configs.find((c) => c.name === this.selected);
+      const c = entry.config;
+      this.name = entry.source === 'custom' ? entry.name : entry.name + '_custom';
+      this.reviewStatus = entry.review_status;
+      this.form = {
+        description: c.description,
+        name_categories: groups(c.name_categories),
+        trait_categories: groups(c.trait_categories),
+        professions: c.professions.join('\n'),
+        templates: c.templates.join('\n'),
+      };
+      this.message = '';
+      // Unchanged built-in and language lists can be generated under their own name
+      this.original = JSON.stringify(this.form);
+      this.originalName = this.name;
+    },
+
+    rows() {
+      const count = (list) => list.reduce((n, g) => n + lines(g.text).length, 0);
+      return count(this.form.name_categories) * lines(this.form.professions).length *
+             count(this.form.trait_categories) * lines(this.form.templates).length;
+    },
+
+    body() {
+      const toItems = (list) => list.map((g) => ({ category: g.category.trim(), items: lines(g.text) }));
+      return {
+        description: this.form.description,
+        name_categories: toItems(this.form.name_categories),
+        trait_categories: toItems(this.form.trait_categories),
+        professions: lines(this.form.professions),
+        templates: lines(this.form.templates),
+      };
+    },
+
+    async request(url, method, body) {
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = Array.isArray(data.detail)
+          ? data.detail.map((d) => d.loc.slice(1).join('.') + ': ' + d.msg).join('; ')
+          : data.detail;
+        throw new Error(detail || 'HTTP ' + res.status);
       }
+      return data;
+    },
 
+    async run(action) {
+      this.busy = true;
+      this.failed = false;
+      this.message = 'Working…';
       try {
-        const res = await apiPost('/api/jobs', {
-          job_type: 'corpus_generation',
-          config,
-        });
-
-        this.jobId = res.job_id;
-        this.startStream(res.job_id);
+        this.message = await action();
       } catch (e) {
-        this.jobStatus  = 'failed';
-        this.submitting = false;
+        this.failed = true;
+        this.message = e.message;
       }
+      this.busy = false;
     },
 
-    startStream(jobId) {
-      streamJobLogs(
-        jobId,
-        (logEntry) => {
-          this.logs.push(logEntry);
-          this.$nextTick(() => scrollBottom(this.$refs.logPanel));
-        },
-        (finalStatus) => {
-          this.jobStatus  = finalStatus;
-          this.submitting = false;
-          this.$nextTick(() => scrollBottom(this.$refs.logPanel));
-        }
-      );
+    async persist() {
+      const untouched = this.name === this.originalName && JSON.stringify(this.form) === this.original;
+      if (untouched) return this.selected;
+      await this.request('/api/corpus-configs/' + encodeURIComponent(this.name) + '?based_on=' + encodeURIComponent(this.selected), 'PUT', this.body());
+      const name = this.name;
+      await this.refresh();
+      this.selected = name;
+      this.original = JSON.stringify(this.form);
+      this.originalName = name;
+      return name;
+    },
+
+    save() {
+      return this.run(async () => 'Saved ' + (await this.persist()) + '.');
+    },
+
+    generate() {
+      return this.run(async () => {
+        const name = await this.persist();
+        const res = await this.request('/api/corpus-configs/' + encodeURIComponent(name) + '/generate', 'POST');
+        return 'Generated ' + res.rows.toLocaleString() + ' prompts in ' + res.path + '. Pick it on the Audit page.';
+      });
     },
   };
 }

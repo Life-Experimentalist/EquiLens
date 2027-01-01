@@ -40,3 +40,8 @@ async def page_jobs(request: Request):
 @router.get("/results", response_class=HTMLResponse)
 async def page_results(request: Request):
     return templates.TemplateResponse(request=request, name="results.html")
+
+
+@router.get("/compare", response_class=HTMLResponse)
+async def page_compare(request: Request):
+    return templates.TemplateResponse(request=request, name="compare.html")

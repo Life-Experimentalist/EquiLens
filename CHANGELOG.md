@@ -7,11 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Planned
-- Web-based corpus generation UI
-- Multi-model comparison dashboard
-- HuggingFace model integration
-- Additional language/cultural word lists for non-English bias detection
+### Added
+- Dashboard corpus builder: edit, save and generate word lists without touching `word_lists.json`
+- Compare page: queue audits for several models and see their effect sizes side by side
+- `hf:<org/model>` audits through Transformers, without Ollama (`uv sync --extra ml`)
+- Hindi, Tamil and Spanish gender prompt sets (machine-drafted, need native-speaker review)
+
+### Fixed
+- Enhanced auditor crashed on the first response (`'str' object has no attribute 'get'`)
+- Enhanced auditor could attach scores to the wrong name or trait, because batch results were collected as they finished
+- Dashboard pages did not initialise: `app.js` loaded after Alpine had started
+- Web audit jobs stopped at the CLI's interactive questions
 
 ## [2.1.0] - 2026-05-18
 
