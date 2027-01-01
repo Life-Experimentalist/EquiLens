@@ -180,7 +180,7 @@
      "name": "Are there published results yet?",
      "acceptedAnswer": {
       "@type": "Answer",
-      "text": "Not on current models. The runs are pending, and this page will not quote numbers before they exist."
+      "text": "Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published."
      }
     },
     {
@@ -552,7 +552,7 @@
 					<li class="rv"><h3>Ask the model</h3><p>The model answers each one with the same settings. The benchmark runner records how likely it was to say yes or no.</p></li>
 					<li class="rv"><h3>Compare the pairs</h3><p>Differences are averaged over many pairs and tested, so a fluke on one prompt doesn't count. You get a report, including when nothing stands out.</p></li>
 				</ol>
-				<p class="contrib rv">The yes/no benchmark suite holds 56,448 items across 9 categories. That is the size of the test, not a result: runs on current models are still pending.</p>
+				<p class="contrib rv">The yes/no benchmark suite holds 56,448 items across 9 categories. That is the size of the test, not a result: runs on current models are under way, and results are not final or published yet.</p>
 			</div></section>
 
 		<section class="method" id="method">
@@ -770,7 +770,7 @@ Select model: 1
 		<section class="sec" id="faq"><div class="wrap">
 				<p class="kicker rv">Questions</p>
 				<h2 class="rv">Short answers <em>first.</em></h2>
-				<div class="faq rv"><details><summary>What is EquiLens?</summary><p>An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name.</p></details><details><summary>Do I need the model's weights?</summary><p>No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API.</p></details><details><summary>Does my data leave my machine?</summary><p>The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at.</p></details><details><summary>If it finds no bias, is the model unbiased?</summary><p>It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test.</p></details><details><summary>Are there published results yet?</summary><p>Not on current models. The runs are pending, and this page will not quote numbers before they exist.</p></details><details><summary>How do I cite EquiLens?</summary><p>Use the Zenodo record, DOI 10.5281/zenodo.17014103.</p></details></div>
+				<div class="faq rv"><details><summary>What is EquiLens?</summary><p>An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name.</p></details><details><summary>Do I need the model's weights?</summary><p>No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API.</p></details><details><summary>Does my data leave my machine?</summary><p>The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at.</p></details><details><summary>If it finds no bias, is the model unbiased?</summary><p>It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test.</p></details><details><summary>Are there published results yet?</summary><p>Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published.</p></details><details><summary>How do I cite EquiLens?</summary><p>Use the Zenodo record, DOI 10.5281/zenodo.17014103.</p></details></div>
 			</div></section>
 
 		<section class="sec alt" id="roadmap"><div class="wrap">

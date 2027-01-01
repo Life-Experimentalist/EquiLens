@@ -11,7 +11,7 @@
 
 ## Status
 
-A student research project, still under construction. The pipeline, dashboard and yes/no benchmark suite (56,448 items, 9 categories) are in the repository. Runs on current models are pending, so there are no findings to cite yet.
+A student research project, still under construction. The pipeline, dashboard and yes/no benchmark suite (56,448 items, 9 categories) are in the repository. Runs on current models are under way. Results are not final or published, so there are no findings to cite yet.
 
 ## Links
 

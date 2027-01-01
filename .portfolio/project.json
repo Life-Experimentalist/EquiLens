@@ -68,7 +68,7 @@
 		{
 			"type": "prose",
 			"heading": "Where it stands",
-			"body": "The pipeline, dashboard and benchmark suite are in the repository. Runs on current models are still pending, so there are no findings to quote yet."
+			"body": "The pipeline, dashboard and benchmark suite are in the repository. Runs on current models are under way. Results are not final or published, so there are no findings to quote yet."
 		}
 	],
 	"name": "EquiLens",
