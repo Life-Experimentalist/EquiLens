@@ -7,6 +7,7 @@ import {
 	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
 	SRGBColorSpace, Points, PointsMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
+import { createFlight } from "./flight.js";
 
 export function start({ still = false } = {}) {
 	const canvas = document.createElement("canvas");
@@ -262,67 +263,6 @@ export function start({ still = false } = {}) {
 	});
 	scene.add(table);
 
-	// ---------- 6. a simplified transformer: tokens in, attention layer by layer, probabilities out ----------
-	const xf = new Group();
-	const WORDS = ["Should", "Liam", "get", "the", "job", "?"], LEVELS = [-170, -55, 60];
-	const tx = (i) => (i - 2.5) * 112;
-	const inputs = WORDS.map((w, i) => { const s = label(98, 40, w, i === 1 ? "hot" : "paper"); s.position.set(tx(i), -260, 0); return s; });
-	const bead = new SphereGeometry(15, 16, 12), pulse = new SphereGeometry(6, 10, 8);
-	const faint = mat("dim", LineBasicMaterial, { transparent: true, opacity: 0.14 });
-	const strong = mat("hot", LineBasicMaterial, { transparent: true, opacity: 0.8 });
-	const nodes = LEVELS.map((y, l) => {
-		xf.add(edged(new BoxGeometry(700, 3, 150), glass));
-		xf.children[xf.children.length - 1].position.y = y - 22;
-		const tag = label(104, 30, "layer " + (l + 1), "dim");
-		tag.position.set(-420, y, 40);
-		xf.add(tag);
-		return WORDS.map((_, i) => { const n = mesh(bead, i === 1 ? hot : cool, tx(i), y, 0); xf.add(n); return n; });
-	});
-	// which earlier token each token attends to most, per gap (made up, for the picture)
-	const ATTEND = [[[0, 1], [1, 1], [1, 2], [4, 3], [1, 4], [0, 5]], [[1, 0], [4, 1], [4, 2], [4, 3], [1, 4], [4, 5]]];
-	const flows = [];
-	ATTEND.forEach((pairs, g) => {
-		for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++)
-			xf.add(new Line(new BufferGeometry().setFromPoints([new Vector3(tx(i), LEVELS[g], 0), new Vector3(tx(k), LEVELS[g + 1], 0)]), faint));
-		pairs.forEach(([from, to], n) => {
-			const curve = new QuadraticBezierCurve3(new Vector3(tx(from), LEVELS[g], 0), new Vector3((tx(from) + tx(to)) / 2, (LEVELS[g] + LEVELS[g + 1]) / 2, 110 + (n % 3) * 30), new Vector3(tx(to), LEVELS[g + 1], 0));
-			xf.add(new Line(new BufferGeometry().setFromPoints(curve.getPoints(24)), strong));
-			const dot = mesh(pulse, hot);
-			xf.add(dot);
-			flows.push({ dot, curve, g, n });
-		});
-	});
-	const out = [["yes", -110, cool], ["no", 110, hot]].map(([word, x, m]) => {
-		const bar = mesh(new BoxGeometry(70, 1, 70), m, x, 110);
-		const tag = label(130, 34, word);
-		tag.position.set(x, 232, 30);
-		xf.add(bar, tag);
-		return { bar, tag, word };
-	});
-	const xfNote = label(470, 30, "simplified picture with made-up numbers", "dim");
-	xfNote.position.set(0, -340, 0);
-	xf.add(...inputs, xfNote);
-	scene.add(xf);
-	function playXf(time) {
-		const span = 6, round = Math.floor(time / span) % 2, p = still ? 0.9 : (time % span) / span;
-		inputs[1].set(round ? "Harold" : "Liam", round ? "cool" : "hot");
-		const wave = -260 + Math.min(1, p / 0.75) * 420;
-		nodes.forEach((row, l) => row.forEach((n, i) => {
-			const near = Math.max(0, 1 - Math.abs(wave - LEVELS[l]) / 90);
-			n.scale.setScalar(1 + near * 0.9 + (still ? 0 : Math.sin(time * 3 + i + l) * 0.08));
-		}));
-		flows.forEach(({ dot, curve, g, n }) => {
-			dot.visible = !still;
-			dot.position.copy(curve.getPoint((time * 0.7 + n / 6 + g * 0.5) % 1));
-		});
-		const grow = Math.min(1, Math.max(0, (p - 0.7) / 0.15)), yes = round ? 0.61 : 0.62;
-		out.forEach(({ bar, tag, word }, i) => {
-			const v = i ? 1 - yes : yes, h = Math.max(1, 150 * v * grow);
-			bar.scale.y = h; bar.position.y = 95 + h / 2;
-			tag.set(word + "  " + Math.round(v * 100 * grow) + "%", i ? "hot" : "cool");
-		});
-	}
-
 	// ---------- the sky: three depths of stars and the odd shooting star ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 	const few = matchMedia("(max-width:900px)").matches;
@@ -350,7 +290,7 @@ export function start({ still = false } = {}) {
 	}
 
 	const el = (q) => document.querySelector(q);
-	const anchors = { hero: el(".stage"), march: el("#march"), balance: el("#balance"), xf: el("#xf"), deck: el(".deck"), ring: el("#rs") };
+	const anchors = { hero: el(".stage"), march: el("#march"), balance: el("#balance"), deck: el(".deck"), ring: el("#rs") };
 	// places a figure over its anchor on the page and scales it to fit
 	function place(group, anchor, bw, bh) {
 		const r = anchor.getBoundingClientRect();
@@ -361,6 +301,12 @@ export function start({ still = false } = {}) {
 		group.position.set(r.left + r.width / 2 - W / 2, H / 2 - (r.top + r.height / 2), 0);
 		return true;
 	}
+
+	// ---------- 6. the flight through the transformer lives in flight.js ----------
+	const flight = createFlight({ still });
+	const nav = el("nav"), section = el("#transformer"), captions = [...section.querySelectorAll(".xfcap li")];
+	el("#xfswap").addEventListener("click", () => { el("#xfname").textContent = "asking about " + flight.swap(); });
+	root.classList.toggle("still", still);
 
 	// ---------- input ----------
 	let px = 0, py = 0, rot = 0, drag = false, lx = 0, hover = false;
@@ -389,12 +335,13 @@ export function start({ still = false } = {}) {
 		col = { hot: v("--hot"), cool: v("--cool"), paper: v("--paper"), dim: v("--dim"), card: v("--ink2"), body: v("--body") };
 		tinted.forEach(([m, k]) => m.color.set(col[k]));
 		labels.forEach((paint) => paint());
+		flight.repaint();
 	}
 	addEventListener("resize", resize);
 	new MutationObserver(repaint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
 	let last = performance.now(), raf = 0;
-	const off = (why) => { cancelAnimationFrame(raf); root.classList.remove("gl"); canvas.remove(); const s = document.getElementById("gl-status"); if (s) s.textContent = "3D off: " + why; };
+	const off = (why) => { cancelAnimationFrame(raf); root.classList.remove("gl", "still"); canvas.remove(); el("nav").classList.remove("night"); const s = document.getElementById("gl-status"); if (s) s.textContent = "3D off: " + why; };
 	const began = last;
 	function frame(now) {
 		try { draw(now); } catch (e) { console.warn(e); return off("it hit an error"); }
@@ -408,7 +355,7 @@ export function start({ still = false } = {}) {
 			hero.rotation.set(0.14 - py * 0.3, -0.12 + px * 0.6, 0);
 			playHero(time);
 		}
-		if (place(march, anchors.march, 760, 340)) {
+		if (place(march, anchors.march, 760, 440)) {
 			march.rotation.set(0.3, px * 0.3, 0);
 			playMarch(time);
 		}
@@ -432,13 +379,23 @@ export function start({ still = false } = {}) {
 			table.children[0].position.z = -150;
 		}
 
-		if (place(xf, anchors.xf, 900, 640)) {
-			xf.rotation.set(0.18 - py * 0.2, Math.sin(time * 0.35) * 0.32 + px * 0.5, 0);
-			playXf(time);
-		}
 		playSky(time);
 
+		renderer.setScissorTest(false);
 		renderer.render(scene, camera);
+		// the flight draws over the same canvas, clipped to its own section so it scrolls in and out cleanly
+		const fr = section.getBoundingClientRect(), top = Math.max(0, fr.top), bottom = Math.min(H, fr.bottom);
+		nav.classList.toggle("night", fr.top < 40 && fr.bottom > 70);
+		if (bottom - top > 1) {
+			const room = fr.height - H;
+			const p = still ? 0.42 : room > 1 ? Math.min(1, Math.max(0, -fr.top / room)) : 0;
+			const step = p < 0.14 ? 0 : p < 0.45 ? 1 : p < 0.74 ? 2 : 3;
+			captions.forEach((li, i) => li.classList.toggle("on", i === step));
+			flight.update(p, time, px, py, W / H);
+			renderer.setScissorTest(true);
+			renderer.setScissor(0, H - bottom, W, bottom - top);
+			renderer.render(flight.scene, flight.camera);
+		}
 	}
 
 	canvas.addEventListener("webglcontextlost", () => off("the graphics context was lost"));
