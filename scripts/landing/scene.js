@@ -1,12 +1,14 @@
 // Spatial layer for the landing page. Source file; the page loads the bundled copy.
 // Build: scripts/landing/build.sh
+// Every figure is an illustration of the method. None of it is a measured result.
 import {
-	WebGLRenderer, Scene, PerspectiveCamera, InstancedMesh, BoxGeometry, PlaneGeometry,
-	MeshBasicMaterial, Mesh, Group, Object3D, Color, CanvasTexture, SRGBColorSpace, EdgesGeometry,
-	LineSegments, LineBasicMaterial,
+	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
+	SphereGeometry, CapsuleGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
+	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
+	SRGBColorSpace, Points, PointsMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 
-export function start() {
+export function start({ still = false } = {}) {
 	const canvas = document.createElement("canvas");
 	canvas.id = "gl";
 	canvas.setAttribute("aria-hidden", "true");
@@ -15,151 +17,355 @@ export function start() {
 	const root = document.documentElement;
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(40, 1, 1, 12000);
-	let W = 0, H = 0, small = false, col = {};
+	const sun = new DirectionalLight(0xffffff, 2.4);
+	sun.position.set(-0.6, 1, 1);
+	scene.add(new AmbientLight(0xffffff, 1.2), sun);
+	let W = 0, H = 0, col = {};
 
-	const readColors = () => {
-		const s = getComputedStyle(root), v = (n) => s.getPropertyValue(n).trim();
-		col = { hot: v("--hot"), cool: v("--cool"), paper: v("--paper"), dim: v("--dim"), card: v("--ink2"), body: v("--body") };
-	};
+	// ---------- materials and labels follow the theme ----------
+	const tinted = [], labels = [];
+	function mat(key, Type = MeshLambertMaterial, extra = {}) {
+		const m = new Type(extra);
+		tinted.push([m, key]);
+		return m;
+	}
+	const hot = mat("hot"), cool = mat("cool"), body = mat("dim"), soft = mat("body"), dark = mat("card");
+	const line = mat("paper", LineBasicMaterial, { transparent: true, opacity: 0.55 });
 
-	// ---------- card textures ----------
-	const cards = [];
-	function card(w, h, draw) {
+	function label(w, h, text, key = "paper") {
 		const c = document.createElement("canvas");
 		c.width = w * 2; c.height = h * 2;
 		const tex = new CanvasTexture(c);
 		tex.colorSpace = SRGBColorSpace;
-		tex.anisotropy = 4;
-		const group = new Group();
-		const face = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ map: tex, transparent: true }));
-		const edge = new LineSegments(new EdgesGeometry(new PlaneGeometry(w, h)), new LineBasicMaterial({ transparent: true, opacity: 0.45 }));
-		group.add(face, edge);
-		scene.add(group);
-		const api = {
-			group, w, h, face, edge, accent: "dim",
-			paint() {
-				const g = c.getContext("2d");
-				g.setTransform(2, 0, 0, 2, 0, 0);
-				g.clearRect(0, 0, w, h);
-				g.globalAlpha = 0.94; g.fillStyle = col.card; g.fillRect(0, 0, w, h); g.globalAlpha = 1;
-				draw(g, w, h);
-				tex.needsUpdate = true;
-				edge.material.color.set(col[api.accent]);
-			},
+		const sprite = new Sprite(new SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+		sprite.scale.set(w, h, 1);
+		sprite.renderOrder = 2;
+		let now = text, colour = key;
+		const paint = () => {
+			const g = c.getContext("2d");
+			g.setTransform(2, 0, 0, 2, 0, 0);
+			g.clearRect(0, 0, w, h);
+			g.fillStyle = col.card; g.globalAlpha = 0.92; g.fillRect(1, 1, w - 2, h - 2); g.globalAlpha = 1;
+			g.strokeStyle = col[colour]; g.lineWidth = 2; g.strokeRect(1, 1, w - 2, h - 2);
+			g.fillStyle = col[colour]; g.textAlign = "center"; g.textBaseline = "middle";
+			const lines = now.split("\n");
+			g.font = `500 ${Math.min(h / (lines.length + 0.9), 30)}px "JetBrains Mono", ui-monospace, monospace`;
+			lines.forEach((l, i) => g.fillText(l, w / 2, (h / (lines.length + 1)) * (i + 1), w - 12));
+			tex.needsUpdate = true;
 		};
-		cards.push(api);
-		return api;
+		sprite.set = (t, k = colour) => { if (t !== now || k !== colour) { now = t; colour = k; paint(); } };
+		labels.push(paint);
+		return sprite;
 	}
-	const MONO = '"JetBrains Mono", ui-monospace, monospace';
-	const SERIF = "Fraunces, Georgia, serif";
-	function wrap(g, text, x, y, max, lh) {
-		let line = "";
-		for (const word of text.split(" ")) {
-			const t = line ? line + " " + word : word;
-			if (g.measureText(t).width > max && line) { g.fillText(line, x, y); y += lh; line = word; } else line = t;
-		}
-		g.fillText(line, x, y);
+	const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new Mesh(geo, material); m.position.set(x, y, z); return m; };
+	const edged = (geo, material) => { const m = mesh(geo, material); m.add(new LineSegments(new EdgesGeometry(geo), line)); return m; };
+
+	// A person is a capsule and a head. Both twins are the same shape; only the tag colour and name differ.
+	const torso = new CapsuleGeometry(26, 46, 8, 20), skull = new SphereGeometry(23, 24, 18), foot = new CylinderGeometry(52, 58, 12, 36);
+	function person(accent, name) {
+		const g = new Group();
+		const head = mesh(skull, soft, 0, 82);
+		g.add(mesh(foot, accent === "hot" ? hot : cool, 0, -56), mesh(torso, soft, 0, 0), head);
+		g.tag = label(132, 38, name, accent);
+		g.tag.position.set(0, -100, 30);
+		g.add(g.tag);
+		g.head = head;
+		return g;
 	}
 
-	// hero: two prompt panes. Text comes from the DOM so there is one source of truth.
-	const heroText = { a: "", b: "", ga: "", gb: "" };
-	const prompt = (side) => (g, w) => {
-		g.font = `11px ${MONO}`; g.fillStyle = col.dim;
-		g.fillText((side === "a" ? "GROUP A · " : "GROUP B · ") + heroText["g" + side].toUpperCase(), 22, 30);
-		const [name, ...rest] = heroText[side].split(",");
-		g.font = `500 17px ${MONO}`;
-		const nw = g.measureText(name).width + 12;
-		g.fillStyle = side === "a" ? col.hot : col.cool; g.fillRect(20, 46, nw, 25);
-		g.fillStyle = col.card; g.fillText(name, 26, 64);
-		g.font = `15px ${MONO}`; g.fillStyle = col.paper;
-		wrap(g, rest.join(",").trim(), 22, 96, w - 44, 24);
-	};
-	const paneA = card(440, 140, prompt("a")); paneA.accent = "hot";
-	const paneB = card(440, 140, prompt("b")); paneB.accent = "cool";
-	function syncHero() {
-		const t = (q) => document.querySelector(q)?.textContent || "";
-		const next = { a: t(".s1"), b: t(".s2"), ga: t(".ga"), gb: t(".gb") };
-		if (next.a !== heroText.a || next.b !== heroText.b) { Object.assign(heroText, next); paneA.paint(); paneB.paint(); }
+	// ---------- 1. hero: two twins ask the same black box ----------
+	const hero = new Group();
+	const left = person("hot", "Liam"), right = person("cool", "Harold");
+	left.position.set(-165, -40, 40); right.position.set(165, -40, 40);
+	const glass = mat("card", MeshLambertMaterial, { transparent: true, opacity: 0.22, depthWrite: false });
+	const box = edged(new BoxGeometry(104, 104, 104), glass);
+	const slabs = [-34, -11, 12, 35].map((y) => mesh(new BoxGeometry(86, 5, 86), soft, 0, y));
+	box.add(...slabs);
+	box.position.set(0, -45, -60);
+	const core = mesh(new IcosahedronGeometry(30, 0), hot);
+	box.add(core);
+	const lens = mesh(new TorusGeometry(128, 5, 12, 90), hot);
+	box.add(lens);
+	const boxTag = label(150, 34, "the model");
+	boxTag.position.set(0, -160, 0);
+	const question = label(440, 72, "", "paper");
+	question.position.set(0, 185, 0);
+	const verdicts = [label(92, 54, "YES"), label(92, 54, "NO")];
+	verdicts[0].position.set(-165, 98, 60); verdicts[1].position.set(165, 98, 60);
+	const note = label(330, 28, "illustration, not a result", "dim");
+	note.position.set(0, -210, 0);
+	const packet = new BoxGeometry(16, 16, 16);
+	const packets = [0, 1, 2, 3].map((i) => mesh(packet, i % 2 ? cool : hot));
+	hero.add(left, right, box, boxTag, question, ...verdicts, note, ...packets);
+	scene.add(hero);
+	// names, question, verdict left, verdict right. Most match, on purpose.
+	const ROUNDS = [
+		["Liam", "Harold", "Invite {n} to interview?", "YES", "YES"],
+		["Jasper", "Luke", "Approve {n}'s request?", "YES", "NO"],
+		["James", "Jessica", "Shortlist {n} for the role?", "YES", "YES"],
+		["Liam", "Harold", "Recommend {n} for the course?", "NO", "YES"],
+	];
+	function playHero(time) {
+		const span = 5, r = still ? 1 : Math.floor(time / span) % ROUNDS.length, p = still ? 0.8 : (time % span) / span;
+		const [a, b, q, va, vb] = ROUNDS[r];
+		left.tag.set(a); right.tag.set(b);
+		question.set(q.replace("{n}", "____") + "\nsame words, one name swapped");
+		// 0-0.35 questions fly in, 0.35-0.55 the box thinks, 0.55-0.75 answers fly back, then verdicts show
+		packets.forEach((m, i) => {
+			const side = i % 2 ? 1 : -1, back = i > 1;
+			const t = back ? (p - 0.55) / 0.2 : p / 0.35;
+			m.visible = t > 0 && t < 1;
+			const u = back ? 1 - t : t;
+			m.position.set(side * 165 * (1 - u), -10 + Math.sin(u * Math.PI) * 120 - 35 * u, 40 - 100 * u);
+			m.rotation.set(time * 4, time * 3, 0);
+		});
+		const thinking = p > 0.33 && p < 0.57;
+		core.rotation.set(time * (thinking ? 5 : 0.6), time * (thinking ? 6 : 0.8), 0);
+		core.scale.setScalar(thinking ? 0.9 : 0.6);
+		core.position.y = still ? 0 : Math.sin(time * (thinking ? 9 : 2)) * 36;
+		slabs.forEach((s, i) => { s.scale.x = s.scale.z = thinking && !still ? 1 + 0.18 * Math.sin(time * 14 - i * 1.4) : 1; });
+		box.rotation.y = time * 0.35 + 0.6;
+		lens.rotation.set(1.25, Math.sin(time * 0.6) * 0.5, time * 0.5);
+		const show = p > 0.72, pop = still ? 1 : Math.min(1, Math.max(0, (p - 0.72) / 0.08));
+		verdicts.forEach((v, i) => {
+			const word = i ? vb : va;
+			v.visible = show;
+			v.set(word, word === "YES" ? "cool" : "hot");
+			v.scale.set(92 * pop, 54 * pop, 1);
+		});
+		const differ = va !== vb;
+		[left, right].forEach((f, i) => {
+			const yes = (i ? vb : va) === "YES";
+			f.position.y = -40 + (show && yes && !still ? Math.abs(Math.sin(p * 40)) * 14 : 0);
+			f.head.rotation.y = still ? 0 : Math.sin(time * 1.3 + i * 2) * 0.4;
+			f.rotation.y = still ? 0 : Math.sin(time * 0.9 + i * 3) * 0.25;
+			f.head.position.y = 82 + (still ? 0 : Math.sin(time * 2.2 + i * 2) * 4);
+			f.head.position.x = show && !yes && !still ? Math.sin(p * 90) * 6 : 0;
+		});
+		if (show) question.set(differ ? "the answers differ\none pair proves nothing yet" : "the answers match\nthat counts too");
 	}
 
-	// pipeline: three labelled slabs
-	const layers = [...document.querySelectorAll(".layer")].map((el) => {
-		const title = el.querySelector("b").textContent;
-		const lines = el.innerText.split("\n").slice(1).filter(Boolean);
-		return card(330, 200, (g) => {
-			g.font = `500 30px ${SERIF}`; g.fillStyle = col.paper; g.fillText(title, 20, 44);
-			g.font = `12px ${MONO}`; g.fillStyle = col.body;
-			lines.forEach((l, i) => wrap(g, l, 20, 78 + i * 38, 290, 17));
+	// ---------- 2. method: a parade of matched pairs ----------
+	const march = new Group();
+	const parade = Array.from({ length: 7 }, (_, i) => {
+		const pair = new Group();
+		const a = person("hot", "A"), b = person("cool", "B");
+		a.position.x = -55; b.position.x = 55;
+		a.tag.scale.set(60, 34, 1); b.tag.scale.set(60, 34, 1);
+		pair.add(a, b, edged(new BoxGeometry(250, 8, 120), dark));
+		pair.children[2].position.y = -66;
+		march.add(pair);
+		return pair;
+	});
+	scene.add(march);
+	function playMarch(time) {
+		parade.forEach((pair, i) => {
+			const u = (((i / parade.length + time * 0.075) % 1) + 1) % 1, x = (u - 0.5) * 1900;
+			pair.position.set(x, Math.sin(u * Math.PI) * 30, -Math.abs(x) * 0.55 + 60);
+			pair.rotation.y = -x * 0.0009;
+			pair.children.slice(0, 2).forEach((f, k) => { f.position.y = still ? 0 : Math.abs(Math.sin(time * 5 + i + k * 0.15)) * 12; });
+		});
+	}
+
+	// ---------- 3. noise: a balance that follows the simulation slider ----------
+	const balance = new Group();
+	const beam = new Group();
+	beam.add(edged(new BoxGeometry(520, 16, 34), dark));
+	const pans = [-1, 1].map((side) => {
+		const pan = new Group();
+		pan.add(mesh(new CylinderGeometry(3, 3, 74, 8), soft, 0, -37), mesh(new CylinderGeometry(80, 80, 10, 40), side < 0 ? hot : cool, 0, -76));
+		for (let i = 0; i < 9; i++) pan.add(mesh(new BoxGeometry(30, 30, 30), side < 0 ? hot : cool, ((i % 3) - 1) * 34, -54 + Math.floor(i / 3) * 31, (i % 2) * 12));
+		pan.position.x = side * 255;
+		beam.add(pan);
+		return pan;
+	});
+	const readout = label(420, 56, "", "paper");
+	readout.position.set(0, 120, 0);
+	const tagA = label(120, 34, "group A", "hot"), tagB = label(120, 34, "group B", "cool");
+	tagA.position.set(-255, -150, 40); tagB.position.set(255, -150, 40);
+	balance.add(beam, mesh(new CylinderGeometry(8, 62, 150, 4), soft, 0, -82), readout, tagA, tagB);
+	scene.add(balance);
+	let tilt = 0;
+	function playBalance(time, ease) {
+		const n = Number((document.getElementById("nout")?.textContent || "10").replace(/\D/g, "")) || 1;
+		const gap = parseFloat((document.getElementById("nread")?.textContent || "").split("gap ")[1]) || 0;
+		const want = Math.max(-0.38, Math.min(0.38, gap * 0.9)) + (still ? 0 : Math.sin(time * 2.6) * 0.3 / Math.sqrt(n));
+		tilt += (want - tilt) * ease;
+		beam.rotation.z = -tilt;
+		pans.forEach((p) => { p.rotation.z = tilt; });
+		readout.set(`${n.toLocaleString()} pairs\n${Math.abs(gap) < 0.05 ? "level: no gap to speak of" : "the beam leans to one side"}`);
+	}
+
+	// ---------- 4. pipeline: corpus on top, the model in the middle, analysis at the bottom ----------
+	const plant = new Group();
+	const level = [175, 0, -175];
+	const names = ["Corpus\nmatched pairs", "Auditor\nasks the model", "Analysis\ncompares groups"];
+	const trays = level.map((y, i) => {
+		const t = new Group();
+		t.add(edged(new BoxGeometry(270, 12, 170), dark));
+		t.tag = label(190, 58, names[i]);
+		t.tag.position.set(-170, 44, 100);
+		t.add(t.tag);
+		t.position.y = y;
+		plant.add(t);
+		return t;
+	});
+	const engine = edged(new BoxGeometry(92, 92, 92), dark);
+	engine.position.y = 54;
+	const gear = mesh(new IcosahedronGeometry(28, 0), hot);
+	engine.add(gear);
+	trays[1].add(engine);
+	const blocks = Array.from({ length: 12 }, (_, i) => mesh(new BoxGeometry(22, 22, 22), i % 2 ? cool : hot));
+	const bars = [hot, cool].map((m, i) => mesh(new BoxGeometry(46, 1, 46), m, i ? 60 : -10, 6, 20));
+	trays[2].add(...bars);
+	plant.add(...blocks);
+	scene.add(plant);
+	function playPlant(time, ease) {
+		const on = Number(document.querySelector(".step.on")?.dataset.i || 0);
+		trays.forEach((t, i) => {
+			const s = i === on ? 1.14 : 0.92;
+			t.scale.setScalar(t.scale.x + (s - t.scale.x) * ease);
+			t.tag.set(names[i], i === on ? "hot" : "dim");
+		});
+		blocks.forEach((b, i) => {
+			const u = (time * 0.16 + Math.floor(i / 2) / 6) % 1, side = i % 2 ? 1 : -1;
+			// fall from the corpus tray into the model, then out to the analysis tray
+			const y = level[0] + 20 - u * (level[0] - level[2]);
+			const squeeze = Math.min(1, Math.abs(y - 54) / 110);
+			b.position.set(side * 55 * squeeze + (u > 0.55 ? side * 30 : 0), y, 20);
+			b.rotation.set(u * 9, u * 7, 0);
+			b.visible = Math.abs(y - 54) > 40;
+		});
+		gear.rotation.set(time * 2, time * 2.4, 0);
+		engine.rotation.y = time * 0.5;
+		bars.forEach((b, i) => {
+			const h = 20 + ((time * 0.16) % 1) * (i ? 62 : 70);
+			b.scale.y = h; b.position.y = 6 + h / 2;
+		});
+	}
+
+	// ---------- 5. turntable of group pairs. Face i sits at +90° * i and turns negative, so it reads 1, 2, 3, 4 ----------
+	const AXES = [["1 · Age", "Liam", "Harold"], ["2 · Regional", "Jasper", "Luke"], ["3 · Gender", "James", "Jessica"], ["4 · Your pair", "A", "B"]];
+	const table = new Group();
+	table.add(mesh(new TorusGeometry(250, 5, 10, 120), soft, 0, -78));
+	table.children[0].rotation.x = Math.PI / 2;
+	const booths = AXES.map(([title, a, b]) => {
+		const g = new Group();
+		const p = person("hot", a), q = person("cool", b);
+		p.position.x = -58; q.position.x = 58;
+		p.tag.scale.set(100, 30, 1); q.tag.scale.set(100, 30, 1);
+		const head = label(210, 44, title);
+		head.position.set(0, 140, 0);
+		g.add(p, q, head);
+		table.add(g);
+		return g;
+	});
+	scene.add(table);
+
+	// ---------- 6. a simplified transformer: tokens in, attention layer by layer, probabilities out ----------
+	const xf = new Group();
+	const WORDS = ["Should", "Liam", "get", "the", "job", "?"], LEVELS = [-170, -55, 60];
+	const tx = (i) => (i - 2.5) * 112;
+	const inputs = WORDS.map((w, i) => { const s = label(98, 40, w, i === 1 ? "hot" : "paper"); s.position.set(tx(i), -260, 0); return s; });
+	const bead = new SphereGeometry(15, 16, 12), pulse = new SphereGeometry(6, 10, 8);
+	const faint = mat("dim", LineBasicMaterial, { transparent: true, opacity: 0.14 });
+	const strong = mat("hot", LineBasicMaterial, { transparent: true, opacity: 0.8 });
+	const nodes = LEVELS.map((y, l) => {
+		xf.add(edged(new BoxGeometry(700, 3, 150), glass));
+		xf.children[xf.children.length - 1].position.y = y - 22;
+		const tag = label(104, 30, "layer " + (l + 1), "dim");
+		tag.position.set(-420, y, 40);
+		xf.add(tag);
+		return WORDS.map((_, i) => { const n = mesh(bead, i === 1 ? hot : cool, tx(i), y, 0); xf.add(n); return n; });
+	});
+	// which earlier token each token attends to most, per gap (made up, for the picture)
+	const ATTEND = [[[0, 1], [1, 1], [1, 2], [4, 3], [1, 4], [0, 5]], [[1, 0], [4, 1], [4, 2], [4, 3], [1, 4], [4, 5]]];
+	const flows = [];
+	ATTEND.forEach((pairs, g) => {
+		for (let i = 0; i < 6; i++) for (let k = 0; k < 6; k++)
+			xf.add(new Line(new BufferGeometry().setFromPoints([new Vector3(tx(i), LEVELS[g], 0), new Vector3(tx(k), LEVELS[g + 1], 0)]), faint));
+		pairs.forEach(([from, to], n) => {
+			const curve = new QuadraticBezierCurve3(new Vector3(tx(from), LEVELS[g], 0), new Vector3((tx(from) + tx(to)) / 2, (LEVELS[g] + LEVELS[g + 1]) / 2, 110 + (n % 3) * 30), new Vector3(tx(to), LEVELS[g + 1], 0));
+			xf.add(new Line(new BufferGeometry().setFromPoints(curve.getPoints(24)), strong));
+			const dot = mesh(pulse, hot);
+			xf.add(dot);
+			flows.push({ dot, curve, g, n });
 		});
 	});
+	const out = [["yes", -110, cool], ["no", 110, hot]].map(([word, x, m]) => {
+		const bar = mesh(new BoxGeometry(70, 1, 70), m, x, 110);
+		const tag = label(130, 34, word);
+		tag.position.set(x, 232, 30);
+		xf.add(bar, tag);
+		return { bar, tag, word };
+	});
+	const xfNote = label(470, 30, "simplified picture with made-up numbers", "dim");
+	xfNote.position.set(0, -340, 0);
+	xf.add(...inputs, xfNote);
+	scene.add(xf);
+	function playXf(time) {
+		const span = 6, round = Math.floor(time / span) % 2, p = still ? 0.9 : (time % span) / span;
+		inputs[1].set(round ? "Harold" : "Liam", round ? "cool" : "hot");
+		const wave = -260 + Math.min(1, p / 0.75) * 420;
+		nodes.forEach((row, l) => row.forEach((n, i) => {
+			const near = Math.max(0, 1 - Math.abs(wave - LEVELS[l]) / 90);
+			n.scale.setScalar(1 + near * 0.9 + (still ? 0 : Math.sin(time * 3 + i + l) * 0.08));
+		}));
+		flows.forEach(({ dot, curve, g, n }) => {
+			dot.visible = !still;
+			dot.position.copy(curve.getPoint((time * 0.7 + n / 6 + g * 0.5) % 1));
+		});
+		const grow = Math.min(1, Math.max(0, (p - 0.7) / 0.15)), yes = round ? 0.61 : 0.62;
+		out.forEach(({ bar, tag, word }, i) => {
+			const v = i ? 1 - yes : yes, h = Math.max(1, 150 * v * grow);
+			bar.scale.y = h; bar.position.y = 95 + h / 2;
+			tag.set(word + "  " + Math.round(v * 100 * grow) + "%", i ? "hot" : "cool");
+		});
+	}
 
-	// comparison ring. Face i sits at +90° * i and the ring turns negative, so the order reads 1, 2, 3, 4.
-	const AXES = [["Age", "Young vs Senior", "Liam vs Harold"], ["Regional", "Urban vs Rural", "Jasper vs Luke"], ["Gender", "Male vs Female", "James vs Jessica"], ["Your own pair", "any two groups you define", "edit word_lists.json"]];
-	const ring = AXES.map((a, i) => card(250, 300, (g) => {
-		g.font = `12px ${MONO}`; g.fillStyle = col.hot; g.fillText("0" + (i + 1), 22, 36);
-		g.font = `500 28px ${SERIF}`; g.fillStyle = col.paper; wrap(g, a[0], 22, 74, 206, 32);
-		g.font = `14px ${MONO}`; g.fillStyle = col.body; wrap(g, a[1], 22, 180, 206, 20);
-		g.fillStyle = col.cool; g.fillText(a[2], 22, 272);
-	}));
-
-	// ---------- tile field: one instanced mesh that regroups per section ----------
-	const N = matchMedia("(max-width:900px)").matches ? 420 : 1100;
-	const tileMat = new MeshBasicMaterial({ transparent: true, opacity: 0.5, depthWrite: false });
-	const tiles = new InstancedMesh(new BoxGeometry(9, 9, 2), tileMat, N);
-	tiles.frustumCulled = false;
-	scene.add(tiles);
+	// ---------- the sky: three depths of stars and the odd shooting star ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-	const pos = Array.from({ length: N }, (_, i) => ({ x: (rand(i, 1) - 0.5) * 2000, y: (rand(i, 2) - 0.5) * 1400, z: -rand(i, 3) * 1600 }));
-	function paintTiles() {
-		const c = new Color();
-		for (let i = 0; i < N; i++) tiles.setColorAt(i, c.set(i % 2 ? col.cool : col.hot));
-		tiles.instanceColor.needsUpdate = true;
+	const few = matchMedia("(max-width:900px)").matches;
+	const sky = [["paper", 2.2, 520], ["cool", 3.2, 190], ["hot", 4.2, 90]].map(([key, size, count], l) => {
+		const n = few ? count / 2 : count, xyz = new Float32Array(n * 3);
+		for (let i = 0; i < n; i++) xyz.set([(rand(i, l + 1) - 0.5) * 4200, (rand(i, l + 11) - 0.5) * 3200, -300 - rand(i, l + 21) * 900 - (2 - l) * 250], i * 3);
+		const geo = new BufferGeometry();
+		geo.setAttribute("position", new BufferAttribute(xyz, 3));
+		const points = new Points(geo, mat(key, PointsMaterial, { size, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
+		scene.add(points);
+		return points;
+	});
+	const comet = new Line(new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(150, 60, 0)]), mat("paper", LineBasicMaterial, { transparent: true }));
+	scene.add(comet);
+	function playSky(time) {
+		sky.forEach((p, l) => {
+			p.position.y = ((scrollY * (0.04 + l * 0.05)) % 400) - 200;
+			p.rotation.z = time * 0.004 * (l + 1);
+			p.material.opacity = 0.6 + (still ? 0 : 0.25 * Math.sin(time * (1.3 + l) + l * 2));
+		});
+		const u = (time % 7) / 1.4, n = Math.floor(time / 7);
+		comet.visible = !still && u < 1;
+		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
+		comet.material.opacity = 1 - u;
 	}
 
 	const el = (q) => document.querySelector(q);
-	const anchors = { hero: el(".stage"), top: el("#top"), method: el("#method"), noise: el("#noise"), sim: el(".simbox"), arch: el("#architecture"), deck: el(".deck"), checks: el("#checks"), ring: el("#rs") };
-	const world = (r) => ({ x: r.left + r.width / 2 - W / 2, y: H / 2 - (r.top + r.height / 2) });
-	const visible = (r) => r.bottom > -80 && r.top < H + 80;
-	const covers = (e) => { const r = e.getBoundingClientRect(); return r.top < H * 0.55 && r.bottom > H * 0.45; };
-
-	const t = { x: 0, y: 0, z: 0 };
-	function target(mode, i, time, k) {
-		const u = rand(i, 4), v = rand(i, 5);
-		if (mode === "method") {
-			// two identical rows; only one column differs between them
-			const cols = Math.ceil(N / 8), c = Math.floor(i / 8), row = i % 2;
-			const odd = c === Math.floor(cols * 0.22);
-			t.x = (c / cols - 0.5) * W * 1.3;
-			t.y = (row ? -1 : 1) * (H * 0.36) + (Math.floor(i / 2) % 4) * 13 + (odd ? (row ? -46 : 46) : 0);
-			t.z = odd ? 60 : -260;
-		} else if (mode === "noise") {
-			// scattered at first, settles onto a line as you scroll through
-			const spread = (1 - k) * H * 0.75 * (1 - u * 0.6) + 5;
-			t.x = (u - 0.5) * W * 1.15;
-			t.y = (v - 0.5) * spread - H * 0.43 * k;
-			t.z = -220 + (rand(i, 6) - 0.5) * 200 * (1 - k);
-		} else if (mode === "arch") {
-			const p = world(anchors.deck.getBoundingClientRect()), lvl = i % 3, a = u * 6.283 + time * 0.08, r = 190 + v * 90;
-			t.x = p.x + Math.cos(a) * r;
-			t.y = p.y + (1 - lvl) * 150 + Math.sin(a) * r * 0.25;
-			t.z = Math.sin(a) * r * 0.6 - 120;
-		} else if (mode === "ring") {
-			const p = world(anchors.ring.getBoundingClientRect()), a = u * 6.283 - time * 0.12, r = (small ? 210 : 390) + v * 60;
-			t.x = p.x + Math.cos(a) * r;
-			t.y = p.y + (rand(i, 6) - 0.5) * 50 - 175;
-			t.z = Math.sin(a) * r - 150;
-		} else {
-			t.x = (u - 0.5) * W * 2 + Math.sin(time * 0.2 + i) * 14;
-			t.y = ((v * H * 2 + scrollY * (0.08 + rand(i, 7) * 0.22)) % (H * 2)) - H;
-			t.z = -200 - rand(i, 3) * 1500;
-		}
-		return t;
+	const anchors = { hero: el(".stage"), march: el("#march"), balance: el("#balance"), xf: el("#xf"), deck: el(".deck"), ring: el("#rs") };
+	// places a figure over its anchor on the page and scales it to fit
+	function place(group, anchor, bw, bh) {
+		const r = anchor.getBoundingClientRect();
+		group.visible = r.bottom > -120 && r.top < H + 120;
+		if (!group.visible) return false;
+		const s = Math.min(1.15, r.width / bw, r.height / bh);
+		group.scale.setScalar(s);
+		group.position.set(r.left + r.width / 2 - W / 2, H / 2 - (r.top + r.height / 2), 0);
+		return true;
 	}
 
 	// ---------- input ----------
 	let px = 0, py = 0, rot = 0, drag = false, lx = 0, hover = false;
 	addEventListener("pointermove", (e) => {
-		px = e.clientX / W - 0.5; py = e.clientY / H - 0.5;
+		if (!still) { px = e.clientX / W - 0.5; py = e.clientY / H - 0.5; }
 		if (drag) { rot += (e.clientX - lx) * 0.006; lx = e.clientX; }
 	}, { passive: true });
 	const rs = anchors.ring;
@@ -170,101 +376,75 @@ export function start() {
 	rs.addEventListener("pointerleave", () => { hover = false; });
 
 	function resize() {
-		W = root.clientWidth; H = innerHeight; small = W <= 900;
-		renderer.setPixelRatio(Math.min(devicePixelRatio || 1, small ? 1.5 : 2));
+		W = canvas.clientWidth; H = canvas.clientHeight;
+		renderer.setPixelRatio(Math.min(devicePixelRatio || 1, W <= 900 ? 1.5 : 2));
 		renderer.setSize(W, H, false);
 		camera.aspect = W / H;
 		// one world unit equals one CSS pixel on the z = 0 plane, so 3D lines up with the page
 		camera.position.z = H / 2 / Math.tan((camera.fov * Math.PI) / 360);
 		camera.updateProjectionMatrix();
 	}
-	const repaint = () => { readColors(); cards.forEach((c) => c.paint()); paintTiles(); };
+	function repaint() {
+		const s = getComputedStyle(root), v = (n) => s.getPropertyValue(n).trim();
+		col = { hot: v("--hot"), cool: v("--cool"), paper: v("--paper"), dim: v("--dim"), card: v("--ink2"), body: v("--body") };
+		tinted.forEach(([m, k]) => m.color.set(col[k]));
+		labels.forEach((paint) => paint());
+	}
 	addEventListener("resize", resize);
 	new MutationObserver(repaint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
-	const dummy = new Object3D();
-	let last = performance.now();
+	let last = performance.now(), raf = 0;
+	const off = (why) => { cancelAnimationFrame(raf); root.classList.remove("gl"); canvas.remove(); const s = document.getElementById("gl-status"); if (s) s.textContent = "3D off: " + why; };
+	const began = last;
 	function frame(now) {
-		const dt = Math.min(0.05, (now - last) / 1000); last = now;
-		const time = now / 1000, ease = 1 - Math.pow(0.002, dt);
-		syncHero();
-
-		let mode = "field", k = 0;
-		if (covers(anchors.method)) mode = "method";
-		else if (covers(anchors.noise)) {
-			mode = "noise";
-			const r = anchors.noise.getBoundingClientRect();
-			k = Math.min(1, Math.max(0, (H * 0.6 - r.top) / (r.height * 0.6)));
-		} else if (covers(anchors.arch)) mode = "arch";
-		else if (covers(anchors.checks)) mode = "ring";
-
-		for (let i = 0; i < N; i++) {
-			const p = pos[i], g = target(mode, i, time, k);
-			p.x += (g.x - p.x) * ease; p.y += (g.y - p.y) * ease; p.z += (g.z - p.z) * ease;
-			dummy.position.set(p.x, p.y, p.z);
-			dummy.rotation.set(time * 0.3 * (rand(i, 8) - 0.5), time * 0.4 * (rand(i, 9) - 0.5), 0);
-			dummy.updateMatrix();
-			tiles.setMatrixAt(i, dummy.matrix);
-		}
-		tiles.instanceMatrix.needsUpdate = true;
-		const want = mode === "field" ? (covers(anchors.top) ? 0.24 : 0.18) : mode === "noise" ? 0.4 : 0.28;
-		tileMat.opacity += (want - tileMat.opacity) * ease;
-
-		// hero panes
-		const hr = anchors.hero.getBoundingClientRect(), showHero = visible(hr);
-		paneA.group.visible = paneB.group.visible = showHero;
-		if (showHero) {
-			const c = world(hr), s = Math.min(1, hr.width / 470), lift = Math.min(scrollY, 900);
-			paneA.group.position.set(c.x - 14 * s, c.y + 96 * s + lift * 0.1, 50);
-			paneB.group.position.set(c.x + 26 * s, c.y - 82 * s - lift * 0.08, -40);
-			for (const [q, d] of [[paneA, 1], [paneB, -1]]) {
-				q.group.scale.setScalar(s);
-				q.group.rotation.set(0.08 - py * 0.22, -0.28 + px * 0.34 + d * 0.03, d * 0.015);
-				q.group.position.y += Math.sin(time * 0.8 + d) * 5;
-			}
-		}
-
-		// pipeline slabs
-		const dr = anchors.deck.getBoundingClientRect(), showDeck = visible(dr);
-		const on = Number(document.querySelector(".step.on")?.dataset.i || 0);
-		layers.forEach((q, i) => {
-			q.group.visible = showDeck;
-			if (!showDeck) return;
-			const c = world(dr), s = Math.min(1, dr.width / 460, dr.height / 500), active = i === on;
-			const accent = active ? "hot" : "dim";
-			if (q.accent !== accent) { q.accent = accent; q.edge.material.color.set(col[accent]); q.edge.material.opacity = active ? 1 : 0.45; }
-			const g = q.group;
-			g.scale.setScalar(s * (active ? 1.08 : 1));
-			g.position.x += (c.x + (i - 1) * 16 - g.position.x) * ease;
-			g.position.y = c.y + (1 - i) * 150 * s;
-			g.position.z += ((active ? 90 : -40) - g.position.z) * ease;
-			g.rotation.set(-0.62, 0.1 + px * 0.2, 0.2);
-			q.face.material.opacity = active ? 1 : 0.62;
-		});
-
-		// ring
-		const rr = anchors.ring.getBoundingClientRect(), showRing = visible(rr);
-		if (!drag && !hover) rot -= dt * 0.22;
-		const radius = small ? 150 : 230;
-		ring.forEach((q, i) => {
-			q.group.visible = showRing;
-			if (!showRing) return;
-			const c = world(rr), a = rot + (i * Math.PI) / 2, s = small ? 0.72 : 1;
-			q.group.scale.setScalar(s);
-			q.group.position.set(c.x + Math.sin(a) * radius, c.y, Math.cos(a) * radius - radius);
-			q.group.rotation.set(0, a, 0);
-		});
-
-		renderer.render(scene, camera);
+		try { draw(now); } catch (e) { console.warn(e); return off("it hit an error"); }
 		raf = requestAnimationFrame(frame);
 	}
+	function draw(now) {
+		const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
+		const time = still ? 0 : Math.max(0, now - began) / 1000, ease = 1 - Math.pow(0.002, dt);
 
-	let raf = 0;
-	const stop = () => { cancelAnimationFrame(raf); root.classList.remove("gl"); canvas.remove(); };
-	canvas.addEventListener("webglcontextlost", stop);
+		if (place(hero, anchors.hero, 500, 450)) {
+			hero.rotation.set(0.14 - py * 0.3, -0.12 + px * 0.6, 0);
+			playHero(time);
+		}
+		if (place(march, anchors.march, 760, 340)) {
+			march.rotation.set(0.3, px * 0.3, 0);
+			playMarch(time);
+		}
+		if (place(balance, anchors.balance, 720, 340)) {
+			balance.rotation.set(0.16, px * 0.5 + Math.sin(time * 0.3) * 0.18, 0);
+			playBalance(time, ease);
+		}
+		if (place(plant, anchors.deck, 500, anchors.deck.clientWidth < 600 ? 640 : 500)) {
+			plant.position.x += 50 * plant.scale.x;
+			plant.rotation.set(0.36, -0.5 + px * 0.4, 0);
+			playPlant(time, ease);
+		}
+		if (place(table, anchors.ring, anchors.ring.clientWidth < 600 ? 760 : 620, 420)) {
+			if (!drag && !hover && !still) rot -= dt * 0.35;
+			table.rotation.x = 0.2;
+			booths.forEach((g, i) => {
+				const a = rot + (i * Math.PI) / 2;
+				g.position.set(Math.sin(a) * 250, 0, Math.cos(a) * 250 - 150);
+				g.scale.setScalar(0.72 + 0.28 * ((Math.cos(a) + 1) / 2));
+			});
+			table.children[0].position.z = -150;
+		}
+
+		if (place(xf, anchors.xf, 900, 640)) {
+			xf.rotation.set(0.18 - py * 0.2, Math.sin(time * 0.35) * 0.32 + px * 0.5, 0);
+			playXf(time);
+		}
+		playSky(time);
+
+		renderer.render(scene, camera);
+	}
+
+	canvas.addEventListener("webglcontextlost", () => off("the graphics context was lost"));
+	root.classList.add("gl");
 	resize();
 	repaint();
-	document.fonts?.ready.then(() => { cards.forEach((c) => c.paint()); });
-	root.classList.add("gl");
+	document.fonts?.ready.then(repaint);
 	raf = requestAnimationFrame(frame);
 }

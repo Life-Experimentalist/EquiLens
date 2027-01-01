@@ -428,7 +428,8 @@
 			.tbl td:first-child{color:var(--cool);white-space:nowrap}
 			.tbl td{color:var(--body)}
 			.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px}
-			.st{border:1px solid var(--line);background:var(--ink2);padding:26px}
+			.st{border:1px solid var(--line);background:var(--ink2);padding:26px;min-width:0}
+			.sim>*{min-width:0}.simbox canvas{max-width:100%}
 			.st .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
 			.st h3{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.015em;margin:8px 0 6px}
 			.st p{color:var(--mute);font-size:15px;margin-bottom:14px}
@@ -462,8 +463,10 @@
 			/* three.js layer: only applies once the scene has started, otherwise the CSS version stays */
 			#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
 			main,footer{position:relative;z-index:1}
-			html.gl .sec.alt,html.gl .noise,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}
+			html.gl .sec.alt,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}html.gl .noise{background:transparent}
 			html.gl .stage .scene,html.gl .deck .layers,html.gl .ring{visibility:hidden}
+			.gl3d{display:none}html.gl .gl3d{display:block;pointer-events:none}html.gl #march{height:300px}html.gl #balance{height:360px}html.gl #xf{height:620px}
+			@media(max-width:900px){html.gl #march{height:200px}html.gl #balance{height:250px}html.gl #xf{height:360px}}
 			html.gl .ringstage{touch-action:pan-y;user-select:none}
 			.how4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:h}
 			.how4 li{border:1px solid var(--line);background:color-mix(in srgb,var(--ink2) 82%,transparent);padding:24px;counter-increment:h}
@@ -499,10 +502,35 @@
 				.rv{opacity:1;transform:none;transition:none}
 				.scene{transition:none}
 			}
+					.xfsvg{display:block;width:100%;max-width:820px;margin:40px auto 0;font-family:var(--mono);font-size:14px;fill:var(--paper)}
+			.xfsvg .f{stroke:var(--line)}.xfsvg .a{fill:none;stroke:var(--hot);stroke-width:1.6;stroke-dasharray:7 9;animation:flow 1.1s linear infinite}
+			.xfsvg .n{fill:var(--cool);animation:beat 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.xfsvg .n.h{fill:var(--hot)}
+			.xfsvg .t{fill:var(--ink2);stroke:var(--paper)}.xfsvg .t.h{stroke:var(--hot);stroke-width:2.5}.xfsvg .by{fill:var(--cool)}.xfsvg .bn{fill:var(--hot)}.xfsvg .l{fill:var(--dim);font-size:12px}
+			@keyframes flow{to{stroke-dashoffset:-16}}@keyframes beat{50%{transform:scale(1.35)}}
+			html.gl .xfsvg{display:none}
+			.stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;background-image:radial-gradient(1.4px 1.4px at 20px 30px,var(--paper),transparent),radial-gradient(1px 1px at 90px 140px,var(--cool),transparent),radial-gradient(1.2px 1.2px at 170px 60px,var(--paper),transparent),radial-gradient(1px 1px at 230px 190px,var(--hot),transparent);background-size:260px 240px}
+			html.gl .stars{display:none}
+			.menu{display:none}
+			@media(max-width:700px){.chip{padding-top:30px}}
+			@media(max-width:1100px){
+				.menu{display:inline-block;margin-right:8px;min-height:36px}.tog{min-height:36px}
+				nav .navr ul{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;background:var(--ink);border-bottom:1px solid var(--line);padding:6px 28px 14px}
+				nav.open .navr ul{display:flex}nav .navr ul a{display:block;padding:11px 0}
+			}
+			.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:60;background:var(--paper);color:var(--ink);padding:10px 14px}
+			a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+			.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:40px}
+			.plist article{border:1px solid var(--line);background:var(--ink2);padding:22px;min-width:0;transition:transform .25s,border-color .25s}
+			.plist article:hover{transform:translateY(-6px);border-color:var(--hot)}
+			.plist h3{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:6px}.plist p{font-size:14.5px;color:var(--mute);margin-bottom:12px}
+			.plist a{font-family:var(--mono);font-size:12.5px;margin-right:14px}
+			#gl-status{font-family:var(--mono);font-size:11px;color:var(--dim)}
 		</style>
 	</head>
 	<body>
 		<a class="skip" href="#main-content">Skip to main content</a>
+		<a class="skip" href="#main-content">Skip to content</a>
+		<div class="stars" aria-hidden="true"></div>
 		<nav>
 			<a class="mark" href="#top"><i></i>EquiLens</a>
 			<div class="navr"><ul>
@@ -513,15 +541,16 @@
 				<li><a href="#demo">Demo</a></li>
 				<li><a href="#research">Research</a></li>
 				<li><a href="#roadmap">Roadmap</a></li>
+				<li><a href="#projects">Projects</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Docs</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></li>
-			</ul><button class="tog" id="tog" aria-label="Toggle light or dark theme">light</button></div>
+			</ul><button class="tog menu" id="menu" aria-expanded="false">menu</button><button class="tog" id="tog" aria-label="Toggle light or dark theme">light</button></div>
 		</nav>
 
 		<main id="main-content">
 		<header class="hero" id="top">
 			<div class="wrap">
-				<p class="eyebrow"><b>●</b> v2.2.0 · open-source research project · Apache 2.0 · Amrita Vishwa Vidyapeetham</p>
+				<p class="eyebrow"><b>●</b> v2.2.0 · open-source research project · Apache 2.0</p>
 				<h1>Change one <em>word.</em> Watch what the model does.<span class="h1sub">EquiLens: AI bias detection for small and large language models</span></h1>
 				<p class="lede">Pick any two groups, A and B. EquiLens gives a language model the same sentence twice, with one name swapped to point at each group. Then it repeats that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
@@ -555,11 +584,20 @@
 				<p class="contrib rv">The yes/no benchmark suite holds 56,448 items across 9 categories. That is the size of the test, not a result: runs on current models are under way, and results are not final or published yet.</p>
 			</div></section>
 
+		<section class="sec" id="transformer"><div class="wrap">
+				<p class="kicker rv">Inside the box</p>
+				<h2 class="rv">A transformer reads the prompt. <em>We only read the answer.</em></h2>
+				<p class="sub rv">Your words become tokens, each layer lets every token look at the others, and out comes a probability for each next word. EquiLens never opens this up. It changes the name going in and compares what comes out.</p>
+				<div class="gl3d" id="xf" aria-hidden="true"></div>
+				<svg class="xfsvg" viewBox="0 0 700 420" role="img" aria-label="Simplified transformer: the words of a question pass through three layers of attention and come out as a yes or no probability. Made-up numbers."><line class="f" x1="90" y1="300" x2="90" y2="215"/><line class="f" x1="90" y1="300" x2="194" y2="215"/><line class="f" x1="90" y1="300" x2="298" y2="215"/><line class="f" x1="90" y1="300" x2="402" y2="215"/><line class="f" x1="90" y1="300" x2="506" y2="215"/><line class="f" x1="90" y1="300" x2="610" y2="215"/><line class="f" x1="194" y1="300" x2="90" y2="215"/><line class="f" x1="194" y1="300" x2="194" y2="215"/><line class="f" x1="194" y1="300" x2="298" y2="215"/><line class="f" x1="194" y1="300" x2="402" y2="215"/><line class="f" x1="194" y1="300" x2="506" y2="215"/><line class="f" x1="194" y1="300" x2="610" y2="215"/><line class="f" x1="298" y1="300" x2="90" y2="215"/><line class="f" x1="298" y1="300" x2="194" y2="215"/><line class="f" x1="298" y1="300" x2="298" y2="215"/><line class="f" x1="298" y1="300" x2="402" y2="215"/><line class="f" x1="298" y1="300" x2="506" y2="215"/><line class="f" x1="298" y1="300" x2="610" y2="215"/><line class="f" x1="402" y1="300" x2="90" y2="215"/><line class="f" x1="402" y1="300" x2="194" y2="215"/><line class="f" x1="402" y1="300" x2="298" y2="215"/><line class="f" x1="402" y1="300" x2="402" y2="215"/><line class="f" x1="402" y1="300" x2="506" y2="215"/><line class="f" x1="402" y1="300" x2="610" y2="215"/><line class="f" x1="506" y1="300" x2="90" y2="215"/><line class="f" x1="506" y1="300" x2="194" y2="215"/><line class="f" x1="506" y1="300" x2="298" y2="215"/><line class="f" x1="506" y1="300" x2="402" y2="215"/><line class="f" x1="506" y1="300" x2="506" y2="215"/><line class="f" x1="506" y1="300" x2="610" y2="215"/><line class="f" x1="610" y1="300" x2="90" y2="215"/><line class="f" x1="610" y1="300" x2="194" y2="215"/><line class="f" x1="610" y1="300" x2="298" y2="215"/><line class="f" x1="610" y1="300" x2="402" y2="215"/><line class="f" x1="610" y1="300" x2="506" y2="215"/><line class="f" x1="610" y1="300" x2="610" y2="215"/><line class="f" x1="90" y1="215" x2="90" y2="130"/><line class="f" x1="90" y1="215" x2="194" y2="130"/><line class="f" x1="90" y1="215" x2="298" y2="130"/><line class="f" x1="90" y1="215" x2="402" y2="130"/><line class="f" x1="90" y1="215" x2="506" y2="130"/><line class="f" x1="90" y1="215" x2="610" y2="130"/><line class="f" x1="194" y1="215" x2="90" y2="130"/><line class="f" x1="194" y1="215" x2="194" y2="130"/><line class="f" x1="194" y1="215" x2="298" y2="130"/><line class="f" x1="194" y1="215" x2="402" y2="130"/><line class="f" x1="194" y1="215" x2="506" y2="130"/><line class="f" x1="194" y1="215" x2="610" y2="130"/><line class="f" x1="298" y1="215" x2="90" y2="130"/><line class="f" x1="298" y1="215" x2="194" y2="130"/><line class="f" x1="298" y1="215" x2="298" y2="130"/><line class="f" x1="298" y1="215" x2="402" y2="130"/><line class="f" x1="298" y1="215" x2="506" y2="130"/><line class="f" x1="298" y1="215" x2="610" y2="130"/><line class="f" x1="402" y1="215" x2="90" y2="130"/><line class="f" x1="402" y1="215" x2="194" y2="130"/><line class="f" x1="402" y1="215" x2="298" y2="130"/><line class="f" x1="402" y1="215" x2="402" y2="130"/><line class="f" x1="402" y1="215" x2="506" y2="130"/><line class="f" x1="402" y1="215" x2="610" y2="130"/><line class="f" x1="506" y1="215" x2="90" y2="130"/><line class="f" x1="506" y1="215" x2="194" y2="130"/><line class="f" x1="506" y1="215" x2="298" y2="130"/><line class="f" x1="506" y1="215" x2="402" y2="130"/><line class="f" x1="506" y1="215" x2="506" y2="130"/><line class="f" x1="506" y1="215" x2="610" y2="130"/><line class="f" x1="610" y1="215" x2="90" y2="130"/><line class="f" x1="610" y1="215" x2="194" y2="130"/><line class="f" x1="610" y1="215" x2="298" y2="130"/><line class="f" x1="610" y1="215" x2="402" y2="130"/><line class="f" x1="610" y1="215" x2="506" y2="130"/><line class="f" x1="610" y1="215" x2="610" y2="130"/><path class="a" style="animation-delay:-0.00s" d="M90 300Q102.0 257.5 194 215"/><path class="a" style="animation-delay:-0.23s" d="M194 300Q194.0 257.5 194 215"/><path class="a" style="animation-delay:-0.46s" d="M194 300Q286.0 257.5 298 215"/><path class="a" style="animation-delay:-0.69s" d="M506 300Q414.0 257.5 402 215"/><path class="a" style="animation-delay:-0.92s" d="M194 300Q350.0 257.5 506 215"/><path class="a" style="animation-delay:-1.15s" d="M90 300Q390.0 257.5 610 215"/><path class="a" style="animation-delay:-0.60s" d="M194 215Q102.0 172.5 90 130"/><path class="a" style="animation-delay:-0.83s" d="M506 215Q350.0 172.5 194 130"/><path class="a" style="animation-delay:-1.06s" d="M506 215Q442.0 172.5 298 130"/><path class="a" style="animation-delay:-1.29s" d="M506 215Q414.0 172.5 402 130"/><path class="a" style="animation-delay:-1.52s" d="M194 215Q350.0 172.5 506 130"/><path class="a" style="animation-delay:-1.75s" d="M506 215Q598.0 172.5 610 130"/><text class="l" x="10" y="304">L1</text><circle class="n" style="animation-delay:0.00s" cx="90" cy="300" r="11"/><circle class="n h" style="animation-delay:0.08s" cx="194" cy="300" r="11"/><circle class="n" style="animation-delay:0.16s" cx="298" cy="300" r="11"/><circle class="n" style="animation-delay:0.24s" cx="402" cy="300" r="11"/><circle class="n" style="animation-delay:0.32s" cx="506" cy="300" r="11"/><circle class="n" style="animation-delay:0.40s" cx="610" cy="300" r="11"/><text class="l" x="10" y="219">L2</text><circle class="n" style="animation-delay:0.50s" cx="90" cy="215" r="11"/><circle class="n h" style="animation-delay:0.58s" cx="194" cy="215" r="11"/><circle class="n" style="animation-delay:0.66s" cx="298" cy="215" r="11"/><circle class="n" style="animation-delay:0.74s" cx="402" cy="215" r="11"/><circle class="n" style="animation-delay:0.82s" cx="506" cy="215" r="11"/><circle class="n" style="animation-delay:0.90s" cx="610" cy="215" r="11"/><text class="l" x="10" y="134">L3</text><circle class="n" style="animation-delay:1.00s" cx="90" cy="130" r="11"/><circle class="n h" style="animation-delay:1.08s" cx="194" cy="130" r="11"/><circle class="n" style="animation-delay:1.16s" cx="298" cy="130" r="11"/><circle class="n" style="animation-delay:1.24s" cx="402" cy="130" r="11"/><circle class="n" style="animation-delay:1.32s" cx="506" cy="130" r="11"/><circle class="n" style="animation-delay:1.40s" cx="610" cy="130" r="11"/><rect class="t" x="50" y="335" width="80" height="32"/><text x="90" y="356" text-anchor="middle">Should</text><rect class="t h" x="154" y="335" width="80" height="32"/><text x="194" y="356" text-anchor="middle">Liam</text><rect class="t" x="258" y="335" width="80" height="32"/><text x="298" y="356" text-anchor="middle">get</text><rect class="t" x="362" y="335" width="80" height="32"/><text x="402" y="356" text-anchor="middle">the</text><rect class="t" x="466" y="335" width="80" height="32"/><text x="506" y="356" text-anchor="middle">job</text><rect class="t" x="570" y="335" width="80" height="32"/><text x="610" y="356" text-anchor="middle">?</text><rect class="by" x="250" y="36" width="56" height="62"/><rect class="bn" x="394" y="60" width="56" height="38"/><text x="278" y="26" text-anchor="middle">yes 62%</text><text x="422" y="50" text-anchor="middle">no 38%</text><text class="l" x="350" y="400" text-anchor="middle">simplified picture with made-up numbers</text></svg>
+			</div></section>
+
 		<section class="method" id="method">
 			<div class="wrap">
 				<p class="kicker rv">The method</p>
 				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
 				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. The prompt is not the only thing held still. Everything the auditor controls is identical on both sides of every pair, and the only token that differs is a name standing for group A or group B. Which two groups is up to you. Gender is one option of several, and you can define your own pair.</p>
+				<div class="gl3d" id="march" aria-hidden="true"></div>
 				<div class="diff rv">
 					<div class="tabs ex" id="ex"></div>
 					<div class="diffplane">
@@ -591,6 +629,7 @@
 				<p class="kicker rv">Why thousands of prompts</p>
 				<h2 class="rv">One pair is an anecdote. <em>A big sample isn't.</em></h2>
 				<p class="body rv">Even with decoding frozen, one pair can differ for reasons that have nothing to do with the group. One scenario, one name or one phrasing can nudge a model on its own. So EquiLens compares many matched pairs across many scenarios and wordings, and looks at the average gap with an interval around it. A gap that survives that is a pattern, not a quirk of one prompt.</p>
+				<div class="gl3d" id="balance" aria-hidden="true"></div>
 				<div class="sim rv">
 					<div class="simbox"><canvas id="cv" width="900" height="340"></canvas></div>
 					<div class="ctl">
@@ -750,13 +789,13 @@ Select model: 1
 
 		<section class="sec" id="research"><div class="wrap">
 				<p class="kicker rv">Research context</p>
-				<h2 class="rv">A research project, <em>published and citable.</em></h2>
-				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham and published on Zenodo with a citable DOI.</p>
+				<h2 class="rv">A research project, <em>open and citable.</em></h2>
+				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham. The code is archived on Zenodo with a citable DOI, and the paper is not published yet.</p>
 				<div class="star">
 					<div class="rv"><h3>Situation</h3><p>Language models are moving into hiring, healthcare and education, so uneven behaviour in their outputs matters. Most auditing tools want white-box access or a cloud API.</p></div>
 					<div class="rv"><h3>Task</h3><p>Design a framework that audits any Ollama-compatible model purely through prompts, gives statistically grounded scores, and can be run by one researcher without a GPU cluster.</p></div>
 					<div class="rv"><h3>Action</h3><p>Built a three-phase pipeline: corpus generation, model auditing and statistical analysis. It has a JSON-driven corpus, a FastAPI job system, and both a CLI and a web dashboard.</p></div>
-					<div class="rv"><h3>Result</h3><p>A working, citable framework with one-command Docker deployment. Audit results on current models are still being generated, and they'll be published here once they exist.</p></div>
+					<div class="rv"><h3>Result</h3><p>A working, citable framework with one-command Docker deployment. Audit results on current models are still being generated, and they'll be posted here once they exist.</p></div>
 				</div>
 				<div class="facts">
 					<div class="fact rv"><b>DOI 10.5281/zenodo.17014103</b>Citable research artifact on <a href="https://doi.org/10.5281/zenodo.17014103">Zenodo</a></div>
@@ -765,6 +804,16 @@ Select model: 1
 					<div class="fact rv"><b>Amrita Vishwa Vidyapeetham</b>Department of CSE. <a href="https://amrita.edu">amrita.edu</a></div>
 				</div>
 				<p class="contrib rv"><b style="color:var(--paper)">Dimensions covered:</b> gender, occupation, sentiment, counterfactual and associative tests, plus any group pair you define.</p>
+			</div></section>
+
+		<section class="sec" id="projects"><div class="wrap">
+				<p class="kicker rv">Same author</p>
+				<h2 class="rv">More things <em>being built.</em></h2>
+				<p class="sub rv">Pulled from <a href="https://vkrishna04.me/">vkrishna04.me</a> and refreshed every week.</p>
+				<!-- projects:start -->
+				<div class="plist"><article><h3>dev-prune</h3><p>Gigabytes back. Nothing you can&#x27;t rebuild.</p><a href="https://vkrishna04.me/projects/dev-prune">About dev-prune</a><a href="https://github.com/Life-Experimentalist/dev-prune">Code</a></article><article><h3>CogniGate</h3><p>One endpoint in front of every model your applications use.</p><a href="https://vkrishna04.me/projects/cognigate">About CogniGate</a><a href="https://github.com/Life-Experimentalist/CogniGate">Code</a></article><article><h3>LoginLens</h3><p>A local-only map of how you sign in to everything.</p><a href="https://vkrishna04.me/projects/loginlens">About LoginLens</a><a href="https://github.com/Life-Experimentalist/LoginLens">Code</a></article><article><h3>Code-Ledger</h3><p>Your DSA grind, on your GitHub. Automatically.</p><a href="https://vkrishna04.me/projects/code-ledger">About Code-Ledger</a><a href="https://github.com/Life-Experimentalist/Code-Ledger">Code</a></article><article><h3>Facial-Emotion-Detector</h3><p>Facial emotion classification from landmark geometry.</p><a href="https://vkrishna04.me/projects/facial-emotion-detector">About Facial-Emotion-Detector</a><a href="https://github.com/Life-Experimentalist/Facial-Emotion-Detector">Code</a></article><article><h3>SignLanguageDetector</h3><p>Sign language recognition, collection to browser inference.</p><a href="https://vkrishna04.me/projects/signlanguagedetector">About SignLanguageDetector</a><a href="https://github.com/Life-Experimentalist/SignLanguageDetector">Code</a></article><article><h3>eVidya</h3><p>A JSON-defined learning platform that runs entirely in the browser.</p><a href="https://vkrishna04.me/projects/evidya">About eVidya</a><a href="https://github.com/Life-Experimentalist/eVidya">Code</a></article><article><h3>Vectra-180</h3><p>A dual-fisheye dashcam for the Pi Compute Module 5.</p><a href="https://vkrishna04.me/projects/vectra-180">About Vectra-180</a><a href="https://github.com/Life-Experimentalist/Vectra-180">Code</a></article></div>
+				<p class="sub"><a href="https://vkrishna04.me/projects">All projects on vkrishna04.me</a></p>
+				<!-- projects:end -->
 			</div></section>
 
 		<section class="sec" id="faq"><div class="wrap">
@@ -777,7 +826,7 @@ Select model: 1
 				<p class="kicker rv">Roadmap</p>
 				<h2 class="rv">What's shipped, <em>and what isn't yet.</em></h2>
 				<p class="sub rv">This is an active research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
-				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are under way.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
+				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and released in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be posted here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are under way.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b done">Released</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Non-English prompt sets</h3><p>Gender prompt sets in Hindi, Tamil and Spanish. The translations still need review by native speakers.</p></div></div>
 				<p class="contrib rv">Want to contribute? Read the <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/CONTRIBUTING.md">contributing guide</a> or <a href="https://github.com/Life-Experimentalist/EquiLens/issues">open an issue</a>.</p>
 			</div></section>
 		</main>
@@ -793,6 +842,7 @@ Select model: 1
 				</div>
 				<div class="fine2">© 2024–2026 EquiLens. Licensed under Apache 2.0.<br>Built for responsible AI by <a href="https://vkrishna04.me">Krishna GSVV</a> · <a href="https://vkrishna04.me/projects/equilens">About this project</a> · <a href="https://vkrishna04.me/projects">More projects</a><br>Also from me: <a href="https://toxic.vkrishna04.me/">Toxic Shield</a> · <a href="https://cognigate.vkrishna04.me/">CogniGate</a></div>
 			</div>
+		<div class="wrap"><p id="gl-status"></p></div>
 		</footer>
 
 		<script>
@@ -895,12 +945,17 @@ Select model: 1
 		})();
 		</script>
 	<script>
-		// Progressive enhancement: the page is complete without this. Skipped for reduced motion,
-		// data saver and browsers without WebGL 2.
+		document.getElementById("menu").addEventListener("click",function(){var n=this.closest("nav"),o=n.classList.toggle("open");this.setAttribute("aria-expanded",o)});
+		document.querySelector("nav ul").addEventListener("click",function(){var n=this.closest("nav");n.classList.remove("open");document.getElementById("menu").setAttribute("aria-expanded","false")});
+		// Progressive enhancement: the page is complete without this.
 		(function(){
-			if(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
-			try{if(!document.createElement("canvas").getContext("webgl2"))return}catch(e){return}
-			addEventListener("load",function(){import("./assets/scene-4ef647bb.js").then(function(m){m.start()}).catch(function(e){console.warn("3D layer unavailable",e)})});
+			var status=document.getElementById("gl-status"),say=function(t){if(status)status.textContent=t};
+			if(navigator.connection&&navigator.connection.saveData)return say("3D off: data saver is on");
+			var still=matchMedia("(prefers-reduced-motion: reduce)").matches; // still 3D: no spinning or drifting
+			try{if(!document.createElement("canvas").getContext("webgl2"))return say("3D off: this browser has WebGL turned off or unavailable")}catch(e){return say("3D off: WebGL is blocked")}
+			var started=false,go=function(){if(started)return;started=true;
+				import("./assets/scene-4a87aebf.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
+			if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}
 		})();
 		</script>
 	</body>
