@@ -5,7 +5,7 @@ import {
 	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
 	SphereGeometry, CapsuleGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
 	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
-	SRGBColorSpace, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
+	SRGBColorSpace, Points, PointsMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 
 export function start({ still = false } = {}) {
@@ -323,22 +323,30 @@ export function start({ still = false } = {}) {
 		});
 	}
 
-	// ---------- drifting tokens behind everything ----------
-	const CHIPS = ["yes", "no", "name", "A", "B", "token", "the", "?"];
-	const chipMaps = CHIPS.map((w, i) => label(74, 30, w, i % 2 ? "cool" : "hot"));
+	// ---------- the sky: three depths of stars and the odd shooting star ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-	const drift = Array.from({ length: matchMedia("(max-width:900px)").matches ? 16 : 42 }, (_, i) => {
-		const src = chipMaps[i % CHIPS.length];
-		const s = new Sprite(new SpriteMaterial({ map: src.material.map, transparent: true, opacity: 0.2, depthWrite: false }));
-		s.scale.set(74, 30, 1);
-		scene.add(s);
-		return s;
+	const few = matchMedia("(max-width:900px)").matches;
+	const sky = [["paper", 2.2, 520], ["cool", 3.2, 190], ["hot", 4.2, 90]].map(([key, size, count], l) => {
+		const n = few ? count / 2 : count, xyz = new Float32Array(n * 3);
+		for (let i = 0; i < n; i++) xyz.set([(rand(i, l + 1) - 0.5) * 4200, (rand(i, l + 11) - 0.5) * 3200, -300 - rand(i, l + 21) * 900 - (2 - l) * 250], i * 3);
+		const geo = new BufferGeometry();
+		geo.setAttribute("position", new BufferAttribute(xyz, 3));
+		const points = new Points(geo, mat(key, PointsMaterial, { size, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
+		scene.add(points);
+		return points;
 	});
-	function playDrift(time) {
-		drift.forEach((s, i) => {
-			const z = -250 - rand(i, 3) * 900, y = ((rand(i, 2) * H * 2 + time * (14 + rand(i, 4) * 30) + scrollY * 0.25) % (H * 2)) - H;
-			s.position.set((rand(i, 1) - 0.5) * W * 1.9 + Math.sin(time * 0.4 + i) * 30, y, z);
+	const comet = new Line(new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(150, 60, 0)]), mat("paper", LineBasicMaterial, { transparent: true }));
+	scene.add(comet);
+	function playSky(time) {
+		sky.forEach((p, l) => {
+			p.position.y = ((scrollY * (0.04 + l * 0.05)) % 400) - 200;
+			p.rotation.z = time * 0.004 * (l + 1);
+			p.material.opacity = 0.6 + (still ? 0 : 0.25 * Math.sin(time * (1.3 + l) + l * 2));
 		});
+		const u = (time % 7) / 1.4, n = Math.floor(time / 7);
+		comet.visible = !still && u < 1;
+		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
+		comet.material.opacity = 1 - u;
 	}
 
 	const el = (q) => document.querySelector(q);
@@ -386,8 +394,13 @@ export function start({ still = false } = {}) {
 	new MutationObserver(repaint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
 	let last = performance.now(), raf = 0;
+	const off = (why) => { cancelAnimationFrame(raf); root.classList.remove("gl"); canvas.remove(); const s = document.getElementById("gl-status"); if (s) s.textContent = "3D off: " + why; };
 	const began = last;
 	function frame(now) {
+		try { draw(now); } catch (e) { console.warn(e); return off("it hit an error"); }
+		raf = requestAnimationFrame(frame);
+	}
+	function draw(now) {
 		const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now;
 		const time = still ? 0 : Math.max(0, now - began) / 1000, ease = 1 - Math.pow(0.002, dt);
 
@@ -403,12 +416,12 @@ export function start({ still = false } = {}) {
 			balance.rotation.set(0.16, px * 0.5 + Math.sin(time * 0.3) * 0.18, 0);
 			playBalance(time, ease);
 		}
-		if (place(plant, anchors.deck, 500, 500)) {
+		if (place(plant, anchors.deck, 500, anchors.deck.clientWidth < 600 ? 640 : 500)) {
 			plant.position.x += 50 * plant.scale.x;
 			plant.rotation.set(0.36, -0.5 + px * 0.4, 0);
 			playPlant(time, ease);
 		}
-		if (place(table, anchors.ring, 620, 420)) {
+		if (place(table, anchors.ring, anchors.ring.clientWidth < 600 ? 760 : 620, 420)) {
 			if (!drag && !hover && !still) rot -= dt * 0.35;
 			table.rotation.x = 0.2;
 			booths.forEach((g, i) => {
@@ -423,13 +436,12 @@ export function start({ still = false } = {}) {
 			xf.rotation.set(0.18 - py * 0.2, Math.sin(time * 0.35) * 0.32 + px * 0.5, 0);
 			playXf(time);
 		}
-		playDrift(time);
+		playSky(time);
 
 		renderer.render(scene, camera);
-		raf = requestAnimationFrame(frame);
 	}
 
-	canvas.addEventListener("webglcontextlost", () => { cancelAnimationFrame(raf); root.classList.remove("gl"); canvas.remove(); });
+	canvas.addEventListener("webglcontextlost", () => off("the graphics context was lost"));
 	root.classList.add("gl");
 	resize();
 	repaint();

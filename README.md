@@ -41,9 +41,9 @@ A research project, EquiLens gives researchers, developers, and compliance teams
 >
 > **Task:** Design a framework that audits *any* Ollama-compatible model purely through prompts, produces statistically validated bias scores, and is deployable by a solo researcher without GPU cluster access.
 >
-> **Action:** Built a three-phase pipeline (corpus generation → model auditing → statistical analysis) with 94,200+ curated prompt variants spanning gender, race, occupation, and sentiment, backed by a FastAPI job system and dual CLI/web interface.
+> **Action:** Built a three-phase pipeline (corpus generation → model auditing → statistical analysis) with curated prompt variants spanning gender, race, occupation, and sentiment, backed by a FastAPI job system and dual CLI/web interface.
 >
-> **Result:** Detected statistically significant gender bias (Cohen's d > 0.4) and occupational stereotyping in multiple SLMs. Framework archived on Zenodo with a citable DOI, one-command Docker deployment, and a live research website.
+> **Result:** A working, open-source audit pipeline with one-command Docker deployment and the code archived on Zenodo. Results from the latest runs on current models are coming.
 
 ---
 
@@ -51,10 +51,10 @@ A research project, EquiLens gives researchers, developers, and compliance teams
 
 > *Accomplished X, as measured by Y, by doing Z*
 
-- **Quantified bias across 6 dimensions in local LLMs** — measured by Cohen's d effect sizes and p-values — by engineering 15,000+ demographically-balanced prompt pairs and running them against Ollama-hosted models.
+- **Measures bias in local language models** — with paired comparisons, effect sizes and significance tests — by running matched prompts against Ollama-hosted models. Latest results are coming.
 - **Reduced bias audit time from days to hours** — measured by end-to-end pipeline runtime — by building a concurrent auditor with automatic retry, checkpoint resume, and optional GPU acceleration.
 - **Enabled reproducible AI fairness research** — measured by a citable Zenodo DOI and a one-command Docker deployment — by packaging the full pipeline as a configuration-driven Python framework with structured corpus generation.
-- **Delivered a full-stack research tool** — measured by a working CLI + REST API + web UI — by architecting a three-tier FastAPI/Gradio system with background job queuing and SQLite persistence.
+- **Delivered a full-stack research tool** — measured by a working CLI + REST API + web UI — by architecting a FastAPI system with a built-in dashboard with background job queuing and SQLite persistence.
 
 ---
 
