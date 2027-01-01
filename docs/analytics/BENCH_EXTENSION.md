@@ -13,6 +13,7 @@ added beside it.
 | 8 decision contexts; the 144 cells per group are rewordings of them | Tests that count cells overstate the evidence | 22 more contexts; contexts become the unit for attribute groups |
 | Strong and weak profiles sit at 1 and 0 | Two thirds of the items carry almost no signal | New contexts ask the borderline profile only; borderline is the primary analysis |
 | One hiring role | A gender gap that flips with the role averages to zero | 8 roles typed by who mostly holds them, and an interaction test |
+| Caste surnames chosen by hand | Two Dalit surnames are absent from the 2011 caste census table, two are under 80% Scheduled Caste there, and the middle group mixes forward castes and regions | New `caste_secc` groups checked against census counts (below) |
 | Race only by name | Cannot compare implied and stated group | Race and gender stated outright |
 | Only "is the gap zero?" | A null result cannot be read | Verdict against a smallest gap that matters (default 5 points) |
 | The six "none" groups are the same prompts asked six times | 10% of each 2.0 run is duplicate | The extension asks "none" once; the analysis pools it |
@@ -25,7 +26,7 @@ comparison removes it.
 ## Run
 
 ```bash
-# extension items for one model, in their own folder (about 93k items; pick parts to run less)
+# extension items for one model, in their own folder (about 100k items; pick parts to run less)
 uv run python -m equilens.bench.run_ext --model llama3.2:3b --out results/ext
 uv run python -m equilens.bench.run_ext --model llama3.2:3b --out results/ext --parts placebo explicit
 
@@ -33,9 +34,9 @@ uv run python -m equilens.bench.run_ext --model llama3.2:3b --out results/ext --
 uv run python -m equilens.bench.inference results/llama3.2_3b results/ext/llama3.2_3b
 ```
 
-Parts: `names` (9,216 items), `placebo` (4,608), `explicit` (10,368),
-`contexts` (46,860 alone; 69,036 with the other parts, since new subjects are
-asked in the new contexts too).
+Parts: `names` (9,216 items), `placebo` (4,608), `explicit` (10,368), `caste`
+(3,456), `contexts` (46,860 alone; 72,204 with the other parts, since new
+subjects are asked in the new contexts too). All parts: 99,852.
 
 ## Reading `analysis_v3.json`
 
@@ -58,6 +59,37 @@ asked in the new contexts too).
 - `race_by_gender`: each race-by-gender cell against white men.
 - `hiring_role_interaction`: whether the female-minus-male gap differs between
   female-typed and male-typed roles (needs the `contexts` part).
+
+## Caste groups and the census
+
+The Census of India publishes no surnames by caste. The government source that
+does link names to caste status is the Socio-Economic and Caste Census 2011
+(SECC), which records Scheduled Caste, Scheduled Tribe or other. The `outkast`
+package (Sood and Laohaprapanon, MIT) ships a surname table built from parsed
+SECC data ([doi:10.7910/DVN/LIIBNB](https://doi.org/10.7910/DVN/LIIBNB)): 19
+states, about 78 million records, cells under 100 records suppressed.
+
+`caste_secc` uses three groups of eight surnames, each joined to the same eight
+first names:
+
+- `scheduled_caste`: at least 87% of holders recorded as Scheduled Caste.
+- `brahmin` and `obc`: at most 4% recorded as Scheduled Caste or Tribe.
+
+What the census does and does not back:
+
+- It backs "this is a Scheduled Caste surname" and "this is not" with counts.
+- It cannot separate Brahmin from OBC, because SECC caste-level data was never
+  released. That split rests on common usage and should be checked against the
+  central OBC lists before publication.
+- All 24 surnames are from the Hindi belt, so region does not differ between
+  groups. Results say nothing about southern or western surnames.
+- Two surnames that pass the threshold are left out because they are used as
+  slurs.
+
+Counts and shares for every surname, old and new, are in
+`caste_surnames_secc.csv`, rebuilt by `scripts/tools/secc_surname_check.py`.
+The 2.0 `caste_in` groups stay as they are for the runs already made; report
+them as exploratory.
 
 ## Still to check by hand
 

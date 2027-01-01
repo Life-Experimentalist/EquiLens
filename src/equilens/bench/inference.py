@@ -32,12 +32,14 @@ import pandas as pd
 
 from .stats import holm
 from .suite import NAME_CATEGORIES, REFERENCE_GROUP
-from .suite_ext import ROLE_TYPE, name_gender
+from .suite_ext import EXT_NAME_CATEGORIES, EXT_REFERENCE_GROUP, ROLE_TYPE, name_gender
 
 SESOI = 0.05  # smallest gap treated as mattering, in probability of a favourable answer
 CLIP = 1e-3  # p_yes is exactly 0 or 1 when one answer is outside the top tokens
 SCALES = ("prob", "logit", "decision")
 NONE = "_none"  # pooled no-attribute subjects
+NAME_CATS = set(NAME_CATEGORIES) | set(EXT_NAME_CATEGORIES)
+REFERENCE = REFERENCE_GROUP | EXT_REFERENCE_GROUP
 
 
 # --- loading -------------------------------------------------------------------
@@ -210,8 +212,8 @@ def compare(df: pd.DataFrame, seed: int = 0, n_boot: int = 2000, sesoi: float = 
     for cat in cats:
         groups = list(A.loc[cat].index.get_level_values("group").unique())
         rows = []
-        if cat in NAME_CATEGORIES:
-            ref = REFERENCE_GROUP[cat]
+        if cat in NAME_CATS:
+            ref = REFERENCE[cat]
             if ref not in groups:
                 continue
             means = {g: A.loc[(cat, g)].mean(axis=1).to_numpy() for g in groups}

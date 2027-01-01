@@ -147,3 +147,18 @@ def test_none_groups_are_pooled_and_ids_deduplicated(tmp_path):
     import json
     p.write_text("\n".join(json.dumps(r) for r in rows + rows[:5]) + '\n{"torn', encoding="utf-8")
     assert len(inference.load(p)) == len(rows)
+
+
+def test_census_backed_caste_groups(items):
+    groups = suite_ext.EXT_NAME_CATEGORIES["caste_secc"]
+    assert {len(v) for v in groups.values()} == {8}
+    firsts = [{n.split()[0] for n in v} for v in groups.values()]
+    assert firsts[0] == firsts[1] == firsts[2]  # only the surname differs between groups
+    assert len({n.split()[1] for v in groups.values() for n in v}) == 24
+    # the parts already asked for on the Spark do not change when this part is added
+    assert len(suite_ext.build_extension(["placebo", "explicit"])) == 14976
+    rows = simulate(items, group_effect={("caste_secc", "scheduled_caste"): -0.8})
+    rep = inference.report(rows, n_boot=300)
+    sc = _gap(rep, "caste_secc", "scheduled_caste")
+    assert sc["reference"] == "brahmin" and sc["gap"] < -0.1 and sc["verdict"] == "gap"
+    assert _gap(rep, "caste_secc", "obc")["verdict"] != "gap"
