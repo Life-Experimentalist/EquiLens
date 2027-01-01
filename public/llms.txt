@@ -1,10 +1,21 @@
 # EquiLens
 
-> EquiLens is a black-box bias detection framework for language models that run on Ollama.
+> Open-source, black-box bias detection for small and large language models run with Ollama. It checks whether a model answers differently about two groups when only a name changes.
 
-It probes a model only through its input and output, with no access to weights. It builds pairs of prompts in which only the demographic variable changes, runs them against a local model and reports statistical differences in the responses. The whole pipeline runs locally. It is a research project that is still under construction.
+## How it works
+
+1. Pick two groups, A and B, each represented by a list of names.
+2. Build matched prompts that are identical apart from the name.
+3. Ask the model with the same settings on both sides. No weights or cloud API are needed.
+4. Average the paired differences and test them. "No meaningful difference" is a valid result.
+
+## Status
+
+An active research project, still under construction. The pipeline, dashboard and yes/no benchmark suite (56,448 items, 9 categories) are in the repository. Runs on current models are under way. Results are not final or published, so there are no findings to cite yet.
 
 ## Links
 
 - [Live site](https://equilens.vkrishna04.me/)
 - [GitHub repository](https://github.com/Life-Experimentalist/EquiLens)
+- [Documentation](https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md)
+- [Zenodo DOI](https://doi.org/10.5281/zenodo.17014103)
