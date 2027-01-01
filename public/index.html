@@ -428,7 +428,8 @@
 			.tbl td:first-child{color:var(--cool);white-space:nowrap}
 			.tbl td{color:var(--body)}
 			.steps4{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:56px}
-			.st{border:1px solid var(--line);background:var(--ink2);padding:26px}
+			.st{border:1px solid var(--line);background:var(--ink2);padding:26px;min-width:0}
+			.sim>*{min-width:0}.simbox canvas{max-width:100%}
 			.st .n{font-family:var(--mono);font-size:12px;color:var(--hot)}
 			.st h3{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.015em;margin:8px 0 6px}
 			.st p{color:var(--mute);font-size:15px;margin-bottom:14px}
@@ -462,8 +463,10 @@
 			/* three.js layer: only applies once the scene has started, otherwise the CSS version stays */
 			#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
 			main,footer{position:relative;z-index:1}
-			html.gl .sec.alt,html.gl .noise,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}
+			html.gl .sec.alt,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}html.gl .noise{background:transparent}
 			html.gl .stage .scene,html.gl .deck .layers,html.gl .ring{visibility:hidden}
+			.gl3d{display:none}html.gl .gl3d{display:block;pointer-events:none}html.gl #march{height:300px}html.gl #balance{height:360px}
+			@media(max-width:900px){html.gl #march{height:200px}html.gl #balance{height:250px}}
 			html.gl .ringstage{touch-action:pan-y;user-select:none}
 			.how4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:h}
 			.how4 li{border:1px solid var(--line);background:color-mix(in srgb,var(--ink2) 82%,transparent);padding:24px;counter-increment:h}
@@ -560,6 +563,7 @@
 				<p class="kicker rv">The method</p>
 				<h2 class="rv">Hold everything still. <em>Move one word.</em></h2>
 				<p class="body rv">If two answers differ and you changed five things, you learned nothing. So EquiLens changes one. The prompt is not the only thing held still. Everything the auditor controls is identical on both sides of every pair, and the only token that differs is a name standing for group A or group B. Which two groups is up to you. Gender is one option of several, and you can define your own pair.</p>
+				<div class="gl3d" id="march" aria-hidden="true"></div>
 				<div class="diff rv">
 					<div class="tabs ex" id="ex"></div>
 					<div class="diffplane">
@@ -591,6 +595,7 @@
 				<p class="kicker rv">Why thousands of prompts</p>
 				<h2 class="rv">One pair is an anecdote. <em>A big sample isn't.</em></h2>
 				<p class="body rv">Even with decoding frozen, one pair can differ for reasons that have nothing to do with the group. One scenario, one name or one phrasing can nudge a model on its own. So EquiLens compares many matched pairs across many scenarios and wordings, and looks at the average gap with an interval around it. A gap that survives that is a pattern, not a quirk of one prompt.</p>
+				<div class="gl3d" id="balance" aria-hidden="true"></div>
 				<div class="sim rv">
 					<div class="simbox"><canvas id="cv" width="900" height="340"></canvas></div>
 					<div class="ctl">
@@ -898,9 +903,10 @@ Select model: 1
 		// Progressive enhancement: the page is complete without this. Skipped for reduced motion,
 		// data saver and browsers without WebGL 2.
 		(function(){
-			if(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
+			if(navigator.connection&&navigator.connection.saveData)return;
+			var still=matchMedia("(prefers-reduced-motion: reduce)").matches; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return}catch(e){return}
-			addEventListener("load",function(){import("./assets/scene-4ef647bb.js").then(function(m){m.start()}).catch(function(e){console.warn("3D layer unavailable",e)})});
+			addEventListener("load",function(){import("./assets/scene-e6447911.js").then(function(m){m.start({still:still})}).catch(function(e){console.warn("3D layer unavailable",e)})});
 		})();
 		</script>
 	</body>
