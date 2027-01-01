@@ -14,7 +14,8 @@ def test_count_reads_only_complete_new_lines(tmp_path):
     assert live.count(raw, state)["done"] == 0
 
 
-def test_snapshot_marks_idle_folder_stopped_and_lists_queue(tmp_path):
+def test_snapshot_marks_idle_folder_stopped_and_lists_queue(tmp_path, monkeypatch):
+    monkeypatch.setattr(live, "processes", lambda results: {})  # a real benchmark may be running here
     results = tmp_path / "results"
     (results / "a_1b").mkdir(parents=True)
     (results / "a_1b" / "manifest.json").write_text('{"n_items": 10, "model": {"model": "a:1b"}}')

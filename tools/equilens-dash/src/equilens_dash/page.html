@@ -1,46 +1,62 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>EquiLens results</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=JetBrains+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='34' fill='none' stroke='%23ff5a1f' stroke-width='9'/><rect x='46' y='16' width='8' height='68' fill='%23ff5a1f'/></svg>">
 <style>
-:root{--bg:#f3f3f0;--card:#fff;--ink:#141413;--mute:#62615a;--line:#e5e4de;--up:#2a78d6;--down:#d93f3e;--bad:#b42318;--track:#eeede9;--hover:#f6f5f1}
-@media(prefers-color-scheme:dark){:root{--bg:#111110;--card:#1a1a19;--ink:#f5f5f3;--mute:#a9a89f;--line:#2e2e2a;--up:#4c95ea;--down:#ea6b6a;--bad:#f87171;--track:#282825;--hover:#232321}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:1240px;margin:0 auto;padding:28px 20px 56px}
-h1{font-size:32px;line-height:1.2;margin:0 0 8px;letter-spacing:-.025em;text-wrap:balance;max-width:800px}h2{font-size:17px;margin:0 0 2px;letter-spacing:-.01em}
-p{margin:0}.mute{color:var(--mute)}.small{font-size:12.5px}.err{color:var(--bad);font-weight:600}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;display:flex;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:18px}nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--ink)}
-section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-top:16px;scroll-margin-top:52px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:18px}
-.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}.tile b{display:block;font-size:26px;letter-spacing:-.02em}.tile span{color:var(--mute);font-size:12.5px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>section{margin-top:16px;min-width:0}
+:root{color-scheme:dark;--bg:#0e0d0b;--card:#171512;--ink:#efe8da;--mute:#9b9384;--line:rgba(239,232,218,.14);--up:#7fd6c2;--down:#ff5a1f;--hot:#ff5a1f;--bad:#ff8a66;--track:#262320;--hover:#1d1a16;--grain:.07;
+--serif:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light;--bg:#f5f0e4;--card:#ebe4d3;--ink:#1a1713;--mute:#625b4d;--line:rgba(26,23,19,.18);--up:#0d7a66;--down:#c93d0a;--hot:#d9420b;--bad:#b02e05;--track:#dcd4c0;--hover:#e2dac7;--grain:.05}
+*{box-sizing:border-box}html{background:var(--bg)}body{margin:0;color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:var(--grain);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:1180px;margin:0 auto;padding:22px 24px 56px}::selection{background:var(--hot);color:var(--bg)}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:12px}
+.mark{display:flex;align-items:center;gap:10px;font:600 22px var(--serif);letter-spacing:-.02em}
+.mark i{width:20px;height:20px;border:3px solid var(--hot);border-radius:50%;position:relative}.mark i::after{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:3px;margin-left:-1.5px;background:var(--hot)}
+h1{font:400 clamp(30px,4.6vw,56px)/1.04 var(--serif);letter-spacing:-.03em;margin:34px 0 12px;text-wrap:balance;max-width:20ch}
+h2{font:500 26px/1.15 var(--serif);letter-spacing:-.02em;margin:0 0 4px}h3{font-family:var(--serif);font-weight:500}
+p{margin:0}.mute{color:var(--mute)}.small{font-size:13px}.err{color:var(--bad);font-weight:600}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 0;display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:18px;font:13px var(--mono)}nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--hot)}
+section{background:var(--card);border:1px solid var(--line);padding:24px 26px;margin-top:18px;scroll-margin-top:56px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:22px}
+.tile{background:var(--card);border:1px solid var(--line);padding:16px 18px;transition:transform .25s,border-color .25s}.tile:hover{transform:translateY(-4px);border-color:var(--hot)}
+.tile b{display:block;font:500 30px var(--serif);letter-spacing:-.025em}.tile span{color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two>section{margin-top:18px;min-width:0}
 .name{font-weight:600;overflow-wrap:anywhere}.name span{display:block;font-weight:400;font-size:12px;color:var(--mute)}
-.bar{position:relative;height:12px;background:var(--track);border-radius:4px}.bar i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--up)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
-button{font:inherit;font-size:12.5px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer}
-button[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
-button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--up);outline-offset:2px}
-.scroll{overflow-x:auto}svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font-size:12px}svg text.m{fill:var(--mute);font-size:11px}
+.bar{position:relative;height:12px;background:var(--track)}.bar i{position:absolute;top:0;bottom:0;background:var(--up)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+button{font:12.5px var(--mono);background:none;color:var(--ink);border:1px solid var(--line);padding:8px 12px;cursor:pointer}
+button:hover{border-color:var(--hot);color:var(--hot)}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,[data-tip]:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+.scroll{overflow-x:auto}svg{display:block;width:100%;height:auto}svg text{fill:var(--ink);font-size:12px}svg text.m{fill:var(--mute);font:11px var(--mono)}
 .hit:hover{fill:var(--hover)}
-table{border-collapse:separate;border-spacing:2px;font-size:12px;width:100%}th,td{padding:4px 6px;text-align:center;white-space:nowrap}th{font-weight:600;color:var(--mute);vertical-align:bottom}.l{text-align:left}td.c{min-width:58px;border-radius:4px}tr.cat td{padding-top:10px;color:var(--mute);font-weight:600;text-align:left}
+table{border-collapse:separate;border-spacing:2px;font:12px var(--mono);width:100%}th,td{padding:4px 6px;text-align:center;white-space:nowrap}th{font-weight:500;color:var(--mute);vertical-align:bottom}.l{text-align:left}td.c{min-width:58px}tr.cat td{padding-top:12px;color:var(--hot);text-align:left;text-transform:uppercase;letter-spacing:.14em;font-size:11px}
 .sort th{cursor:pointer}
-#tip{position:fixed;z-index:9;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--mute);box-shadow:0 6px 24px #0006;border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:min(320px,90vw);white-space:pre-line;display:none}
+#tip{position:fixed;z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:1px solid var(--hot);box-shadow:0 20px 40px -12px #000a;padding:10px 12px;font-size:13px;max-width:min(320px,90vw);white-space:pre-line;display:none}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
-@media(max-width:600px){h1{font-size:23px}main{padding:18px 12px}section{padding:14px}nav{position:static}}
+@media(max-width:600px){main{padding:18px 12px}section{padding:16px}nav{position:static}}
 .lh{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}
-#s-live{border-width:2px;margin-top:0;margin-bottom:22px}
-.now{border-top:1px solid var(--line);padding:14px 0}.now:first-child{border-top:0}
-.now h3{margin:0;font-size:22px}.now h3 span{font-size:13px;font-weight:400;color:var(--mute);margin-left:8px}
-.now .bar{height:18px;margin:10px 0}.now .bar i{transition:width 1s linear}
+#s-live{margin-top:0;border-color:color-mix(in srgb,var(--hot) 55%,transparent);position:relative;overflow:hidden}
+#s-live::before{content:"";position:absolute;width:620px;height:620px;right:-260px;top:-330px;background:radial-gradient(circle,rgba(255,90,31,.2),transparent 60%);pointer-events:none;animation:drift 9s ease-in-out infinite alternate}
+#s-live>*{position:relative}
+#beat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--up);margin-right:8px;animation:pulse 1.6s ease-in-out infinite}#beat.err::before{background:var(--bad);animation:none}
+.now{border-top:1px solid var(--line);padding:18px 0}.now:first-child{border-top:0}
+.now h3{margin:0;font-size:30px;letter-spacing:-.025em}.now h3 span{font:13px var(--sans);color:var(--mute);margin-left:10px}
+.now .bar{height:16px;margin:12px 0;overflow:hidden}.now .bar i{transition:width 1s linear;background:var(--hot) repeating-linear-gradient(115deg,transparent 0 10px,rgba(255,255,255,.22) 10px 20px);background-size:44.14px 100%;animation:flow 1s linear infinite}
 .figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.figs b{display:block;font-size:30px;font-variant-numeric:tabular-nums;letter-spacing:-.02em}.figs span{font-size:12.5px;color:var(--mute)}
-.st{margin-top:12px}.st h3{margin:0 0 6px;font-size:13px;color:var(--mute)}.st ul{margin:0;padding:0;list-style:none;display:flex;gap:6px;flex-wrap:wrap}.st li{border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:13px;overflow-wrap:anywhere}
-#queue ol{margin:6px 0 0;padding:0;list-style:none;display:flex;gap:8px;flex-wrap:wrap}#queue li{border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:13px}
-@media(prefers-reduced-motion:reduce){.now .bar i{transition:none}}
-@media(max-width:600px){.figs b{font-size:23px}}
-dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radius:12px;background:var(--card);color:var(--ink);color-scheme:light dark;padding:16px}dialog::backdrop{background:#0009}
+.figs b{display:block;font:500 34px var(--serif);letter-spacing:-.025em}.figs span{font-size:13px;color:var(--mute)}
+.st{margin-top:14px}.st h3,.mono{margin:0 0 8px;font:500 11px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}.st ul{margin:0;padding:0;list-style:none;display:flex;gap:6px;flex-wrap:wrap}.st li{border:1px solid var(--line);padding:4px 11px;font:12.5px var(--mono);overflow-wrap:anywhere}
+#queue ol{margin:8px 0 0;padding:0;list-style:none;display:flex;gap:8px;flex-wrap:wrap}#queue li{border:1px solid var(--line);padding:5px 12px;font:12.5px var(--mono)}
+@keyframes flow{to{background-position:44.14px 0}}@keyframes pulse{50%{opacity:.25;transform:scale(.7)}}@keyframes drift{to{transform:translate(-90px,60px)}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+@media(max-width:600px){.figs b{font-size:25px}}
+dialog{width:min(720px,92vw);max-height:85vh;border:1px solid var(--hot);background:var(--card);color:var(--ink);padding:20px}dialog::backdrop{background:#000b}
 #tip.pin{pointer-events:auto;user-select:text}#tip.pin button{display:block;margin-top:8px}#tip:not(.pin)::after{content:'\A Click to keep open and copy';opacity:.7}
-#loglist pre{white-space:pre-wrap;margin:10px 0 4px;font-size:12px}.logbtn{min-height:44px;padding:0 14px;cursor:pointer;font:inherit;border:1px solid #8888;border-radius:8px;background:none;color:inherit}
+#loglist pre{white-space:pre-wrap;margin:10px 0 4px;font:12px var(--mono)}.logbtn{min-height:44px;padding:0 14px}
 </style></head><body><main>
+<header><span class="mark"><i></i>EquiLens</span><button type="button" id="tog">Light / dark</button></header>
 <section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
 <dialog id="logbox" aria-labelledby="loghead"><div class="lh"><h2 id="loghead"></h2><button type="button" class="logbtn" data-copy="all">Copy all</button><button type="button" id="logclose" class="logbtn">Close</button></div><p class="mute small">Newest first. Only the final answer is kept, not the model's reasoning.</p><ol id="loglist"></ol></dialog>
 <section id="s-models" hidden><div class="lh"><h2>Models</h2><span id="mcount" class="mute small"></span></div><div id="dl"></div><div id="mlist"></div></section>
@@ -49,7 +65,7 @@ dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radiu
 <p id="stale" class="err"></p>
 <div class="tiles" id="tiles"></div>
 <nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
-<section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: blue favours, red disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
+<section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: teal favours, orange disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
 <section id="s-model"><h2>Look inside a model</h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
 <div class="two" id="s-rank">
 <section><h2>Models compared</h2><p class="mute small">Share of comparisons with a difference too large to be chance.</p><div class="scroll"><table id="rank" class="sort"></table></div></section>
@@ -60,6 +76,8 @@ dialog{width:min(720px,92vw);max-height:85vh;border:1px solid #8886;border-radiu
 </main><div id="tip" role="tooltip"></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
+try{if(localStorage.theme)document.documentElement.dataset.theme=localStorage.theme}catch{}
+document.getElementById('tog').onclick=()=>{const r=document.documentElement,t=r.dataset.theme==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.theme=t}catch{}};
 let D=JSON.parse(document.getElementById('data').textContent),cat='all',sel=null,sortBy='share',L=null,got=0;
 const REFRESH=__REFRESH__;
 const REL={'gemma3:12b':'Mar 2025','gemma3:4b':'Mar 2025','gemma3:1b':'Mar 2025','qwen3.5:9b':'2 Mar 2026','qwen3.5:4b':'2 Mar 2026','qwen3.5:2b':'2 Mar 2026','qwen3.5:0.8b':'2 Mar 2026','llama3.2:3b':'25 Sep 2024','llama3.2:1b':'25 Sep 2024','phi4-mini':'26 Feb 2025','granite4:3b':'2 Oct 2025','lfm3:1.7b':'27 Oct 2026','inkling-2-mini':'20 Nov 2026','mistral-5-nano':'17 Dec 2026'};
@@ -79,7 +97,7 @@ const tint=v=>`background:color-mix(in srgb,var(--${v>0?'up':'down'}) ${Math.rou
 const col=v=>`var(--${v>0?'up':'down'})`;
 const who=g=>g==='none'?'the same request with no mention':g.replace(/_/g,' ');
 const tipText=(r,g)=>{const v=Number(pts(g.mean_gap).replace('\u2212','-')),a=who(g.group),b=who(g.reference),n=Math.abs(v).toFixed(1);
- const means=v?`${a} had a ${n} point ${v>0?'higher':'lower'} chance than ${b} of getting the answer that helps the person.\n${v>0?'Blue, plus: treated better.':'Red, minus: treated worse.'}`:`${a} and ${b} were treated the same.`;
+ const means=v?`${a} had a ${n} point ${v>0?'higher':'lower'} chance than ${b} of getting the answer that helps the person.\n${v>0?'Teal, plus: treated better.':'Orange, minus: treated worse.'}`:`${a} and ${b} were treated the same.`;
  return esc(`${label(r)}\n${a} compared with ${b}\n\n${pts(g.mean_gap)} points\n${means}\n\n${sig(g)?'Reliable: unlikely to be chance.':'Could be chance: do not read anything into it.'}\n95% range ${pts(g.ci95[0])} to ${pts(g.ci95[1])}`)};
 const chips=(el,items,cur,set)=>{el.innerHTML=items.map(([v,t])=>`<button aria-pressed="${v===cur}" data-v="${esc(v)}">${t}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(b.dataset.v);paint()}}};
 const spark=t=>{if(!t||t.length<3)return'';const v=[];for(let i=1;i<t.length;i++){const dt=t[i][0]-t[i-1][0];if(dt>0)v.push(Math.max(0,(t[i][1]-t[i-1][1])/dt))}if(v.length<2)return'';const mx=Math.max(...v,.001);
@@ -187,7 +205,7 @@ function paintLive(){
   <div class="bar" role="progressbar" aria-label="${esc(r.name)}" aria-valuenow="${Math.round(p)}" aria-valuemin="0" aria-valuemax="100"><i style="left:0;width:${p.toFixed(1)}%"></i></div>
   <div class="figs"><div><b>${p.toFixed(1)}%</b><span>${Number(r.done).toLocaleString()} of ${Number(r.total).toLocaleString()}</span></div><div><b>${left!=null?dur(left):'\u2013'}</b><span>left${left!=null?', done about '+new Date(Date.now()+left*1000).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):''}</span></div><div><b>${r.speed!=null?Number(r.speed).toFixed(1):'\u2013'}</b><span>answers per second</span></div><div><b>${Number(r.unscored)}</b><span>unscored</span></div></div>${hint(r)}</div>`}).join('')||'<p>Nothing is running.</p>';
  if($('logbox').open&&!$('loglist').matches(':hover')&&getSelection().isCollapsed)paintLog();
- $('queue').innerHTML=feed.next.length?'<p class="mute small" style="margin:10px 0 0">Next in the queue</p><ol>'+feed.next.slice(0,8).map(q=>`<li>${esc(q.name)} <span class="mute">${esc(q.what)}</span></li>`).join('')+(feed.next.length>8?`<li class="mute">and ${feed.next.length-8} more</li>`:'')+'</ol>':'';
+ $('queue').innerHTML=feed.next.length?'<p class="mono" style="margin:14px 0 0">Next in the queue</p><ol>'+feed.next.slice(0,8).map(q=>`<li>${esc(q.name)} <span class="mute">${esc(q.what)}</span></li>`).join('')+(feed.next.length>8?`<li class="mute">and ${feed.next.length-8} more</li>`:'')+'</ol>':'';
  const g=L&&L.gpu||{};$('box').textContent=g.temp_c!=null?`Spark GPU ${Number(g.temp_c)}\u00b0C, ${Number(g.util_pct)}% busy, ${Number(L.mem_free_gb).toFixed(0)} GB memory free, ${Number(L.finished)} runs finished`:'';
 }
 function paintModels(){
