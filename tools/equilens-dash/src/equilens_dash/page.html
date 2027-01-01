@@ -154,7 +154,7 @@ function paintLog(){
  $('loghead').textContent=r.name+', latest answers';
  $('loglist').innerHTML=r.log.map(a=>`<li><pre>${esc(a.prompt)}</pre><b>${esc(a.text||'(no text)')}</b> <span class="mute small">${a.p_yes==null?'unscored':'chance of yes '+(100*a.p_yes).toFixed(1)+'%'}</span></li>`).join('');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.logbtn');if(b){shown=b.dataset.run;paintLog();$('logbox').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-run]');if(b){shown=b.dataset.run;paintLog();$('logbox').showModal()}
  else if(e.target.id==='logbox'||e.target.id==='logclose')$('logbox').close()});
 // the running panel: fed by live.json where the server has it, else by the page's own data
 function paintLive(){
