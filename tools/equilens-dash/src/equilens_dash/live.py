@@ -119,7 +119,7 @@ def processes(results: Path) -> dict:
 
 
 # asked for but not runnable here
-CANNOT = {"autotrust-jev": "the Ollama build is for Apple MLX only"}
+CANNOT: dict[str, str] = {}
 THINK = ("mistral-5-nano", "gpt-oss:20b", "inkling-2-mini")
 
 
