@@ -6,7 +6,7 @@ Project-level guidance for AI-assisted development. This overrides generic defau
 
 EquiLens is a **black-box bias detection framework** for SLMs and LLMs. It uses **prompt engineering** to probe models without access to their weights or internals — sending carefully constructed prompts and measuring differential responses across demographic groups (gender, race, occupation, etc.).
 
-B.Tech final year project at **Amrita Vishwa Vidyapeetham** by VKrishna04.
+Active research project by VKrishna04, started at **Amrita Vishwa Vidyapeetham**. Do not describe it as a final year or student project.
 
 ## Architecture: Three-Phase Pipeline
 
