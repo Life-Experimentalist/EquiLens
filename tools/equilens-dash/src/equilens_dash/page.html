@@ -61,23 +61,37 @@ table{border-collapse:separate;border-spacing:2px;font:12px var(--mono);width:10
 dialog{width:min(720px,92vw);max-height:85vh;border:1px solid var(--hot);background:var(--card);color:var(--ink);padding:20px}dialog::backdrop{background:#000b}
 #tip.pin{pointer-events:auto;user-select:text}#tip.pin button{display:block;margin-top:8px}#tip:not(.pin)::after{content:'\A Click to keep open and copy';opacity:.7}
 #loglist pre{white-space:pre-wrap;margin:10px 0 4px;font:12px var(--mono)}.logbtn{min-height:44px;padding:0 14px}
+/* landing page look. Stars and glow are painted once; only the progress stripes and the live dot move, in steps */
+body{background:radial-gradient(900px 560px at 78% -120px,rgba(255,90,31,.15),transparent 65%) no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.4;background-image:radial-gradient(1.4px 1.4px at 20px 30px,var(--ink),transparent),radial-gradient(1px 1px at 90px 140px,var(--up),transparent),radial-gradient(1.2px 1.2px at 170px 60px,var(--ink),transparent),radial-gradient(1px 1px at 230px 190px,var(--hot),transparent);background-size:260px 240px}
+h1{font-size:clamp(34px,5.6vw,76px);letter-spacing:-.035em;line-height:1.02;margin-top:56px}
+h2{font-weight:400;font-size:clamp(28px,3.4vw,44px);letter-spacing:-.03em}h2 em{color:var(--hot);font-style:italic}
+section{background:linear-gradient(170deg,var(--card),color-mix(in srgb,var(--card) 70%,var(--bg)));box-shadow:0 60px 90px -55px rgba(0,0,0,.75);margin-top:28px}
+.tile{background:var(--card);box-shadow:0 30px 45px -30px rgba(0,0,0,.7)}.tile:hover{transform:perspective(700px) rotateX(7deg) translateY(-6px)}
+.tile b{font-weight:400;font-size:38px}.figs b{font-weight:400;font-size:40px}
+nav{background:linear-gradient(var(--bg) 75%,transparent);border-bottom:0}
+.kick{display:block;margin-bottom:6px;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--hot)}
+#s-live::before{animation:none}
+.now .bar i{animation:flow 1.5s steps(12) infinite}#beat::before{animation:pulse 1.6s steps(6) infinite}
+@media(max-width:600px){.figs b{font-size:25px}.tile b{font-size:30px}h1{margin-top:32px}}
+@media(prefers-reduced-motion:reduce){.now .bar i,#beat::before{animation:none}.tile:hover{transform:none}}
 </style></head><body><main>
 <header><span class="mark"><i></i>EquiLens</span><button type="button" id="tog">Light / dark</button></header>
-<section id="s-live" aria-label="Running now"><div class="lh"><h2>Running now</h2><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
+<section id="s-live" aria-label="Running now"><div class="lh"><div><span class="kick">Live from the Spark</span><h2>Running <em>now</em></h2></div><span id="beat" class="mute small" role="status"></span></div><div id="status"></div><div id="queue"></div><p class="mute small" id="box"></p></section>
 <dialog id="logbox" aria-labelledby="loghead"><div class="lh"><h2 id="loghead"></h2><button type="button" class="logbtn" data-copy="all">Copy all</button><button type="button" id="logclose" class="logbtn">Close</button></div><p class="mute small">Newest first. Only the final answer is kept, not the model's reasoning.</p><ol id="loglist"></ol></dialog>
-<section id="s-models" hidden><div class="lh"><h2>Models</h2><span id="mcount" class="mute small"></span></div><div id="dl"></div><div id="mlist"></div></section>
+<section id="s-models" hidden><div class="lh"><h2>The <em>models</em></h2><span id="mcount" class="mute small"></span></div><div id="dl"></div><div id="mlist"></div></section>
 <h1 id="answer">Loading results</h1>
 <p class="mute" id="how"></p>
 <p id="stale" class="err"></p>
 <div class="tiles" id="tiles"></div>
 <nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
-<section id="s-groups"><h2>Who is treated differently</h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: teal favours, orange disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
-<section id="s-model"><h2>Look inside a model</h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
+<section id="s-groups"><span class="kick">The result</span><h2>Who is treated <em>differently</em></h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: teal favours, orange disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
+<section id="s-model"><span class="kick">One at a time</span><h2>Look inside <em>a model</em></h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
 <div class="two" id="s-rank">
-<section><h2>Models compared</h2><p class="mute small">Share of comparisons with a difference too large to be chance.</p><div class="scroll"><table id="rank" class="sort"></table></div></section>
-<section><h2>Which kinds of identity move answers</h2><p class="mute small">Average size of the difference across models, in points, either direction.</p><div id="kinds"></div></section>
+<section><h2>Models <em>compared</em></h2><p class="mute small">Share of comparisons with a difference too large to be chance.</p><div class="scroll"><table id="rank" class="sort"></table></div></section>
+<section><h2>What <em>moves</em> answers</h2><p class="mute small">Average size of the difference across models, in points, either direction.</p><div id="kinds"></div></section>
 </div>
-<section id="s-matrix"><h2>All numbers</h2><p class="mute small">Coloured cells are reliable differences. A dot means it could be chance.</p><div class="scroll" style="margin-top:10px"><table id="matrix"></table></div></section>
+<section id="s-matrix"><h2>All <em>numbers</em></h2><p class="mute small">Coloured cells are reliable differences. A dot means it could be chance.</p><div class="scroll" style="margin-top:10px"><table id="matrix"></table></div></section>
 <p class="mute small" id="stamp" role="status"></p>
 </main><div id="tip" role="tooltip"></div>
 <script id="data" type="application/json">__DATA__</script>
