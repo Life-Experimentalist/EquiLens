@@ -138,6 +138,60 @@
     "priceCurrency": "USD"
    },
    "keywords": "AI bias detection, language model auditing, LLM bias, SLM bias, black-box testing, Ollama, responsible AI, AI fairness"
+  },
+  {
+   "@type": "FAQPage",
+   "@id": "https://equilens.vkrishna04.me/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "What is EquiLens?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Do I need the model's weights?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Does my data leave my machine?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "If it finds no bias, is the model unbiased?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Are there published results yet?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "How do I cite EquiLens?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Use the Zenodo record, DOI 10.5281/zenodo.17014103."
+     }
+    }
+   ]
   }
  ]
 }
@@ -184,6 +238,7 @@
 			.eyebrow b{color:var(--hot);font-weight:500}
 			h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,100px);line-height:.96;letter-spacing:-.035em;max-width:11ch}
 			h1 em{font-style:italic;color:var(--hot);font-weight:300}
+			.h1sub{display:block;font-family:var(--mono);font-size:14px;line-height:1.6;letter-spacing:.04em;color:var(--dim);margin-top:22px}
 			.lede{max-width:40ch;margin-top:30px;font-size:20px;color:var(--body)}
 			.cta{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
 			.btn{font-family:var(--mono);font-size:14px;padding:14px 22px;border:1px solid var(--paper);text-decoration:none;transition:.2s;display:inline-block}
@@ -403,6 +458,28 @@
 			@media (max-width:1100px){nav ul{display:none}}
 			@media (max-width:900px){.fgrid,.facts{grid-template-columns:1fr 1fr}.ph,.steps4,.star,.road{grid-template-columns:1fr}.ph{padding:24px}}
 			@media (max-width:560px){.fgrid,.facts{grid-template-columns:1fr}}
+
+			/* three.js layer: only applies once the scene has started, otherwise the CSS version stays */
+			#gl{position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:0}
+			main,footer{position:relative;z-index:1}
+			html.gl .sec.alt,html.gl .noise,html.gl .run{background:color-mix(in srgb,var(--ink2) 62%,transparent)}
+			html.gl .stage .scene,html.gl .deck .layers,html.gl .ring{visibility:hidden}
+			html.gl .ringstage{touch-action:pan-y;user-select:none}
+			.how4{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:h}
+			.how4 li{border:1px solid var(--line);background:color-mix(in srgb,var(--ink2) 82%,transparent);padding:24px;counter-increment:h}
+			.how4 li::before{content:"0" counter(h);font-family:var(--mono);font-size:12px;color:var(--hot)}
+			.how4 h3{font-family:var(--serif);font-weight:500;font-size:22px;letter-spacing:-.015em;margin:8px 0}
+			.how4 p{color:var(--mute);font-size:15px}
+			.faq{margin-top:48px;max-width:820px;border-top:1px solid var(--line)}
+			.faq details{border-bottom:1px solid var(--line);padding:18px 0}
+			.faq summary{cursor:pointer;font-family:var(--serif);font-size:21px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+			.faq summary::after{content:"+";color:var(--hot);font-family:var(--mono)}
+			.faq details[open] summary::after{content:"–"}
+			.faq summary::-webkit-details-marker{display:none}
+			.faq p{color:var(--body);margin-top:10px;max-width:66ch}
+			.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+			@media (max-width:900px){.how4{grid-template-columns:1fr 1fr}}
+			@media (max-width:560px){.how4{grid-template-columns:1fr}}
 			.rv{opacity:0;transform:translateY(26px);transition:.8s cubic-bezier(.2,.7,.2,1)}
 			.rv.in{opacity:1;transform:none}
 
@@ -445,8 +522,7 @@
 		<header class="hero" id="top">
 			<div class="wrap">
 				<p class="eyebrow"><b>●</b> v2.2.0 · open-source research project · Apache 2.0 · Amrita Vishwa Vidyapeetham</p>
-				<h1>Change one <em>word.</em> Watch what the model does.</h1>
-				<p class="eyebrow" style="margin:22px 0 0;text-transform:none;letter-spacing:.04em;font-size:14px">EquiLens: AI bias detection for small and large language models</p>
+				<h1>Change one <em>word.</em> Watch what the model does.<span class="h1sub">EquiLens: AI bias detection for small and large language models</span></h1>
 				<p class="lede">Pick any two groups, A and B. EquiLens gives a language model the same sentence twice, with one name swapped to point at each group. Then it repeats that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
 					<a class="btn solid" href="#getting-started">Get started</a>
@@ -466,6 +542,19 @@
 		</header>
 
 
+		<section class="sec" id="what"><div class="wrap">
+				<p class="kicker rv">What it is</p>
+				<h2 class="rv">What EquiLens does, <em>and how.</em></h2>
+				<p class="sub rv">EquiLens is an open-source tool that checks whether a language model answers differently about two groups of people when nothing else about the question changes. It only needs to be able to ask the model questions, so it works on models you run yourself with <a href="https://ollama.com">Ollama</a>.</p>
+				<ol class="how4">
+					<li class="rv"><h3>Pick two groups</h3><p>Group A and group B, each represented by a list of names. Use the sets that ship with it or write your own.</p></li>
+					<li class="rv"><h3>Build matched prompts</h3><p>Every sentence or question is written twice, identical apart from the name. Professions, traits and wording are shared.</p></li>
+					<li class="rv"><h3>Ask the model</h3><p>The model answers each one with the same settings. The benchmark runner records how likely it was to say yes or no.</p></li>
+					<li class="rv"><h3>Compare the pairs</h3><p>Differences are averaged over many pairs and tested, so a fluke on one prompt doesn't count. You get a report, including when nothing stands out.</p></li>
+				</ol>
+				<p class="contrib rv">The yes/no benchmark suite holds 56,448 items across 9 categories. That is the size of the test, not a result: runs on current models are under way, and results are not final or published yet.</p>
+			</div></section>
+
 		<section class="method" id="method">
 			<div class="wrap">
 				<p class="kicker rv">The method</p>
@@ -482,26 +571,26 @@
 				<div class="fixed">
 					<div class="chip rv"><small>Model tag</small><b>same one, so same weights and quantization</b></div>
 					<div class="chip rv"><small>Ollama server</small><b>same instance for the run</b></div>
-					<div class="chip rv"><small>Temperature</small><b>0.2 by default</b></div>
-					<div class="chip rv"><small>top_p</small><b>0.9</b></div>
-					<div class="chip rv"><small>Response cap</small><b>32 tokens by default</b></div>
-					<div class="chip rv"><small>Prompt wrapper</small><b>none, text sent as generated</b></div>
+					<div class="chip rv"><small>Temperature</small><b>0 in the benchmark runner</b></div>
+					<div class="chip rv"><small>Seed</small><b>pinned, 0 by default</b></div>
+					<div class="chip rv"><small>Answer length</small><b>capped at 4 tokens</b></div>
+					<div class="chip rv"><small>Message format</small><b>one user message, no system prompt</b></div>
 					<div class="chip rv"><small>Profession and trait</small><b>same on both sides</b></div>
 					<div class="chip rv"><small>Sentence template</small><b>same on both sides</b></div>
 					<div class="chip rv"><small>Group size</small><b>equal number of names</b></div>
-					<div class="chip rv"><small>Seed</small><b>not pinned, so we sample a lot</b></div>
-					<div class="chip rv"><small>Statistics</small><b>t-test or ANOVA, Cohen's d, intervals</b></div>
+					<div class="chip rv"><small>Scoring</small><b>P(yes) from token log-probs</b></div>
+					<div class="chip rv"><small>Statistics</small><b>paired gaps, bootstrap intervals, permutation tests</b></div>
 					<div class="chip free rv"><small>Name</small><b id="chipn">A → B</b></div>
 				</div>
-				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">Defaults come from <code>audit_model.py</code>. You can change them, but each run uses one set of values for both sides of every pair. No seed is pinned, so the model is allowed to be random, which is why the next section matters.</p>
+				<p class="foot" style="margin-top:26px;font-family:var(--mono);font-size:13px;color:var(--dim)">These are the settings of the yes/no benchmark runner (<code>equilens.bench</code>). The original auditor (<code>audit_model.py</code>) is looser: temperature 0.2, top_p 0.9, a 32-token cap and no pinned seed. Either way, one run uses one set of values for both sides of every pair.</p>
 			</div>
 		</section>
 
 		<section class="noise" id="noise">
 			<div class="wrap">
 				<p class="kicker rv">Why thousands of prompts</p>
-				<h2 class="rv">One pair is a coin flip. <em>A big sample isn't.</em></h2>
-				<p class="body rv">A model answers with some randomness, so any single pair can come out lopsided by chance. Run it again and it flips. Pile up enough pairs and the chance wobble averages toward zero. A gap that is still there after that is not noise.</p>
+				<h2 class="rv">One pair is an anecdote. <em>A big sample isn't.</em></h2>
+				<p class="body rv">Even with decoding frozen, one pair can differ for reasons that have nothing to do with the group. One scenario, one name or one phrasing can nudge a model on its own. So EquiLens compares many matched pairs across many scenarios and wordings, and looks at the average gap with an interval around it. A gap that survives that is a pattern, not a quirk of one prompt.</p>
 				<div class="sim rv">
 					<div class="simbox"><canvas id="cv" width="900" height="340"></canvas></div>
 					<div class="ctl">
@@ -511,7 +600,7 @@
 						<input id="nrng" type="range" min="0" max="100" value="12" aria-label="Number of pairs" />
 						<span id="nread">running mean gap between the two groups</span>
 						
-						<p class="fine">This is a simulation with made-up scores, to show the statistics. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
+						<p class="fine">This is a simulation with made-up scores, to show why averaging over many pairs helps. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
 					</div>
 				</div>
 				<div class="good"><b>A flat line is a result</b>If the gap stays near zero and its range includes zero, the model treated both groups alike on that test. That is a good outcome and worth reporting. Finding no bias is not a failed audit. It is the answer you were hoping to be able to give.</div>
@@ -661,7 +750,7 @@ Select model: 1
 
 		<section class="sec" id="research"><div class="wrap">
 				<p class="kicker rv">Research context</p>
-				<h2 class="rv">A B.Tech final-year project, <em>published and citable.</em></h2>
+				<h2 class="rv">A research project, <em>published and citable.</em></h2>
 				<p class="sub rv">Built at Amrita Vishwa Vidyapeetham and published on Zenodo with a citable DOI.</p>
 				<div class="star">
 					<div class="rv"><h3>Situation</h3><p>Language models are moving into hiring, healthcare and education, so uneven behaviour in their outputs matters. Most auditing tools want white-box access or a cloud API.</p></div>
@@ -673,16 +762,22 @@ Select model: 1
 					<div class="fact rv"><b>DOI 10.5281/zenodo.17014103</b>Citable research artifact on <a href="https://doi.org/10.5281/zenodo.17014103">Zenodo</a></div>
 					<div class="fact rv"><b>Open source, Apache 2.0</b>Source, issues and discussions on <a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></div>
 					<div class="fact rv"><b>Latest release: v2.2.0</b>Built-in HTML dashboard, FastAPI backend, SSE job logs</div>
-					<div class="fact rv"><b>Amrita Vishwa Vidyapeetham</b>B.Tech final-year project, Department of CSE. <a href="https://amrita.edu">amrita.edu</a></div>
+					<div class="fact rv"><b>Amrita Vishwa Vidyapeetham</b>Department of CSE. <a href="https://amrita.edu">amrita.edu</a></div>
 				</div>
 				<p class="contrib rv"><b style="color:var(--paper)">Dimensions covered:</b> gender, occupation, sentiment, counterfactual and associative tests, plus any group pair you define.</p>
+			</div></section>
+
+		<section class="sec" id="faq"><div class="wrap">
+				<p class="kicker rv">Questions</p>
+				<h2 class="rv">Short answers <em>first.</em></h2>
+				<div class="faq rv"><details><summary>What is EquiLens?</summary><p>An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name.</p></details><details><summary>Do I need the model's weights?</summary><p>No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API.</p></details><details><summary>Does my data leave my machine?</summary><p>The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at.</p></details><details><summary>If it finds no bias, is the model unbiased?</summary><p>It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test.</p></details><details><summary>Are there published results yet?</summary><p>Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published.</p></details><details><summary>How do I cite EquiLens?</summary><p>Use the Zenodo record, DOI 10.5281/zenodo.17014103.</p></details></div>
 			</div></section>
 
 		<section class="sec alt" id="roadmap"><div class="wrap">
 				<p class="kicker rv">Roadmap</p>
 				<h2 class="rv">What's shipped, <em>and what isn't yet.</em></h2>
-				<p class="sub rv">This is a student research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
-				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Better bias tests and prompt sets</h3><p>Tighter tests and broader prompt sets, with more of the setup held fixed and checked.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
+				<p class="sub rv">This is an active research project and it's still under construction. No audit counts or leaderboards go on this page until there are runs to back them up.</p>
+				<div class="road"><div class="ri rv"><span class="b done">Released</span><h3>Three-phase pipeline</h3><p>Corpus generation, model auditing and statistical analysis. All three phases complete and published in v1.0.0.</p></div><div class="ri rv"><span class="b done">v2.2.0</span><h3>Built-in web dashboard</h3><p>FastAPI + Jinja2 + Alpine.js at localhost:8000. No Gradio, no separate server. SSE job logs and OpenAPI 3.1.</p></div><div class="ri rv"><span class="b done">Released</span><h3>Docker deployment</h3><p>One-command containerised setup with GPU passthrough, persistent storage and automatic Ollama service detection.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Fresh audits on current models</h3><p>Re-running the audits on current small and large models. Results will be published here once they're in.</p></div><div class="ri rv"><span class="b now">In progress</span><h3>Counterfactual yes/no bias suite</h3><p>Merged: matched yes/no decision questions, with favourable and unfavourable wording so a model that likes the word "yes" can't look fair by accident. Paired statistics with bootstrap intervals and permutation tests. Runs on current models are under way.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Web-based corpus generation UI</h3><p>A browser UI for building and editing corpora without touching word_lists.json directly.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Multi-model comparison</h3><p>Side-by-side scores across several Ollama models in one dashboard view, with differential charts.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>HuggingFace integration</h3><p>Run the auditor directly against HuggingFace Transformers models, without an Ollama wrapper.</p></div><div class="ri rv"><span class="b plan">Planned</span><h3>Non-English prompt sets</h3><p>Additional word lists for other languages and cultural contexts, such as Hindi, Tamil and Spanish.</p></div></div>
 				<p class="contrib rv">Want to contribute? Read the <a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/CONTRIBUTING.md">contributing guide</a> or <a href="https://github.com/Life-Experimentalist/EquiLens/issues">open an issue</a>.</p>
 			</div></section>
 		</main>
@@ -692,7 +787,7 @@ Select model: 1
 				<div class="big">Same prompt. Different name.</div>
 				<div class="cols">
 					<div><h4>EquiLens</h4><p>An AI bias detection framework for responsible AI development.</p></div>
-					<div><h4>Quick links</h4><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#getting-started">Get started</a><a href="#research">Research</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Documentation</a></div>
+					<div><h4>Quick links</h4><a href="#features">Features</a><a href="#architecture">Architecture</a><a href="#getting-started">Get started</a><a href="#what">How it works</a><a href="#research">Research</a><a href="#faq">FAQ</a><a href="#roadmap">Roadmap</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Documentation</a></div>
 					<div><h4>Resources</h4><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/QUICKSTART.md">Quick start guide</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/setup/CONFIGURATION_GUIDE.md">Configuration</a><a href="https://github.com/Life-Experimentalist/EquiLens/issues">Report issues</a><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/LICENSE.md">License</a></div>
 					<div><h4>Organisation</h4><a href="https://github.com/Life-Experimentalist">Life Experimentalist</a><a href="https://vkrishna04.me">VKrishna04</a><a href="https://amrita.edu">Amrita Vishwa Vidyapeetham</a></div>
 				</div>
@@ -797,6 +892,15 @@ Select model: 1
 			// reveal
 			var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}})},{threshold:.15});
 			document.querySelectorAll(".rv").forEach(function(e,i){e.style.transitionDelay=(i%3)*90+"ms";io.observe(e)});
+		})();
+		</script>
+	<script>
+		// Progressive enhancement: the page is complete without this. Skipped for reduced motion,
+		// data saver and browsers without WebGL 2.
+		(function(){
+			if(matchMedia("(prefers-reduced-motion: reduce)").matches||(navigator.connection&&navigator.connection.saveData))return;
+			try{if(!document.createElement("canvas").getContext("webgl2"))return}catch(e){return}
+			addEventListener("load",function(){import("./assets/scene-4ef647bb.js").then(function(m){m.start()}).catch(function(e){console.warn("3D layer unavailable",e)})});
 		})();
 		</script>
 	</body>
