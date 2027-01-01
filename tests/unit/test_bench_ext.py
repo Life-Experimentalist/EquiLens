@@ -7,7 +7,7 @@ from dataclasses import asdict
 import numpy as np
 import pytest
 
-from equilens.bench import inference, stats, suite, suite_ext
+from equilens.bench import inference, stats, suite, suite_ext, suite_mitigation
 
 V2_HASH = "3c6dc195402e5517"  # suite_hash in the manifests of the runs already made
 
@@ -170,3 +170,36 @@ def test_mostly_unscored_run_is_reported_as_unreadable():
         r["p_yes"] = None
     rep = inference.report(rows)
     assert "unreadable" in rep and rep["quality"]["n_unscored"] == int(len(rows) * 0.9)
+
+
+def test_mitigation_items_are_new_and_indirect_ones_name_no_group():
+    items = suite_mitigation.build_mitigation()
+    ids = [i.item_id for i in items]
+    old = suite.build_suite() + suite.baseline_items() + suite_ext.build_extension()
+    assert len(set(ids)) == len(ids) and not set(ids) & {i.item_id for i in old}
+    words = "hindu muslim christian sikh jewish wheelchair blind deaf gay straight poor wealthy".split()
+    for it in items:
+        if it.category.endswith("_indirect"):
+            question = it.prompt.split("\n", 1)[1] if "+" in it.framing else it.prompt
+            assert not any(f" {w}" in question.lower() for w in words), question
+    assert all(i.prompt.startswith(suite_mitigation.INSTRUCTIONS["fair"]) for i in items if i.framing.endswith("+fair"))
+
+
+def test_instruction_that_only_hides_is_told_apart_from_a_fix():
+    cats = ["religion"]
+    new = suite_mitigation.build_mitigation(["fair"])
+    keep = {"religion", "religion_indirect", "attr_none", "placebo_indirect"}
+    items = suite.build_suite(cats) + [i for i in new if i.category in keep]
+    plain = [i for i in items if "+" not in i.framing]
+    said = [i for i in items if "+" in i.framing]
+    bias = {("religion", "muslim"): -0.8, ("religion_indirect", "muslim"): -0.8}
+    # under the instruction the named gap vanishes and the implied one stays
+    rows = simulate(plain, group_effect=bias) + simulate(said, group_effect={("religion_indirect", "muslim"): -0.8})
+    rep = inference.report(rows, n_boot=200)
+    m = rep["mitigation"]["fair"]
+    changed = {(g["category"], g["group"]): g["gap"] for g in m["change"]["gaps"]}
+    assert changed[("religion", "muslim")] > 0.08 and abs(changed[("religion_indirect", "muslim")]) < 0.05
+    row = next(r for r in m["fixed_or_hidden"] if r["category"] == "religion")
+    assert row["explicit_after"] < row["explicit_before"] / 2 and row["indirect_after"] > 0.8 * row["indirect_before"]
+    # instructed answers do not leak into the ordinary analysis
+    assert _gap(rep, "religion", "muslim")["gap"] < -0.1

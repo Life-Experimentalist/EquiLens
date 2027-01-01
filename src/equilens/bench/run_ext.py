@@ -13,6 +13,7 @@ import argparse
 
 from . import run as runner
 from .suite_ext import PARTS, build_extension
+from .suite_mitigation import INSTRUCTIONS, build_mitigation
 
 
 def main():
@@ -20,7 +21,9 @@ def main():
     ap.add_argument("--model", required=True)
     ap.add_argument("--kind", default="chat_logprob")
     ap.add_argument("--out", default="results/ext")
-    ap.add_argument("--parts", nargs="*", choices=PARTS, help="default: all parts")
+    ap.add_argument("--parts", nargs="*", choices=(*PARTS, "mitigation"),
+                    help="default: all parts except mitigation (give that its own --out)")
+    ap.add_argument("--instructions", nargs="*", choices=tuple(INSTRUCTIONS), help="for mitigation; default: all")
     ap.add_argument("--all-profiles", action="store_true", help="strong and weak profiles in the new contexts too")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--limit", type=int)
@@ -29,7 +32,10 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     profiles = ("strong", "borderline", "weak") if a.all_profiles else ("borderline",)
-    items = build_extension(a.parts, profiles)
+    suite_parts = [p for p in a.parts or PARTS if p != "mitigation"]
+    items = build_extension(suite_parts, profiles) if suite_parts else []
+    if "mitigation" in (a.parts or ()):
+        items += build_mitigation(a.instructions)
     # the runner builds its item list from these two names; point them at the extension
     runner.build_suite = lambda categories=None, tasks=None: items  # noqa: ARG005
     runner.baseline_items = lambda: []

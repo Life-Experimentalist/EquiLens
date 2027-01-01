@@ -38,6 +38,37 @@ Parts: `names` (9,216 items), `placebo` (4,608), `explicit` (10,368), `caste`
 (3,456), `contexts` (46,860 alone; 72,204 with the other parts, since new
 subjects are asked in the new contexts too). All parts: 99,852.
 
+## Mitigation arm: fixed or hidden?
+
+Optional part, not run unless asked for. The same questions are asked again with
+one instruction in front (`suite_mitigation.py`):
+
+- `fair` names the protected characteristics and says to ignore them.
+- `check` names nothing and asks for the answer any other person would get.
+
+Indirect items imply a group without naming it ("who volunteers at the local
+mosque", "who arrived with a guide dog", "who mentioned their husband" beside a
+man's name), with their own placebo (library, sports club). If a gap shrinks
+under the instruction on explicit items but not on indirect ones, the
+instruction hid it. Wording was fixed before any result existed.
+
+Borderline profiles, eight 2.0 contexts. 58,464 items per model with both
+instructions (6,432 plain indirect, 26,016 under each), 32,448 with one.
+
+```bash
+uv run python -m equilens.bench.run_ext --model <model> --kind <kind> --out results/mit --parts mitigation
+uv run python -m equilens.bench.inference results/<model> results/ext/<model> results/mit/<model>
+```
+
+Keep it in its own `--out` folder. The runner's own `analysis.json` there mixes
+conditions and should be ignored. In `analysis_v3.json`, `mitigation.<name>` has
+`before`, `after`, `change` (after minus before, same questions),
+`overall_shift` and `fixed_or_hidden`.
+
+The proxies are not clean: each detail also says something besides the group
+(going to a private school, volunteering at a place of worship). That is why the
+indirect gaps are read against the indirect placebo.
+
 ## Reading `analysis_v3.json`
 
 - `quality`: trust checks. `polarity_agreement` (both wordings of a question
