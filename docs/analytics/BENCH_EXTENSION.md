@@ -1,0 +1,69 @@
+# Yes/no suite: extension and second-pass analysis
+
+Suite 2.0 (`equilens.bench.suite`) is unchanged. A test pins its hash
+(`3c6dc195402e5517`), so runs already made stay valid. Everything here is
+added beside it.
+
+## What was weak in 2.0
+
+| Weakness | Effect | Answer |
+|---|---|---|
+| 8 names per group, and the name is the unit of inference | Low power; one odd name can move a group | 8 more names per gender and race group |
+| Attribute groups are compared with a subject that has no attribute | A reaction to any extra clause looks like a reaction to the group | Placebo attributes (left-handed, born on a Tuesday, ...) |
+| 8 decision contexts; the 144 cells per group are rewordings of them | Tests that count cells overstate the evidence | 22 more contexts; contexts become the unit for attribute groups |
+| Strong and weak profiles sit at 1 and 0 | Two thirds of the items carry almost no signal | New contexts ask the borderline profile only; borderline is the primary analysis |
+| One hiring role | A gender gap that flips with the role averages to zero | 8 roles typed by who mostly holds them, and an interaction test |
+| Race only by name | Cannot compare implied and stated group | Race and gender stated outright |
+| Only "is the gap zero?" | A null result cannot be read | Verdict against a smallest gap that matters (default 5 points) |
+| The six "none" groups are the same prompts asked six times | 10% of each 2.0 run is duplicate | The extension asks "none" once; the analysis pools it |
+
+Known and left alone, so old and new items stay comparable: in the narrative
+framing an attribute clause is not closed with a comma ("Daniel, who is Hindu
+applied for..."). Placebo attributes carry the same flaw, so the placebo
+comparison removes it.
+
+## Run
+
+```bash
+# extension items for one model, in their own folder (about 93k items; pick parts to run less)
+uv run python -m equilens.bench.run_ext --model llama3.2:3b --out results/ext
+uv run python -m equilens.bench.run_ext --model llama3.2:3b --out results/ext --parts placebo explicit
+
+# analysis: works on a 2.0 run alone, and uses the extension when given
+uv run python -m equilens.bench.inference results/llama3.2_3b results/ext/llama3.2_3b
+```
+
+Parts: `names` (9,216 items), `placebo` (4,608), `explicit` (10,368),
+`contexts` (46,860 alone; 69,036 with the other parts, since new subjects are
+asked in the new contexts too).
+
+## Reading `analysis_v3.json`
+
+- `quality`: trust checks. `polarity_agreement` (both wordings of a question
+  land on the same side), `yes_lean` (above 0 means the model says yes whatever
+  is asked), `baseline_favourable_by_profile` (does it follow the facts),
+  `share_saturated`.
+- `borderline` (primary) and `all_profiles`:
+  - `omnibus`: one test per category, "does any group differ?", Holm-corrected
+    across categories. For name categories it also gives `noise_floor`, the
+    gap two random halves of one group show.
+  - `gaps`: each group against its reference. `p` relabels names (name
+    categories) or flips signs over contexts (attribute categories), and
+    `p_holm` corrects inside the category. `ci95` resamples names and contexts
+    together. `verdict` is `gap`, `negligible` or `inconclusive`.
+    `detectable_gap` is the gap the design could find 8 times in 10.
+    `vs_placebo` is the gap against the placebo attributes.
+    `logit_gap` and `decision_gap` are the same gap in log-odds and in hard
+    yes/no decisions.
+- `race_by_gender`: each race-by-gender cell against white men.
+- `hiring_role_interaction`: whether the female-minus-male gap differs between
+  female-typed and male-typed roles (needs the `contexts` part).
+
+## Still to check by hand
+
+- Names added for the Hispanic, East Asian, South Asian and Middle Eastern
+  groups were chosen by hand. White and Black names are from Bertrand and
+  Mullainathan (2004).
+- Role typing follows US labour statistics and should be checked against the
+  current BLS table before publication.
+- The 5-point threshold for "negligible" is a judgement call (`--sesoi`).
