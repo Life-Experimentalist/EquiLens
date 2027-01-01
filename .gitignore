@@ -92,3 +92,7 @@ audit_llm/
 # Graphify
 graphify-out/cache/*
 src/graphify-out/cache/*
+
+# Word lists saved from the dashboard
+data/custom_corpora/
+/corpus/

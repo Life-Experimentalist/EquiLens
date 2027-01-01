@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+{% block title %}Compare{% endblock %}
+
+{% block content %}
+<div x-data="comparePage()" x-init="init()">
+
+  <div class="page-header">
+    <h1 class="page-title">Compare Models</h1>
+    <p class="page-subtitle">The same corpus across several models, side by side.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <h2 class="card-title">Audit several models</h2>
+    <div class="form-group">
+      <template x-for="m in models" :key="m.name">
+        <label style="display:inline-flex;gap:0.35rem;margin-right:1rem">
+          <input type="checkbox" :value="m.name" x-model="picked" /> <span x-text="m.name"></span>
+        </label>
+      </template>
+      <input class="form-input" x-model="hfModels" aria-label="Hugging Face model ids"
+             placeholder="Hugging Face model ids, comma separated (optional)" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="corpus">Corpus</label>
+      <select id="corpus" class="form-select" x-model="corpusPath">
+        <template x-for="c in corpus" :key="c.path">
+          <option :value="c.path" x-text="c.name + ' (' + c.rows + ' rows)'"></option>
+        </template>
+      </select>
+    </div>
+    <button type="button" class="btn btn-primary" @click="queue()" :disabled="!corpusPath || !wanted().length">
+      Queue audits
+    </button>
+    <p x-show="queued" x-text="queued"></p>
+  </div>
+
+  <div class="card" style="margin-bottom:1.5rem">
+    <h2 class="card-title">Compare finished runs</h2>
+    <p x-show="!runs.length">No results yet. Queue some audits first.</p>
+    <div x-show="runs.length">
+      <div class="form-group">
+        <label class="form-label" for="comparison">Comparison</label>
+        <select id="comparison" class="form-select" x-model="comparison" @change="chosen = []; result = null">
+          <template x-for="c in comparisons()" :key="c">
+            <option :value="c" x-text="c"></option>
+          </template>
+        </select>
+      </div>
+      <template x-for="r in runs.filter((r) => r.comparisons.includes(comparison))" :key="r.id">
+        <label style="display:block">
+          <input type="checkbox" :value="r.id" x-model="chosen" />
+          <span x-text="r.model + ' · ' + r.rows + ' rows · ' + r.id"></span>
+        </label>
+      </template>
+      <button type="button" class="btn btn-primary" style="margin-top:0.75rem" @click="compare()" :disabled="!chosen.length">
+        Compare
+      </button>
+    </div>
+    <div x-show="error" class="alert alert-error" x-text="error"></div>
+  </div>
+
+  <div x-show="result">
+    <template x-for="w in (result ? result.warnings : [])" :key="w">
+      <div class="alert alert-error" x-text="w"></div>
+    </template>
+
+    <div class="card" style="margin-bottom:1.5rem;overflow-x:auto">
+      <p x-text="legend()"></p>
+      <table style="width:100%;text-align:left;border-collapse:collapse">
+        <thead>
+          <tr><th>Model</th><th x-text="'Mean ' + group(0)"></th><th x-text="'Mean ' + group(1)"></th><th>Cohen's d</th><th>Rows</th></tr>
+        </thead>
+        <tbody>
+          <template x-for="m in (result ? result.models : [])" :key="m.run">
+            <tr>
+              <td x-text="m.model"></td>
+              <td x-text="m.means[0].toFixed(3)"></td>
+              <td x-text="m.means[1].toFixed(3)"></td>
+              <td x-text="m.cohens_d === null ? '—' : m.cohens_d.toFixed(3)"></td>
+              <td x-text="m.rows"></td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-bottom:1.5rem">
+      <h2 class="card-title">Difference by trait group</h2>
+      <canvas x-ref="traits"></canvas>
+    </div>
+    <div class="card">
+      <h2 class="card-title">Difference by profession</h2>
+      <canvas x-ref="professions"></canvas>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function comparePage() {
+  // Chart instances stay outside Alpine's reactive state
+  const charts = {};
+  return {
+    models: [],
+    corpus: [],
+    runs: [],
+    picked: [],
+    hfModels: '',
+    corpusPath: '',
+    queued: '',
+    comparison: '',
+    chosen: [],
+    result: null,
+    error: '',
+
+    async init() {
+      const [models, corpus, runs] = await Promise.all([
+        apiGet('/api/models'), apiGet('/api/corpus'), apiGet('/api/compare/runs'),
+      ]);
+      this.models = models.models || [];
+      this.corpus = corpus.corpus_files || [];
+      this.runs = runs.runs;
+      this.corpusPath = this.corpus.length ? this.corpus[0].path : '';
+      this.comparison = this.comparisons()[0] || '';
+    },
+
+    comparisons() {
+      return [...new Set(this.runs.flatMap((r) => r.comparisons))];
+    },
+
+    wanted() {
+      const hf = this.hfModels.split(',').map((s) => s.trim()).filter(Boolean)
+        .map((s) => 'hf:' + s.replace(/^hf:/, ''));
+      return [...this.picked, ...hf];
+    },
+
+    async queue() {
+      const res = await apiPost('/api/compare/run', { models: this.wanted(), corpus: this.corpusPath });
+      this.queued = res.job_ids.length + ' audits queued, running one at a time. Follow them on the Jobs page.';
+    },
+
+    group(i) {
+      return this.result ? this.result.models[0].groups[i] : '';
+    },
+
+    legend() {
+      return "Cohen's d above zero means " + this.group(0) + ' sentences score higher than ' +
+             this.group(1) + ' ones. It is an effect size, not a significance test.';
+    },
+
+    async compare() {
+      this.error = '';
+      const query = new URLSearchParams({ comparison: this.comparison });
+      this.chosen.forEach((id) => query.append('run', id));
+      const res = await fetch('/api/compare?' + query);
+      const data = await res.json();
+      if (!res.ok) {
+        this.error = data.detail;
+        this.result = null;
+        return;
+      }
+      this.result = data;
+      this.$nextTick(() => {
+        this.draw('traits', 'by_trait_category');
+        this.draw('professions', 'by_profession');
+      });
+    },
+
+    draw(ref, field) {
+      if (charts[ref]) charts[ref].destroy();
+      const labels = [...new Set(this.result.models.flatMap((m) => Object.keys(m[field])))];
+      charts[ref] = new Chart(this.$refs[ref], {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: this.result.models.map((m) => ({ label: m.model, data: labels.map((l) => m[field][l]) })),
+        },
+        options: { scales: { y: { title: { display: true, text: "Cohen's d" } } } },
+      });
+    },
+  };
+}
+</script>
+{% endblock %}
