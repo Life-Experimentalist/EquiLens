@@ -71,7 +71,7 @@ def processes(results: Path) -> dict:
     for p in Path("/proc").glob("[0-9]*"):
         try:
             args = (p / "cmdline").read_bytes().decode().split("\0")
-            if "bench.run" not in args or "--model" not in args:
+            if not {"bench.run", "bench.run_ext"} & set(args) or "--model" not in args:
                 continue
             get = lambda flag, default: args[args.index(flag) + 1] if flag in args else default  # noqa: E731
             out = (p / "cwd").resolve() / get("--out", str(results))
@@ -179,7 +179,7 @@ def snapshot(results: Path, state: dict, now: float | None = None) -> dict:
         is_running = d in procs
         runs.append({
             "name": procs.get(d) or (man.get("model") or {}).get("model") or d.name,
-            "what": "trial run" if d.parent.name == "pilot" else "Discrim-Eval check" if "discrim" in d.name
+            "what": "trial run" if d.parent.name == "pilot" else "extra prompts" if d.parent.name == "ext" else "Discrim-Eval check" if "discrim" in d.name
             else "reasoning mode" if "__think" in d.name else "yes/no suite",
             "state": ("running" if s["done"] else "starting") if is_running else "stopped",
             "done": s["done"], "total": total, "unscored": s["unscored"], "category": s["category"],
