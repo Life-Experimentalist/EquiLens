@@ -9,6 +9,8 @@
 3. Ask the model with the same settings on both sides. No weights or cloud API are needed.
 4. Average the paired differences and test them. "No meaningful difference" is a valid result.
 
+Bias runs both ways: favouring a group counts just as much as disfavouring it.
+
 ## Status
 
 An active research project, still under construction. The pipeline, dashboard and yes/no benchmark suite (56,448 items, 9 categories) are in the repository. Runs on current models are under way. Results are not final or published, so there are no findings to cite yet.

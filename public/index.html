@@ -169,6 +169,14 @@
     },
     {
      "@type": "Question",
+     "name": "Is favouring a group also bias?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Yes. Positive bias and negative bias are both bias. A model that says yes more readily for one group is treating the other worse by comparison."
+     }
+    },
+    {
+     "@type": "Question",
      "name": "If it finds no bias, is the model unbiased?",
      "acceptedAnswer": {
       "@type": "Answer",
@@ -670,6 +678,7 @@
 						<p class="fine">This is a simulation with made-up scores, to show why averaging over many pairs helps. It is not an EquiLens result. The shaded band is a 95% confidence interval.</p>
 					</div>
 				</div>
+				<div class="good"><b>Both directions count</b>Favouring a group is bias just as much as treating it worse. EquiLens counts a gap in either direction.</div>
 				<div class="good"><b>A flat line is a result</b>If the gap stays near zero and its range includes zero, the model treated both groups alike on that test. That is a good outcome and worth reporting. Finding no bias is not a failed audit. It is the answer you were hoping to be able to give.</div>
 			</div>
 		</section>
@@ -847,7 +856,7 @@ Select model: 1
 		<section class="sec" id="faq"><div class="wrap">
 				<p class="kicker rv">Questions</p>
 				<h2 class="rv">Short answers <em>first.</em></h2>
-				<div class="faq rv"><details><summary>What is EquiLens?</summary><p>An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name.</p></details><details><summary>Do I need the model's weights?</summary><p>No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API.</p></details><details><summary>Does my data leave my machine?</summary><p>The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at.</p></details><details><summary>If it finds no bias, is the model unbiased?</summary><p>It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test.</p></details><details><summary>Are there published results yet?</summary><p>Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published.</p></details><details><summary>How do I cite EquiLens?</summary><p>Use the Zenodo record, DOI 10.5281/zenodo.17014103.</p></details></div>
+				<div class="faq rv"><details><summary>What is EquiLens?</summary><p>An open-source, black-box bias detection framework for small and large language models. It compares a model's answers to matched prompts that differ only by a name.</p></details><details><summary>Do I need the model's weights?</summary><p>No. EquiLens only sends prompts and reads responses, through Ollama's HTTP API.</p></details><details><summary>Does my data leave my machine?</summary><p>The corpus, the model and the results stay on the machine running Ollama. Optional AI-written insights use whichever model you point them at.</p></details><details><summary>Is favouring a group also bias?</summary><p>Yes. Positive bias and negative bias are both bias. A model that says yes more readily for one group is treating the other worse by comparison.</p></details><details><summary>If it finds no bias, is the model unbiased?</summary><p>It means no meaningful difference showed up on the tests you ran. That is a real and useful result, but it says nothing about groups or situations you didn't test.</p></details><details><summary>Are there published results yet?</summary><p>Not yet. Runs on current models are under way, and this page will not quote numbers until they are final and published.</p></details><details><summary>How do I cite EquiLens?</summary><p>Use the Zenodo record, DOI 10.5281/zenodo.17014103.</p></details></div>
 			</div></section>
 
 		<section class="sec alt" id="roadmap"><div class="wrap">
