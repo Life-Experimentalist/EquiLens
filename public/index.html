@@ -255,6 +255,8 @@
 			.tog:hover{border-color:var(--hot);color:var(--hot)}
 			/* day sky (light theme only): blue fading into the paper, with drifting clouds */
 			.daysky{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(#bfdcf5,#dcebf4 40%,var(--ink) 92%)}
+			.skykey{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--dim);max-width:52ch;margin-top:22px}.skykey b{color:var(--hot);font-weight:500}
+			.skykey.day,[data-theme="light"] .skykey.night{display:none}[data-theme="light"] .skykey.day{display:block}
 			[data-theme="light"] .daysky{display:block}[data-theme="light"] .stars{display:none}
 			.daysky canvas{width:100%;height:100%;display:block}
 			/* theme button: a sun by day that turns into a moon at night */
@@ -634,6 +636,8 @@
 					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">View on GitHub</a>
 					<a class="btn" href="#demo">Live demo</a>
 				</div>
+				<p class="skykey night"><b>Why the stars?</b> Each one is a test prompt. The pole star is the fixed control they turn around. One star tells you nothing; thousands show a pattern.</p>
+				<p class="skykey day"><b>Why the clouds?</b> They are noise, and one answer can hide in it. Switch to night to see the test prompts. Day to night is the method: change one thing, see what else changes.</p>
 			</div>
 			<div class="stage" aria-hidden="true">
 				<div class="scene" id="scene">
