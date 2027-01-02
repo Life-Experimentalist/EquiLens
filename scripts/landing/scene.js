@@ -33,8 +33,10 @@ export function start({ still = false } = {}) {
 	function playLight() {
 		const day = root.getAttribute("data-theme") === "light";
 		const b = document.getElementById("tog").getBoundingClientRect();
-		lamp.x = b.left + b.width / 2 - W / 2;
-		lamp.y = H / 2 - (b.top + b.height / 2);
+		// during a sunset or moonrise the light travels with the orb
+		const from = window.eqLamp || { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+		lamp.x = from.x - W / 2;
+		lamp.y = H / 2 - from.y;
 		sun.position.set(lamp.x, lamp.y, Math.max(W, H) * 0.45);
 		sun.color.set(day ? 0xffe0b0 : 0xa9bdff);
 		sun.intensity = day ? 2.7 : 1.9;
