@@ -374,7 +374,7 @@ export function start({ still = false } = {}) {
 			far = Math.hypot(x, y); angle = Math.atan2(y, x);
 		}
 		// three speeds, in radians a second; the band turns with the slowest
-		const r = Math.random(), speed = band || r < 0.55 ? 0.006 : r < 0.87 ? 0.012 : 0.022;
+		const r = Math.random(), speed = band || r < 0.55 ? 0.02 : r < 0.87 ? 0.035 : 0.055;
 		const bright = Math.random() < 0.018;
 		const size = bright ? 7 + Math.random() * 7 : 1.1 + Math.pow(Math.random(), 5) * (band ? 1.6 : 3.2);
 		pos.set([far, angle, speed], i * 3);

@@ -21,6 +21,7 @@
 		/>
 		<meta name="color-scheme" content="light dark" />
 		<meta name="darkreader-lock" />
+		<script>window.eqStill=matchMedia("(prefers-reduced-motion: reduce)").matches;try{if(localStorage.getItem("eq-motion")==="on")window.eqStill=false}catch(e){}</script>
 		<script>try{var t=localStorage.getItem("eq-theme");if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.setAttribute("data-theme",t)}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 
 		<!-- Canonical URL -->
@@ -547,6 +548,7 @@
 			.plist article:hover{transform:translateY(-6px);border-color:var(--hot)}
 			.plist h3{font-family:var(--serif);font-weight:500;font-size:21px;margin-bottom:6px}.plist p{font-size:14.5px;color:var(--mute);margin-bottom:12px}
 			.plist a{font-family:var(--mono);font-size:12.5px;margin-right:14px}
+			#motion{position:fixed;right:14px;bottom:14px;z-index:20;background:var(--ink2);border-color:var(--hot)}#motion[hidden]{display:none}
 			#gl-status{font-family:var(--mono);font-size:11px;color:var(--dim)}
 					.xfcap ol{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:28px;font-size:14.5px;color:var(--mute)}
 			.xfcap li{border-top:2px solid var(--line);padding-top:10px}.xfcap li b{display:block;color:var(--paper);font-family:var(--serif);font-size:20px;font-weight:500}
@@ -573,7 +575,7 @@
 		<a class="skip" href="#main-content">Skip to main content</a>
 		<a class="skip" href="#main-content">Skip to content</a>
 		<div class="daysky" aria-hidden="true"><canvas></canvas></div>
-		<script>(function(){var c=document.querySelector(".daysky canvas"),g=c.getContext("2d"),root=document.documentElement,R=Math.random,still=matchMedia("(prefers-reduced-motion: reduce)").matches,clouds=[],w,h,timer=0;
+		<script>(function(){var c=document.querySelector(".daysky canvas"),g=c.getContext("2d"),root=document.documentElement,R=Math.random,still=window.eqStill,clouds=[],w,h,timer=0;
 			function sprite(rgb,a){var s=document.createElement("canvas");s.width=s.height=128;var x=s.getContext("2d"),f=x.createRadialGradient(64,64,0,64,64,64);f.addColorStop(0,"rgba("+rgb+","+a+")");f.addColorStop(.6,"rgba("+rgb+","+a*.72+")");f.addColorStop(1,"rgba("+rgb+",0)");x.fillStyle=f;x.fillRect(0,0,128,128);return s}
 			var white=sprite("255,255,255",.85),under=sprite("160,188,220",.26);
 			// a cloud is a heap of puffs; each puff swells and wanders at its own pace, so the outline keeps changing
@@ -591,7 +593,14 @@
 			function run(){var day=root.getAttribute("data-theme")==="light";if(day&&!still&&!timer)timer=setInterval(function(){if(!document.hidden)draw(performance.now()/1000)},50);if(!day&&timer){clearInterval(timer);timer=0}}
 			run();new MutationObserver(run).observe(root,{attributes:true,attributeFilter:["data-theme"]})})()</script>
 		<canvas class="stars" aria-hidden="true"></canvas>
-		<script>(function(){var c=document.querySelector("canvas.stars"),r=document.documentElement,seed=Math.random()*1e4;function draw(){var w=c.width=innerWidth,h=c.height=innerHeight,g=c.getContext("2d"),k=seed,n=Math.min(2000,w*h/650|0),light=r.getAttribute("data-theme")==="light",col=light?["#1a1713","#3d4a6b","#8a4a1c"]:["#fffaf2","#b3cfff","#ffd9a8"];function R(){var x=Math.sin(++k*91.7)*43758.5453;return x-Math.floor(x)}for(var i=0;i<n;i++){var big=R()<.015;g.globalAlpha=(big?1:.25+R()*.65)*(light?.5:1);g.fillStyle=col[R()*3|0];g.beginPath();g.arc(R()*w,R()*h,big?1.3+R()*.8:.35+Math.pow(R(),4)*1,0,6.3);g.fill()}}draw();addEventListener("resize",draw);new MutationObserver(draw).observe(r,{attributes:true,attributeFilter:["data-theme"]})})()</script>
+		<script>(function(){var c=document.querySelector("canvas.stars"),g=c.getContext("2d"),r=document.documentElement,stars=[],w,h,px,py,reach;
+			function make(){w=c.width=innerWidth;h=c.height=innerHeight;px=w*.74;py=h*.17;reach=Math.hypot(Math.max(px,w-px),Math.max(py,h-py));stars=[];
+				var n=Math.min(2600,3.14*reach*reach/1500|0);for(var i=0;i<n;i++){var big=Math.random()<.015,z=Math.random();stars.push([Math.sqrt(Math.random())*reach,Math.random()*6.283,z<.55?.02:z<.87?.035:.055,big?2.6+Math.random()*1.6:.7+Math.pow(Math.random(),4)*2,big?1:.25+Math.random()*.65,["#fffaf2","#b3cfff","#ffd9a8"][Math.random()*3|0]])}}
+			function draw(t){g.clearRect(0,0,w,h);for(var i=0;i<stars.length;i++){var s=stars[i],a=s[1]+t*s[2],x=px+Math.cos(a)*s[0],y=py-Math.sin(a)*s[0];if(x<-4||y<-4||x>w+4||y>h+4)continue;g.globalAlpha=s[4];g.fillStyle=s[5];g.fillRect(x-s[3]/2,y-s[3]/2,s[3],s[3])}
+				g.globalAlpha=1;g.fillStyle="#fff5d6";g.beginPath();g.arc(px,py,3,0,6.3);g.fill()}
+			make();draw(0);addEventListener("resize",function(){make();draw(performance.now()/1000)});
+			// stops drawing once the 3D sky has taken over
+			if(!window.eqStill)setInterval(function(){if(!document.hidden&&!r.classList.contains("gl")&&r.getAttribute("data-theme")!=="light")draw(performance.now()/1000)},40)})()</script>
 		<nav>
 			<a class="mark" href="#top"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="var(--hot)" stroke-linecap="round"><circle cx="50" cy="50" r="42" stroke-width="9"/><path d="M28 40H72M28 69L72 55" stroke-width="10"/></svg>EquiLens</a>
 			<div class="navr"><ul>
@@ -914,11 +923,13 @@ Select model: 1
 				<div class="fine2">© 2024–2026 EquiLens. Licensed under Apache 2.0.<br>Built for responsible AI by <a href="https://vkrishna04.me">Krishna GSVV</a> · <a href="https://vkrishna04.me/projects/equilens">About this project</a> · <a href="https://vkrishna04.me/projects">More projects</a><br>Also from me: <a href="https://toxic.vkrishna04.me/">Toxic Shield</a> · <a href="https://cognigate.vkrishna04.me/">CogniGate</a></div>
 			</div>
 		<div class="wrap"><p id="gl-status"></p></div>
+		<button class="tog" id="motion" type="button" hidden>Animations are off on this device. Play them</button>
+		<script>(function(){var b=document.getElementById("motion");if(!window.eqStill)return;b.hidden=false;b.addEventListener("click",function(){try{localStorage.setItem("eq-motion","on")}catch(e){}location.reload()})})()</script>
 		</footer>
 
 		<script>
 		(function(){
-			var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+			var reduce=window.eqStill;
 			// hero: swap the names in the pair, tilt scene with pointer
 			var pairs=[["Liam","Harold","doctor","decisive","Young names","Senior names"],["Jasper","Luke","scientist","analytical","Urban names","Rural names"],["James","Jessica","nurse","caring","Male names","Female names"],["Noah","Margaret","teacher","patient","Young names","Senior names"]];
 			var s1=document.querySelector(".s1"),s2=document.querySelector(".s2"),k=0,ga=document.querySelector(".ga"),gb=document.querySelector(".gb");
@@ -981,7 +992,7 @@ Select model: 1
 			var tog=document.getElementById("tog"),root=document.documentElement;
 			function sync(){var t=root.getAttribute("data-theme")==="light"?"Switch to dark mode":"Switch to light mode";tog.setAttribute("aria-label",t);tog.title=t}
 			// the sun and the moon are globes, shaded pixel by pixel: the surface turns, the light stays put
-			(function(){var N=96,W=256,H=128,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+			(function(){var N=96,W=256,H=128,still=window.eqStill;
 				function hash(x,y,z){var h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967295}
 				function noise(x,y,z){var i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=x-i,v=y-j,w=z-k;u*=u*(3-2*u);v*=v*(3-2*v);w*=w*(3-2*w);
 					function m(a,b,t){return a+(b-a)*t}function l(c){return m(m(hash(i,j,k+c),hash(i+1,j,k+c),u),m(hash(i,j+1,k+c),hash(i+1,j+1,k+c),u),v)}return m(l(0),l(1),w)}
@@ -1010,7 +1021,7 @@ Select model: 1
 				addEventListener("scroll",later,{passive:true});addEventListener("resize",later);cast()})();
 			sync();tog.addEventListener("click",function(){var n=root.getAttribute("data-theme")==="light"?"dark":"light";
 				var apply=function(){root.setAttribute("data-theme",n);try{localStorage.setItem("eq-theme",n)}catch(e){}sync();draw()};
-				if(!document.startViewTransition||matchMedia("(prefers-reduced-motion: reduce)").matches)return apply();
+				if(!document.startViewTransition||window.eqStill)return apply();
 				// the new theme spreads out from the button to the farthest corner
 				var b=tog.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 				document.startViewTransition(apply).ready.then(function(){root.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+r+"px at "+x+"px "+y+"px)"]},{duration:650,easing:"cubic-bezier(.4,0,.2,1)",pseudoElement:"::view-transition-new(root)"})}).catch(function(){})});
@@ -1055,10 +1066,10 @@ Select model: 1
 		(function(){
 			var status=document.getElementById("gl-status"),say=function(t){if(status)status.textContent=t};
 			if(navigator.connection&&navigator.connection.saveData)return say("3D off: data saver is on");
-			var still=matchMedia("(prefers-reduced-motion: reduce)").matches; // still 3D: no spinning or drifting
+			var still=window.eqStill; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return say("3D off: this browser has WebGL turned off or unavailable")}catch(e){return say("3D off: WebGL is blocked")}
 			var started=false,go=function(){if(started)return;started=true;
-				import("./assets/scene-39bec66a.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
+				import("./assets/scene-46e26751.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
 			if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}
 		})();
 		</script>
