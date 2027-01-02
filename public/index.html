@@ -271,10 +271,9 @@
 			.tog.sky.away canvas{visibility:hidden!important}
 			/* sunset and moonrise: the orb leaves the button, crosses the sky and the other one comes up */
 			.orbit{position:fixed;left:0;top:0;width:32px;height:32px;border-radius:50%;z-index:61;pointer-events:none}
-			.dusk{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0}
+			.dusk{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0}
 			.dusk.set{background:linear-gradient(#17163a,#4d2a62 45%,#c4523f 78%,#ffa652)}
 			.dusk.rise{background:linear-gradient(#35457f,#b56f98 42%,#ffb784 76%,#ffe3a3)}
-			html.turning body,html.turning nav,html.turning .sec,html.turning .btn,html.turning article,html.turning li{transition:background-color .5s,color .5s,border-color .5s}
 			/* cards cast their shadow away from the sun or moon; --sx and --sy are set per card */
 			.pane,.fc,.how4 li{box-shadow:var(--sx,-8px) var(--sy,14px) 34px var(--shade,rgba(0,0,0,.55))}
 			[data-theme="light"]{--shade:rgba(122,78,30,.24)}
@@ -599,8 +598,8 @@
 			// half resolution is plenty for something this soft
 			function size(){w=innerWidth;h=innerHeight;c.width=w/2;c.height=h/2;draw(performance.now()/1000)}
 			var n=innerWidth<700?6:10;for(var i=0;i<n;i++)clouds.push(cloud(i,n));size();addEventListener("resize",size);
-			function run(){var day=root.getAttribute("data-theme")==="light";if(day&&!still&&!timer)timer=setInterval(function(){if(!document.hidden)draw(performance.now()/1000)},50);if(!day&&timer){clearInterval(timer);timer=0}}
-			run();new MutationObserver(run).observe(root,{attributes:true,attributeFilter:["data-theme"]})})()</script>
+			function run(){var day=root.getAttribute("data-theme")==="light"||window.eqNight!=null;if(day&&!still&&!timer)timer=setInterval(function(){if(!document.hidden)draw(performance.now()/1000)},50);if(!day&&timer){clearInterval(timer);timer=0}}
+			run();addEventListener("eqsky",run);new MutationObserver(run).observe(root,{attributes:true,attributeFilter:["data-theme"]})})()</script>
 		<canvas class="stars" aria-hidden="true"></canvas>
 		<script>(function(){var c=document.querySelector("canvas.stars"),g=c.getContext("2d"),r=document.documentElement,stars=[],w,h,px,py,reach;
 			function make(){w=c.width=innerWidth;h=c.height=innerHeight;px=w*.74;py=h*.17;reach=Math.hypot(Math.max(px,w-px),Math.max(py,h-py));stars=[];
@@ -609,7 +608,7 @@
 				g.globalAlpha=1;g.fillStyle="#fff5d6";g.beginPath();g.arc(px,py,3,0,6.3);g.fill()}
 			make();draw(0);addEventListener("resize",function(){make();draw(performance.now()/1000)});
 			// stops drawing once the 3D sky has taken over
-			if(!window.eqStill)setInterval(function(){if(!document.hidden&&!r.classList.contains("gl")&&r.getAttribute("data-theme")!=="light")draw(performance.now()/1000)},40)})()</script>
+			if(!window.eqStill)setInterval(function(){if(!document.hidden&&!r.classList.contains("gl")&&(r.getAttribute("data-theme")!=="light"||window.eqNight!=null))draw(performance.now()/1000)},40)})()</script>
 		<nav>
 			<a class="mark" href="#top"><svg aria-hidden="true" viewBox="0 0 100 100" fill="none" stroke="var(--hot)" stroke-linecap="round"><circle cx="50" cy="50" r="42" stroke-width="9"/><path d="M28 40H72M28 69L72 55" stroke-width="10"/></svg>EquiLens</a>
 			<div class="navr"><ul>
@@ -1031,27 +1030,49 @@ Select model: 1
 					cards.map(function(e){return e.getBoundingClientRect()}).forEach(function(r,i){var dx=r.left+r.width/2-lx,dy=r.top+r.height/2-ly,n=Math.hypot(dx,dy)||1;cards[i].style.setProperty("--sx",(dx/n*20).toFixed(1)+"px");cards[i].style.setProperty("--sy",(dy/n*20).toFixed(1)+"px")})}
 				function later(){if(!queued){queued=true;requestAnimationFrame(cast)}}
 				addEventListener("scroll",later,{passive:true});addEventListener("resize",later);addEventListener("eqlamp",later);cast()})();
-			sync();var turning=false;tog.addEventListener("click",function(){if(turning)return;var from=root.getAttribute("data-theme")==="light"?"light":"dark",n=from==="light"?"dark":"light";
-				var apply=function(){root.setAttribute("data-theme",n);try{localStorage.setItem("eq-theme",n)}catch(e){}sync();draw()};
-				if(window.eqStill)return apply();
+			sync();var turning=false;
+			// both themes' colours, read once, so a sunset can blend between them frame by frame
+			var BG=["ink","ink2","inkA","deep","lift","layer","planeA","planeB","shadow","shade","grain"],FG=["paper","body","dim","mute","tokdim","line","hot","cool","glass"];
+			function palette(theme){var was=root.getAttribute("data-theme");root.setAttribute("data-theme",theme);var cs=getComputedStyle(root),o={};
+				BG.concat(FG).forEach(function(k){var v=cs.getPropertyValue("--"+k).trim()||"rgba(0,0,0,.55)";o[k]=k==="grain"?[+v]:rgba(v)});root.setAttribute("data-theme",was);return o}
+			function rgba(v){var m;if(v[0]==="#"){v=v.slice(1);if(v.length<5)v=v.replace(/./g,"$&$&");m=v.match(/../g).map(function(x){return parseInt(x,16)});return[m[0],m[1],m[2],m.length>3?m[3]/255:1]}m=v.match(/[\d.]+/g).map(Number);return[m[0],m[1],m[2],m.length>3?m[3]:1]}
+			function smooth(a,b,x){var t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)}
+			tog.addEventListener("click",function(){if(turning)return;var from=root.getAttribute("data-theme")==="light"?"light":"dark",n=from==="light"?"dark":"light";
+				var apply=function(theme){root.setAttribute("data-theme",theme);try{localStorage.setItem("eq-theme",theme)}catch(e){}sync();draw()};
+				if(window.eqStill)return apply(n);
 				turning=true;
+				var day=palette("light"),night=palette("dark");
 				var b=tog.getBoundingClientRect(),hx=b.left+b.width/2,hy=b.top+b.height/2,W=innerWidth,H=innerHeight;
-				var dusk=document.createElement("div"),orb=document.createElement("canvas"),g=orb.getContext("2d"),start=0,swapped=false;
+				var dusk=document.createElement("div"),orb=document.createElement("canvas"),g=orb.getContext("2d"),start=0,risen=false;
+				var clouds=document.querySelector(".daysky"),stars=document.querySelector("canvas.stars"),keys=[].slice.call(document.querySelectorAll(".skykey"));
 				dusk.className="dusk "+(from==="dark"?"rise":"set");orb.width=orb.height=96;
 				function body(theme){var src=tog.querySelector(theme==="light"?".sun":".moon");orb.className="orbit "+(theme==="light"?"sun":"moon");g.clearRect(0,0,96,96);g.drawImage(src,0,0)}
-				body(from);document.body.appendChild(dusk);document.body.appendChild(orb);tog.classList.add("away");root.classList.add("turning");
+				// everything that differs between day and night follows one number: 0 is noon, 1 is midnight
+				function sky(k){var bg=smooth(.02,.8,k),fg=smooth(.2,.46,k);
+					BG.concat(FG).forEach(function(key,i){var t=i<BG.length?bg:fg,a=day[key],z=night[key],v=a.map(function(x,j){return x+(z[j]-x)*t});
+						root.style.setProperty("--"+key,key==="grain"?v[0]:"rgba("+Math.round(v[0])+","+Math.round(v[1])+","+Math.round(v[2])+","+v[3].toFixed(3)+")")});
+					clouds.style.display="block";clouds.style.opacity=1-smooth(0,.65,k);
+					if(stars){stars.style.display=root.classList.contains("gl")?"none":"block";stars.style.opacity=smooth(.35,1,k)}
+					keys.forEach(function(e){e.style.opacity=Math.min(1,Math.abs(k-.32)/.22)});
+					dusk.style.opacity=Math.pow(Math.max(0,Math.sin(Math.PI*k)),.9)*.92;
+					window.eqNight=k;var want=k>.32?"dark":"light";if(root.getAttribute("data-theme")!==want)apply(want);
+					dispatchEvent(new Event("eqsky"))}
+				body(from);document.body.appendChild(dusk);document.body.appendChild(orb);tog.classList.add("away");
 				function bend(a,c,d,t){return(1-t)*(1-t)*a+2*(1-t)*t*c+t*t*d}
-				(function step(now){start=start||now;var t=Math.min(1,(now-start)/2600),first=t<.5,u=first?t*2:(t-.5)*2,e,x,y;
+				(function step(now){start=start||now;var t=Math.max(0,Math.min(1,(now-start)/3600)),first=t<.5,u=first?t*2:(t-.5)*2,e,x,y,p=t*t*(3-2*t);
+					sky(from==="light"?p:1-p);
 					if(first){e=u*u*(1.6-.6*u);x=bend(hx,W*.4,W*.1,e);y=bend(hy,hy,H+90,e)}
-					else{if(!swapped){swapped=true;apply();body(n)}e=1-Math.pow(1-u,2.2);x=bend(W*.9,W*1.01,hx,e);y=bend(H+90,H*.2,hy,e)}
+					else{if(!risen){risen=true;body(n)}e=1-Math.pow(1-u,2.2);x=bend(W*.9,W*1.01,hx,e);y=bend(H+90,H*.2,hy,e)}
 					// low in the sky a sun or moon looks bigger and redder
 					var low=Math.max(0,Math.min(1,(y-H*.3)/(H*.7)));
 					orb.style.transform="translate("+(x-16)+"px,"+(y-16)+"px) scale("+(1+low*1.5)+")";
 					orb.style.filter=low?"sepia("+low*.75+") saturate("+(1+low*1.8)+") hue-rotate("+(-18*low)+"deg) brightness("+(1-low*.12)+")":"none";
-					dusk.style.opacity=Math.pow(Math.sin(Math.PI*t),1.3)*.78;
 					window.eqLamp={x:x,y:y};dispatchEvent(new Event("eqlamp"));
 					if(t<1)return requestAnimationFrame(step);
-					dusk.remove();orb.remove();tog.classList.remove("away");root.classList.remove("turning");window.eqLamp=null;dispatchEvent(new Event("eqlamp"));turning=false})(performance.now())});
+					BG.concat(FG).forEach(function(k){root.style.removeProperty("--"+k)});
+					[clouds,stars].concat(keys).forEach(function(e){if(e){e.style.opacity="";e.style.display=""}});
+					apply(n);dusk.remove();orb.remove();tog.classList.remove("away");window.eqLamp=window.eqNight=null;
+					dispatchEvent(new Event("eqlamp"));dispatchEvent(new Event("eqsky"));turning=false})(performance.now())});
 			var cv=document.getElementById("cv"),cx=cv.getContext("2d"),mode=0,N=10;
 			var rng=function(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 			var data=[];
@@ -1096,7 +1117,7 @@ Select model: 1
 			var still=window.eqStill; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return say("3D off: this browser has WebGL turned off or unavailable")}catch(e){return say("3D off: WebGL is blocked")}
 			var started=false,go=function(){if(started)return;started=true;
-				import("./assets/scene-2c9f9ea1.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
+				import("./assets/scene-9e0d4d19.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
 			if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}
 		})();
 		</script>
