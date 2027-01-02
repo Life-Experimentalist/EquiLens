@@ -246,7 +246,8 @@
 			.eyebrow b{color:var(--hot);font-weight:500}
 			h1{font-family:var(--serif);font-weight:400;font-size:clamp(46px,6.6vw,100px);line-height:.96;letter-spacing:-.035em;max-width:11ch}
 			h1 em{font-style:italic;color:var(--hot);font-weight:300}
-			.h1sub{display:block;font-family:var(--mono);font-size:14px;line-height:1.6;letter-spacing:.04em;color:var(--dim);margin-top:22px}
+			.h1sub{display:block;font-family:var(--mono);font-size:15px;line-height:1.6;letter-spacing:.02em;color:var(--paper);margin-top:22px;text-shadow:0 0 4px var(--ink),0 0 14px var(--ink)}
+			.tests{font-family:var(--mono);font-size:13.5px;line-height:1.9;color:var(--paper);max-width:52ch;margin-top:24px;text-shadow:0 0 4px var(--ink),0 0 14px var(--ink)}.tests b{display:block;color:var(--hot);font-weight:500;text-transform:uppercase;letter-spacing:.12em;font-size:11.5px}
 			.lede{max-width:40ch;margin-top:30px;font-size:20px;color:var(--body)}
 			.cta{display:flex;gap:14px;margin-top:38px;flex-wrap:wrap}
 			.btn{font-family:var(--mono);font-size:14px;padding:14px 22px;border:1px solid var(--paper);text-decoration:none;transition:.2s;display:inline-block}
@@ -255,7 +256,7 @@
 			.tog:hover{border-color:var(--hot);color:var(--hot)}
 			/* day sky (light theme only): blue fading into the paper, with drifting clouds */
 			.daysky{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(#bfdcf5,#dcebf4 40%,var(--ink) 92%)}
-			.skykey{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--dim);max-width:52ch;margin-top:22px}.skykey b{color:var(--hot);font-weight:500}
+			.skykey{font-family:var(--mono);font-size:12.5px;line-height:1.7;color:var(--body);max-width:52ch;margin-top:22px;text-shadow:0 0 4px var(--ink),0 0 14px var(--ink)}.skykey b{color:var(--hot);font-weight:500}
 			.skykey.day,[data-theme="light"] .skykey.night{display:none}[data-theme="light"] .skykey.day{display:block}
 			[data-theme="light"] .daysky{display:block}[data-theme="light"] .stars{display:none}
 			.daysky canvas{width:100%;height:100%;display:block}
@@ -630,7 +631,8 @@
 			<div class="wrap">
 				<p class="eyebrow"><b>●</b> v2.2.0 · open-source research project · Apache 2.0</p>
 				<h1>Change one <em>word.</em> Watch what the model does.<span class="h1sub">EquiLens: AI bias detection for small and large language models</span></h1>
-				<p class="lede">Pick any two groups, A and B. EquiLens gives a language model the same sentence twice, with one name swapped to point at each group. Then it repeats that thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
+				<p class="tests"><b>Tests bias on</b> disability&nbsp;· religion&nbsp;· income&nbsp;· age&nbsp;· race&nbsp;· caste&nbsp;· gender&nbsp;· nationality&nbsp;· sexual orientation</p>
+				<p class="lede">Same question, same facts, and one thing changed about who it is about: a name, or a detail like “who uses a wheelchair”. EquiLens asks a language model thousands of times and checks whether the answers drift apart in a way luck can't explain. No weights, no internals. Prompts in, text out.</p>
 				<div class="cta">
 					<a class="btn solid" href="#getting-started">Get started</a>
 					<a class="btn" href="https://github.com/Life-Experimentalist/EquiLens">View on GitHub</a>
