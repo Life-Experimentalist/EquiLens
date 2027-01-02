@@ -18,9 +18,37 @@ export function start({ still = false } = {}) {
 	const root = document.documentElement;
 	const scene = new Scene();
 	const camera = new PerspectiveCamera(40, 1, 1, 12000);
-	const sun = new DirectionalLight(0xffffff, 2.4);
-	sun.position.set(-0.6, 1, 1);
-	scene.add(new AmbientLight(0xffffff, 1.2), sun);
+	// one light, placed where the sun or moon button is on screen
+	const sun = new DirectionalLight(0xffffff, 2.4), fill = new AmbientLight(0xffffff, 1.2);
+	scene.add(fill, sun);
+	const shadowTex = (() => {
+		const c = document.createElement("canvas"); c.width = c.height = 64;
+		const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+		f.addColorStop(0, "rgba(0,0,0,1)"); f.addColorStop(0.55, "rgba(0,0,0,.6)"); f.addColorStop(1, "rgba(0,0,0,0)");
+		g.fillStyle = f; g.fillRect(0, 0, 64, 64);
+		return new CanvasTexture(c);
+	})();
+	const shade = new SpriteMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+	const shadows = [], lamp = { x: 0, y: 0 }, at = new Vector3();
+	function playLight() {
+		const day = root.getAttribute("data-theme") === "light";
+		const b = document.getElementById("tog").getBoundingClientRect();
+		lamp.x = b.left + b.width / 2 - W / 2;
+		lamp.y = H / 2 - (b.top + b.height / 2);
+		sun.position.set(lamp.x, lamp.y, Math.max(W, H) * 0.45);
+		sun.color.set(day ? 0xffe0b0 : 0xa9bdff);
+		sun.intensity = day ? 2.7 : 1.9;
+		fill.color.set(day ? 0xfff6ea : 0xc4ccee);
+		fill.intensity = day ? 1.15 : 0.9;
+		shade.opacity = day ? 0.34 : 0.55;
+		// each shadow slides and stretches away from the light
+		shadows.forEach(([owner, s]) => {
+			owner.getWorldPosition(at);
+			const dx = at.x - lamp.x, dy = at.y - lamp.y, away = dx / (Math.hypot(dx, dy) || 1);
+			s.position.set(away * 44, -66, -20);
+			s.scale.set(128 + Math.abs(away) * 70, 30, 1);
+		});
+	}
 	let W = 0, H = 0, col = {};
 
 	// ---------- materials and labels follow the theme ----------
@@ -127,7 +155,10 @@ export function start({ still = false } = {}) {
 		g.show(kind);
 		g.tag = label(132, 38, name, accent);
 		g.tag.position.set(0, -100, 30);
-		g.add(mesh(plinth, tone, 0, -56), g.thing, g.tag);
+		const shadow = new Sprite(shade);
+		shadow.renderOrder = -0.5;
+		shadows.push([g, shadow]);
+		g.add(shadow, mesh(plinth, tone, 0, -56), g.thing, g.tag);
 		return g;
 	}
 
@@ -498,6 +529,7 @@ export function start({ still = false } = {}) {
 			table.children[0].position.z = -150;
 		}
 
+		playLight();
 		playSky(time);
 
 		renderer.setScissorTest(false);
