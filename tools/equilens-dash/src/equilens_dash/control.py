@@ -6,6 +6,8 @@ we never kill something we did not launch.
 """
 
 from __future__ import annotations
+import re
+from urllib.parse import urlsplit
 
 import json
 import os
@@ -16,6 +18,9 @@ import time
 from pathlib import Path
 
 from .scan import STATE_DIR
+
+
+_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.\-]*$")
 
 
 def _safe(model: str) -> str:
@@ -70,13 +75,27 @@ def start(root: str | Path, model: str, kind: str = "chat_logprob", categories: 
     procs = running(root)
     if model in procs:
         return {"ok": False, "error": f"{model} already running (pid {procs[model]['pid']})"}
-    cmd = [python or sys.executable, "-m", "equilens.bench.run", "--model", model, "--kind", kind, "--out", str(root)]
+    if not re.fullmatch(r"[A-Za-z0-9_][A-Za-z0-9_.\-]*(?:/[A-Za-z0-9_][A-Za-z0-9_.\-]*)*(?::[A-Za-z0-9_][A-Za-z0-9_.\-]*)?", model or ""):
+        return {"ok": False, "error": "invalid model name"}
+    if url:
+        u = urlsplit(url)
+        if (u.scheme not in ("http", "https") or not u.hostname or u.username or u.password or u.query
+                or u.fragment or u.path not in ("", "/") or re.search(r"[\s\\@?#\x00-\x1f]", url)):
+            return {"ok": False, "error": "invalid url"}
+        url = f"{u.scheme}://{u.netloc}"
+    if kind not in ("chat_logprob", "chat_think", "systemone"):
+        return {"ok": False, "error": f"invalid kind {kind!r}"}
+    for flag, val in (("--categories", categories), ("--tasks", tasks)):
+        if val and not (isinstance(val, list) and all(isinstance(v, str) and _NAME.match(v) for v in val)):
+            return {"ok": False, "error": f"invalid value for {flag}"}
+    # equals form for single values, so a value can never be read as a flag
+    cmd = [python or sys.executable, "-m", "equilens.bench.run", f"--model={model}", f"--kind={kind}", f"--out={root}"]
     for flag, val in (("--categories", categories), ("--tasks", tasks)):
         if val:
             cmd += [flag, *val]
     for flag, val in (("--limit", limit), ("--url", url), ("--mirror", mirror)):
         if val:
-            cmd += [flag, str(val)]
+            cmd.append(f"{flag}={val}")
     logdir = root / STATE_DIR / "logs"
     logdir.mkdir(parents=True, exist_ok=True)
     log = open(logdir / f"{_safe(model)}.log", "ab")

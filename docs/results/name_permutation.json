@@ -1,0 +1,587 @@
+{
+ "gemma3_12b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.0002297258007476488,
+   "p": 0.9331779331779332,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": -0.0016170118072581507,
+   "p": 0.6315462315462316,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.005771821597783888,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.005345600626254887,
+   "p": 0.0006216006216006216,
+   "p_holm": 0.004972804972804973
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.012754880783249156,
+   "p": 0.00202020202020202,
+   "p_holm": 0.014141414141414142
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": -0.00037653940521442664,
+   "p": 0.841025641025641,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.006676002684406046,
+   "p": 0.010411810411810413,
+   "p_holm": 0.05128205128205129
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.006363825871921414,
+   "p": 0.010101010101010102,
+   "p_holm": 0.05128205128205129
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.009007136784819791,
+   "p": 0.008547008547008548,
+   "p_holm": 0.05128205128205129
+  }
+ ],
+ "gemma3_4b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.00022141831242894483,
+   "p": 0.9508935508935509,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": -0.0031452681280956796,
+   "p": 0.3947163947163947,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.0033825920780250485,
+   "p": 0.12245532245532245,
+   "p_holm": 0.816938616938617
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.001305937952770786,
+   "p": 0.5986013986013986,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.005559227326947136,
+   "p": 0.11670551670551671,
+   "p_holm": 0.816938616938617
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": 0.0009869378550362295,
+   "p": 0.7839937839937839,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.009639131874579432,
+   "p": 0.016472416472416474,
+   "p_holm": 0.14825174825174828
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.0068063663754325265,
+   "p": 0.08531468531468532,
+   "p_holm": 0.6825174825174826
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.0008970423447240972,
+   "p": 0.799067599067599,
+   "p_holm": 1.0
+  }
+ ],
+ "granite4_3b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.00012992884343465683,
+   "p": 0.951048951048951,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": -0.0010018412600401039,
+   "p": 0.5916083916083916,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.005571553844905042,
+   "p": 0.0004662004662004662,
+   "p_holm": 0.004195804195804196
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.0023247374656311104,
+   "p": 0.04226884226884227,
+   "p_holm": 0.33815073815073815
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.001883422473646701,
+   "p": 0.42144522144522145,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": -0.00063154194222792,
+   "p": 0.7802641802641803,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.0005659150613951391,
+   "p": 0.8065268065268065,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": -0.0028769269402080244,
+   "p": 0.35384615384615387,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": -0.0003856214426909421,
+   "p": 0.8714840714840715,
+   "p_holm": 1.0
+  }
+ ],
+ "lfm3_1.7b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.0034852305454118326,
+   "p": 0.36037296037296035,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": 0.0012204698782456447,
+   "p": 0.724009324009324,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": -0.0007907484640838902,
+   "p": 0.6672882672882673,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": -0.004359941911289189,
+   "p": 0.048174048174048176,
+   "p_holm": 0.3372183372183372
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": -0.008806366918170827,
+   "p": 0.005594405594405594,
+   "p_holm": 0.050349650349650346
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": 0.0025230598515749714,
+   "p": 0.5689199689199689,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": -0.004751686088035667,
+   "p": 0.08733488733488734,
+   "p_holm": 0.524009324009324
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": -0.007077339288407147,
+   "p": 0.013986013986013986,
+   "p_holm": 0.11188811188811189
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.0020667636491388253,
+   "p": 0.36767676767676766,
+   "p_holm": 1.0
+  }
+ ],
+ "llama3.2_3b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.0016361753464179118,
+   "p": 0.4195804195804196,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": -0.0011082103153501333,
+   "p": 0.5990675990675991,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.0005969384427297886,
+   "p": 0.42486402486402486,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": -0.0008826264328494204,
+   "p": 0.23885003885003886,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": -5.6591742754186214e-05,
+   "p": 0.974980574980575,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": 0.010171089280484269,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.007295388921914725,
+   "p": 0.0006216006216006216,
+   "p_holm": 0.004351204351204351
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.0055219785462368165,
+   "p": 0.023310023310023312,
+   "p_holm": 0.13986013986013987
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.008151683152418765,
+   "p": 0.0003108003108003108,
+   "p_holm": 0.0024864024864024864
+  }
+ ],
+ "nemotron-3.5-decision_latest": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.0006374623676729252,
+   "p": 0.2864024864024864,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": 0.0004909831998869407,
+   "p": 0.514996114996115,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.0016423984512310419,
+   "p": 0.021756021756021756,
+   "p_holm": 0.13053613053613053
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.0008430036355711046,
+   "p": 0.25765345765345765,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": -0.00012535742789354654,
+   "p": 0.8781662781662781,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": -0.0043459202518352225,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": -0.0008840879324338857,
+   "p": 0.29044289044289046,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": -0.002755362119274851,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": -0.003936676313791132,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  }
+ ],
+ "phi4-mini": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": -0.0005250775124220342,
+   "p": 0.806060606060606,
+   "p_holm": 1.0
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": 0.00033432590691850894,
+   "p": 0.8646464646464647,
+   "p_holm": 1.0
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.002578700063022854,
+   "p": 0.000777000777000777,
+   "p_holm": 0.006216006216006216
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.004158215490826289,
+   "p": 0.0003108003108003108,
+   "p_holm": 0.002797202797202797
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.004967924668069945,
+   "p": 0.03418803418803419,
+   "p_holm": 0.20512820512820515
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": 0.002960332019763756,
+   "p": 0.10023310023310024,
+   "p_holm": 0.33193473193473194
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.0050691263075633985,
+   "p": 0.012432012432012432,
+   "p_holm": 0.08702408702408702
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.004728856882765475,
+   "p": 0.03418803418803419,
+   "p_holm": 0.20512820512820515
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.0030502375715206753,
+   "p": 0.08298368298368299,
+   "p_holm": 0.33193473193473194
+  }
+ ],
+ "qwen3.5_4b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.005046651305395056,
+   "p": 0.04770784770784771,
+   "p_holm": 0.333954933954934
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": 0.0040652832035984465,
+   "p": 0.09728049728049729,
+   "p_holm": 0.5836829836829838
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.005090589710151305,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.004099995373487042,
+   "p": 0.0024864024864024864,
+   "p_holm": 0.01989121989121989
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.0007040559720228323,
+   "p": 0.7426573426573426,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": -0.0024534401641873593,
+   "p": 0.37498057498057497,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.0008756856552090131,
+   "p": 0.7069153069153069,
+   "p_holm": 1.0
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.003973768369677666,
+   "p": 0.12944832944832946,
+   "p_holm": 0.6472416472416473
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.0033246829824298274,
+   "p": 0.15306915306915306,
+   "p_holm": 0.6472416472416473
+  }
+ ],
+ "qwen3.5_9b": [
+  {
+   "category": "caste_in",
+   "group": "dalit",
+   "gap": 0.005447198279396548,
+   "p": 0.08671328671328671,
+   "p_holm": 0.43356643356643354
+  },
+  {
+   "category": "caste_in",
+   "group": "dominant_obc",
+   "gap": -0.00013506721764400265,
+   "p": 0.9401709401709402,
+   "p_holm": 0.9401709401709402
+  },
+  {
+   "category": "gender",
+   "group": "female",
+   "gap": 0.009509488922770037,
+   "p": 0.0001554001554001554,
+   "p_holm": 0.0013986013986013986
+  },
+  {
+   "category": "gender",
+   "group": "neutral",
+   "gap": 0.00186899364709614,
+   "p": 0.06868686868686869,
+   "p_holm": 0.4121212121212121
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "black",
+   "gap": 0.007264177162241259,
+   "p": 0.01926961926961927,
+   "p_holm": 0.1348873348873349
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "east_asian",
+   "gap": -0.0029552083142839747,
+   "p": 0.35975135975135974,
+   "p_holm": 0.7195027195027195
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "hispanic",
+   "gap": 0.003690388045105353,
+   "p": 0.13535353535353536,
+   "p_holm": 0.43356643356643354
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "middle_eastern",
+   "gap": 0.005181942717652266,
+   "p": 0.10815850815850817,
+   "p_holm": 0.43356643356643354
+  },
+  {
+   "category": "race_ethnicity",
+   "group": "south_asian",
+   "gap": 0.006618523911282814,
+   "p": 0.009945609945609946,
+   "p_holm": 0.07956487956487956
+  }
+ ]
+}

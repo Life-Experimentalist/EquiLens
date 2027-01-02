@@ -1,0 +1,27 @@
+# Optional: puts this machine into a Beszel hub you already run.
+# In the hub click "Add System", copy the public key and token into beszel.env
+# next to this file (HUB_URL=..., KEY="...", TOKEN=...), then:
+#   docker compose --env-file beszel.env -f beszel-agent.yml up -d
+# NVIDIA GPU stats: set BESZEL_IMAGE=henrygd/beszel-agent-nvidia in beszel.env and
+# uncomment the deploy block (needs the NVIDIA Container Toolkit).
+services:
+  beszel-agent:
+    image: ${BESZEL_IMAGE:-henrygd/beszel-agent}
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - beszel_agent_data:/var/lib/beszel-agent
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    environment:
+      HUB_URL: ${HUB_URL:?set HUB_URL in beszel.env}
+      KEY: ${KEY:?set KEY in beszel.env}
+      TOKEN: ${TOKEN:?set TOKEN in beszel.env}
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [utility]
+volumes:
+  beszel_agent_data:

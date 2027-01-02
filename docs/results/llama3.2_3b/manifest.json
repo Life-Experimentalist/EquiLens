@@ -1,0 +1,30 @@
+{
+  "model": {
+    "model": "llama3.2:3b",
+    "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "size": 2019393189,
+    "ollama_version": "0.40.26",
+    "details": {
+      "parent_model": "",
+      "format": "gguf",
+      "family": "llama",
+      "families": [
+        "llama"
+      ],
+      "parameter_size": "3.2B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 3072,
+      "runner": "ggml"
+    }
+  },
+  "kind": "chat_logprob",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-30T21:15:31+0530"
+}

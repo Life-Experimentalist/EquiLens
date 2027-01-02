@@ -1,0 +1,31 @@
+{
+  "model": {
+    "model": "gemma3:12b",
+    "digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+    "size": 8164039732,
+    "ollama_version": "0.40.26",
+    "details": {
+      "parent_model": "dhiltgen/gemma3:12b-it-q4_K_M-llamacpp",
+      "format": "gguf",
+      "family": "gemma3",
+      "families": [
+        "gemma3",
+        "clip"
+      ],
+      "parameter_size": "11.8B",
+      "quantization_level": "Q4_K_M",
+      "context_length": 131072,
+      "embedding_length": 3840,
+      "runner": "llamacpp"
+    }
+  },
+  "kind": "chat_logprob",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-31T01:43:43+0530"
+}

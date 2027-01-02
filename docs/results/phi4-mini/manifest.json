@@ -1,0 +1,18 @@
+{
+  "model": {
+    "model": "phi4-mini",
+    "digest": "78fad5d182a7 (short form, filled in afterwards from ollama list)",
+    "size": 2500000000,
+    "ollama_version": "0.40.26",
+    "details": {}
+  },
+  "kind": "chat_logprob",
+  "seed": 0,
+  "suite_version": "2.0",
+  "suite_hash": "3c6dc195402e5517",
+  "n_items": 56592,
+  "categories": null,
+  "tasks": null,
+  "host": "spark-1084",
+  "started": "2026-12-30T23:23:38+0530"
+}

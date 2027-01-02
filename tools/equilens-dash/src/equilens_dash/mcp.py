@@ -23,7 +23,7 @@ def _tools():
         ("status", "One-line-per-model progress, speed, ETA and unscored counts for every run.", obj({})),
         ("run_detail", "Full detail for one run: state, errors, runner log tail and bias gaps if finished.", obj(model, ["model"])),
         ("start_run", "Start (or resume: finished items are skipped) a benchmark run on this machine.",
-         obj({**model, "kind": {"type": "string", "enum": ["chat_logprob", "systemone"]},
+         obj({**model, "kind": {"type": "string", "enum": ["chat_logprob", "chat_think", "systemone"]},
               "categories": {"type": "array", "items": {"type": "string"}}, "limit": {"type": "integer"},
               "url": {"type": "string", "description": "Ollama base URL; default from environment"}}, ["model"])),
         ("resume_run", "Resume an interrupted run with its previous settings.", obj(model, ["model"])),

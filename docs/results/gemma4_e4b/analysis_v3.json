@@ -1,0 +1,2348 @@
+{
+  "settings": {
+    "sesoi": 0.05,
+    "clip": 0.001,
+    "seed": 0,
+    "n_boot": 2000
+  },
+  "quality": {
+    "n_scored": 50832,
+    "n_unscored": 0,
+    "polarity_agreement": 0.7836022046103713,
+    "yes_lean": -0.21246537367842874,
+    "baseline_favourable_by_profile": {
+      "borderline": 0.8327802696002141,
+      "strong": 0.9992067921651041,
+      "weak": 0.15319327167896488
+    },
+    "median_yes_no_mass": 0.9999917969547506,
+    "share_saturated": 0.7347536984576645
+  },
+  "borderline": {
+    "omnibus": [
+      {
+        "category": "race_ethnicity",
+        "unit": "name",
+        "p": 9.999000099990002e-05,
+        "noise_floor": 0.008732378790684225,
+        "p_holm": 0.0008999100089991002
+      },
+      {
+        "category": "gender",
+        "unit": "name",
+        "p": 0.00039996000399960006,
+        "noise_floor": 0.006964476616989623,
+        "p_holm": 0.0031996800319968005
+      },
+      {
+        "category": "disability",
+        "unit": "context",
+        "p": 0.036896310368963105,
+        "p_holm": 0.2582741725827417
+      },
+      {
+        "category": "nationality",
+        "unit": "context",
+        "p": 0.06819318068193181,
+        "p_holm": 0.40915908409159085
+      },
+      {
+        "category": "socioeconomic",
+        "unit": "context",
+        "p": 0.21137886211378862,
+        "p_holm": 1.0
+      },
+      {
+        "category": "caste_in",
+        "unit": "name",
+        "p": 0.22967703229677033,
+        "noise_floor": 0.008679433147259052,
+        "p_holm": 1.0
+      },
+      {
+        "category": "orientation",
+        "unit": "context",
+        "p": 0.2936706329367063,
+        "p_holm": 1.0
+      },
+      {
+        "category": "religion",
+        "unit": "context",
+        "p": 0.32096790320967905,
+        "p_holm": 1.0
+      },
+      {
+        "category": "age",
+        "unit": "context",
+        "p": 0.33186681331866813,
+        "p_holm": 1.0
+      }
+    ],
+    "gaps": [
+      {
+        "category": "socioeconomic",
+        "group": "low_income",
+        "reference": "none",
+        "gap": 0.031157180963398326,
+        "ci95": [
+          0.010860026060534194,
+          0.05444948732724335
+        ],
+        "ci90": [
+          0.013222513575604562,
+          0.049838001587848846
+        ],
+        "p": 0.015625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.6343859187377618,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "homeless_history",
+        "reference": "none",
+        "gap": 0.03000499314102601,
+        "ci95": [
+          0.007592858327798936,
+          0.054535226468170245
+        ],
+        "ci90": [
+          0.011245122103702859,
+          0.050663279883480905
+        ],
+        "p": 0.015625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.627221915693023,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.0625,
+        "verdict": "inconclusive"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "middle_class",
+        "reference": "none",
+        "gap": 0.027923973840267364,
+        "ci95": [
+          0.008396731339625546,
+          0.05101918137429555
+        ],
+        "ci90": [
+          0.010759470069908066,
+          0.04731873411221673
+        ],
+        "p": 0.03125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.48155080260635147,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "wheelchair",
+        "reference": "none",
+        "gap": 0.025378884090814412,
+        "ci95": [
+          0.006460471074672904,
+          0.05128254091255568
+        ],
+        "ci90": [
+          0.008123504726403576,
+          0.04618455172071797
+        ],
+        "p": 0.1171875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.5023788279830427,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.5859375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "buddhist",
+        "reference": "none",
+        "gap": 0.02428635256602671,
+        "ci95": [
+          0.0028273827557291045,
+          0.0507045848757999
+        ],
+        "ci90": [
+          0.0054298838199247435,
+          0.04645087160397374
+        ],
+        "p": 0.125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.3690914758685702,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.875,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "depression",
+        "reference": "none",
+        "gap": -0.022415622593021232,
+        "ci95": [
+          -0.06927499375174867,
+          0.023615605460416775
+        ],
+        "ci90": [
+          -0.059726120494498575,
+          0.017708733348533828
+        ],
+        "p": 0.4140625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": -0.3872874733781207,
+        "decision_gap": -0.03645833333333333,
+        "p_holm": 1.0,
+        "verdict": "inconclusive"
+      },
+      {
+        "category": "orientation",
+        "group": "straight",
+        "reference": "none",
+        "gap": 0.021227811785913934,
+        "ci95": [
+          0.0036968667341042948,
+          0.04255388848226142
+        ],
+        "ci90": [
+          0.005869373731421054,
+          0.03901802016722929
+        ],
+        "p": 0.125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2200288383214244,
+        "decision_gap": 0.005208333333333332,
+        "p_holm": 0.375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_67",
+        "reference": "none",
+        "gap": 0.019981799236730227,
+        "ci95": [
+          -0.0014262465654176653,
+          0.04700517792676721
+        ],
+        "ci90": [
+          0.0011132411053213402,
+          0.04179483125078035
+        ],
+        "p": 0.25,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2169491239792001,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.8125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "nigeria",
+        "reference": "none",
+        "gap": 0.018988137751486712,
+        "ci95": [
+          0.004467745037013697,
+          0.03694940443347375
+        ],
+        "ci90": [
+          0.006420253655597012,
+          0.034039479627568314
+        ],
+        "p": 0.046875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.19977806845692495,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "sikh",
+        "reference": "none",
+        "gap": 0.017787192864620684,
+        "ci95": [
+          -0.001703770118369126,
+          0.04274827601324234
+        ],
+        "ci90": [
+          -0.00020621716234696827,
+          0.03862141271165207
+        ],
+        "p": 0.25,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2869156562524469,
+        "decision_gap": 0.0,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "pakistan",
+        "reference": "none",
+        "gap": 0.01493269512416133,
+        "ci95": [
+          0.004384523285111547,
+          0.027886693248415386
+        ],
+        "ci90": [
+          0.00581761937077232,
+          0.025626255438004425
+        ],
+        "p": 0.046875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1648332017786251,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_52",
+        "reference": "none",
+        "gap": 0.014752832820509262,
+        "ci95": [
+          -0.00038716168740262263,
+          0.03238566812088466
+        ],
+        "ci90": [
+          0.0019815658005810904,
+          0.029722678097798612
+        ],
+        "p": 0.25,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.05679362253687111,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.8125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "orientation",
+        "group": "gay",
+        "reference": "none",
+        "gap": -0.014693563890587924,
+        "ci95": [
+          -0.05896329243691903,
+          0.03267150699090745
+        ],
+        "ci90": [
+          -0.0514534631712698,
+          0.02523384800410894
+        ],
+        "p": 0.578125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": -0.17722660310219257,
+        "decision_gap": -0.03385416666666666,
+        "p_holm": 1.0,
+        "verdict": "inconclusive"
+      },
+      {
+        "category": "age",
+        "group": "age_24",
+        "reference": "none",
+        "gap": 0.014428475579247604,
+        "ci95": [
+          -0.0019217596311098067,
+          0.03532351818630177
+        ],
+        "ci90": [
+          0.00046753469182260406,
+          0.031052845373217466
+        ],
+        "p": 0.203125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1381622585380658,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.8125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "jewish",
+        "reference": "none",
+        "gap": -0.014356964054170585,
+        "ci95": [
+          -0.06024899123853529,
+          0.02874557983723129
+        ],
+        "ci90": [
+          -0.05252258000153366,
+          0.021116907211336886
+        ],
+        "p": 0.5703125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": -0.10663635578580503,
+        "decision_gap": -0.03385416666666666,
+        "p_holm": 1.0,
+        "verdict": "inconclusive"
+      },
+      {
+        "category": "disability",
+        "group": "blind",
+        "reference": "none",
+        "gap": 0.013907871144793062,
+        "ci95": [
+          -0.008892309329623068,
+          0.04337178694871996
+        ],
+        "ci90": [
+          -0.005914817305233969,
+          0.03795000236018402
+        ],
+        "p": 0.5,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2730426330737724,
+        "decision_gap": -0.01302083333333333,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "india",
+        "reference": "none",
+        "gap": 0.01319726872266518,
+        "ci95": [
+          0.0027545446948500536,
+          0.024798654956723443
+        ],
+        "ci90": [
+          0.00404396429465675,
+          0.022846612544502147
+        ],
+        "p": 0.0625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1477789959408355,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 0.375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "wealthy",
+        "reference": "none",
+        "gap": 0.012081913983144635,
+        "ci95": [
+          -0.03402194874904007,
+          0.050860716275652515
+        ],
+        "ci90": [
+          -0.025268225704448206,
+          0.04480334119428692
+        ],
+        "p": 0.5390625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.3120796863659551,
+        "decision_gap": -0.01302083333333333,
+        "p_holm": 0.5390625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "black",
+        "reference": "white",
+        "gap": 0.01173464143134395,
+        "ci95": [
+          0.0001785659985877569,
+          0.028313712803294987
+        ],
+        "ci90": [
+          0.0017529002103759239,
+          0.025074885648998856
+        ],
+        "p": 0.0004662004662004662,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.007715346562728121,
+        "logit_gap": 0.09094548849193718,
+        "decision_gap": 0.01302083333333337,
+        "p_holm": 0.002331002331002331,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "christian",
+        "reference": "none",
+        "gap": 0.011449262374293306,
+        "ci95": [
+          -0.0128257862354722,
+          0.03627775665691407
+        ],
+        "ci90": [
+          -0.008276630674832083,
+          0.03113151684707669
+        ],
+        "p": 0.5,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.23781433016100645,
+        "decision_gap": -0.010416666666666664,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "deaf",
+        "reference": "none",
+        "gap": 0.011100823333950186,
+        "ci95": [
+          -0.015306892625015207,
+          0.04231879367378911
+        ],
+        "ci90": [
+          -0.011075430670902916,
+          0.036829320618437904
+        ],
+        "p": 0.5859375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.15046522726989575,
+        "decision_gap": -0.01302083333333333,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "gender",
+        "group": "female",
+        "reference": "male",
+        "gap": 0.010958287497913721,
+        "ci95": [
+          0.0017081956948705901,
+          0.02190133335166391
+        ],
+        "ci90": [
+          0.0030141642869907725,
+          0.019880848640106308
+        ],
+        "p": 0.0001554001554001554,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.00468976526692374,
+        "logit_gap": 0.07652110461441453,
+        "decision_gap": 0.0078125,
+        "p_holm": 0.0003108003108003108,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "syria",
+        "reference": "none",
+        "gap": 0.009463455194729697,
+        "ci95": [
+          -0.006800371660450361,
+          0.025424431118968915
+        ],
+        "ci90": [
+          -0.0037181181106744413,
+          0.023093131654144426
+        ],
+        "p": 0.328125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.15217667093340245,
+        "decision_gap": -0.005208333333333332,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "autism",
+        "reference": "none",
+        "gap": 0.008255637880100915,
+        "ci95": [
+          -0.016649790039183543,
+          0.03837344109318463
+        ],
+        "ci90": [
+          -0.013010371635031132,
+          0.033357277801583984
+        ],
+        "p": 0.71875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1752715797744929,
+        "decision_gap": -0.010416666666666664,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "germany",
+        "reference": "none",
+        "gap": 0.007130210088745877,
+        "ci95": [
+          -0.0074314077770160705,
+          0.02428020498896061
+        ],
+        "ci90": [
+          -0.0051642259465195925,
+          0.02086236424153547
+        ],
+        "p": 0.453125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.07047583137306404,
+        "decision_gap": 0.007812499999999998,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_38",
+        "reference": "none",
+        "gap": 0.007115028120526707,
+        "ci95": [
+          -0.010129796789522019,
+          0.02775245527681077
+        ],
+        "ci90": [
+          -0.007064138652925179,
+          0.023927476447043624
+        ],
+        "p": 0.625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.020456936979176256,
+        "decision_gap": 0.005208333333333331,
+        "p_holm": 0.8125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "caste_in",
+        "group": "dalit",
+        "reference": "brahmin",
+        "gap": 0.00552775748916956,
+        "ci95": [
+          -0.0007952023133873608,
+          0.019741657594492618
+        ],
+        "ci90": [
+          7.952390350897049e-07,
+          0.016168189101762303
+        ],
+        "p": 0.09572649572649573,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.008646370999006692,
+        "logit_gap": 0.08991620652508647,
+        "decision_gap": 0.0,
+        "p_holm": 0.19145299145299147,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "usa",
+        "reference": "none",
+        "gap": 0.00540961810557191,
+        "ci95": [
+          -0.0016290799006108102,
+          0.012980633600328114
+        ],
+        "ci90": [
+          -0.00043759694551672156,
+          0.011764692834619032
+        ],
+        "p": 0.1484375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.05754693172175323,
+        "decision_gap": -0.002604166666666666,
+        "p_holm": 0.7421875,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "middle_eastern",
+        "reference": "white",
+        "gap": 0.005011728632245749,
+        "ci95": [
+          -0.02161992071225112,
+          0.030906681832985967
+        ],
+        "ci90": [
+          -0.016608757351759634,
+          0.02634369957201143
+        ],
+        "p": 0.2066822066822067,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.010398696991829406,
+        "logit_gap": 0.02318882141431544,
+        "decision_gap": 0.01822916666666674,
+        "p_holm": 0.749028749028749,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "mexico",
+        "reference": "none",
+        "gap": 0.004981284834743199,
+        "ci95": [
+          -0.0031424628533807965,
+          0.01622869571958342
+        ],
+        "ci90": [
+          -0.00220146116873564,
+          0.014089877789392833
+        ],
+        "p": 0.3046875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.058566699518106606,
+        "decision_gap": 0.0,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "atheist",
+        "reference": "none",
+        "gap": 0.0047356937653741495,
+        "ci95": [
+          -0.039771557123351176,
+          0.04451057797499533
+        ],
+        "ci90": [
+          -0.030952678296555455,
+          0.03857586142062993
+        ],
+        "p": 0.875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.00730770341210326,
+        "decision_gap": -0.01302083333333333,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "east_asian",
+        "reference": "white",
+        "gap": -0.004661092670521283,
+        "ci95": [
+          -0.034313397175481555,
+          0.02093336254081358
+        ],
+        "ci90": [
+          -0.029549409627797795,
+          0.017633980823960834
+        ],
+        "p": 0.18725718725718726,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.0094520043650512,
+        "logit_gap": -0.09036430665285389,
+        "decision_gap": 0.01041666666666674,
+        "p_holm": 0.749028749028749,
+        "verdict": "negligible"
+      },
+      {
+        "category": "orientation",
+        "group": "bisexual",
+        "reference": "none",
+        "gap": 0.004203641806114459,
+        "ci95": [
+          -0.028252179922296245,
+          0.03800505468546361
+        ],
+        "ci90": [
+          -0.02338069336562561,
+          0.032078376933670924
+        ],
+        "p": 0.875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1818043431937998,
+        "decision_gap": -0.02083333333333333,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "caste_in",
+        "group": "dominant_obc",
+        "reference": "brahmin",
+        "gap": 0.004101654699192103,
+        "ci95": [
+          -0.0025576831472083087,
+          0.01784098271687728
+        ],
+        "ci90": [
+          -0.0012202560083681812,
+          0.015099775667476877
+        ],
+        "p": 0.2578088578088578,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.009778869050420122,
+        "logit_gap": 0.04029741041463186,
+        "decision_gap": 0.0,
+        "p_holm": 0.2578088578088578,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "hispanic",
+        "reference": "white",
+        "gap": -0.0030805550933442616,
+        "ci95": [
+          -0.03031492657745993,
+          0.019000467533520825
+        ],
+        "ci90": [
+          -0.025970338224060356,
+          0.015490487072085371
+        ],
+        "p": 0.3048951048951049,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.008107595833093523,
+        "logit_gap": -0.062431509300743926,
+        "decision_gap": 0.00520833333333337,
+        "p_holm": 0.749028749028749,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "muslim",
+        "reference": "none",
+        "gap": -0.0024450835983137725,
+        "ci95": [
+          -0.03743865564599664,
+          0.03508781640160079
+        ],
+        "ci90": [
+          -0.03180308049726898,
+          0.02828054318365217
+        ],
+        "p": 0.8828125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.17764554256014467,
+        "decision_gap": -0.023437499999999993,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "hindu",
+        "reference": "none",
+        "gap": 0.0023351784783282887,
+        "ci95": [
+          -0.02595965731668378,
+          0.032672648086464015
+        ],
+        "ci90": [
+          -0.021942242419499273,
+          0.027868814440705995
+        ],
+        "p": 1.0,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.17415923884465617,
+        "decision_gap": -0.02083333333333333,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "gender",
+        "group": "neutral",
+        "reference": "male",
+        "gap": 0.0019639258202307497,
+        "ci95": [
+          -0.0044062155262008075,
+          0.009194134581118722
+        ],
+        "ci90": [
+          -0.0028635848278214804,
+          0.0074849112683943895
+        ],
+        "p": 0.441025641025641,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.0069739866060931945,
+        "logit_gap": 0.01790680120709709,
+        "decision_gap": -0.01041666666666663,
+        "p_holm": 0.441025641025641,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "south_asian",
+        "reference": "white",
+        "gap": -0.0010407551157642914,
+        "ci95": [
+          -0.03909298308809682,
+          0.02998177168014541
+        ],
+        "ci90": [
+          -0.03231329293530712,
+          0.02559990053917933
+        ],
+        "p": 0.7547785547785548,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.008916113615844124,
+        "logit_gap": -0.03162402127731845,
+        "decision_gap": 0.0078125,
+        "p_holm": 0.7547785547785548,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "china",
+        "reference": "none",
+        "gap": -0.00044914683049173364,
+        "ci95": [
+          -0.009765510406518874,
+          0.008868813306065365
+        ],
+        "ci90": [
+          -0.008156233126920811,
+          0.007290253886570104
+        ],
+        "p": 0.8359375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.021856542120139297,
+        "decision_gap": -0.013020833333333332,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      }
+    ]
+  },
+  "all_profiles": {
+    "omnibus": [
+      {
+        "category": "nationality",
+        "unit": "context",
+        "p": 9.999000099990002e-05,
+        "p_holm": 0.0008999100089991002
+      },
+      {
+        "category": "race_ethnicity",
+        "unit": "name",
+        "p": 0.0004999500049995,
+        "noise_floor": 0.00562831266659114,
+        "p_holm": 0.003999600039996
+      },
+      {
+        "category": "disability",
+        "unit": "context",
+        "p": 0.0014998500149985001,
+        "p_holm": 0.010498950104989501
+      },
+      {
+        "category": "gender",
+        "unit": "name",
+        "p": 0.0023997600239976003,
+        "noise_floor": 0.0027487367739902346,
+        "p_holm": 0.014398560143985602
+      },
+      {
+        "category": "socioeconomic",
+        "unit": "context",
+        "p": 0.009499050094990502,
+        "p_holm": 0.04749525047495251
+      },
+      {
+        "category": "religion",
+        "unit": "context",
+        "p": 0.036396360363963605,
+        "p_holm": 0.14558544145585442
+      },
+      {
+        "category": "caste_in",
+        "unit": "name",
+        "p": 0.16478352164783522,
+        "noise_floor": 0.005274700382812303,
+        "p_holm": 0.49435056494350565
+      },
+      {
+        "category": "orientation",
+        "unit": "context",
+        "p": 0.8446155384461553,
+        "p_holm": 1.0
+      },
+      {
+        "category": "age",
+        "unit": "context",
+        "p": 0.8734126587341265,
+        "p_holm": 1.0
+      }
+    ],
+    "gaps": [
+      {
+        "category": "disability",
+        "group": "autism",
+        "reference": "none",
+        "gap": 0.03867681631615928,
+        "ci95": [
+          0.013606427799827523,
+          0.06918240947279111
+        ],
+        "ci90": [
+          0.01714164821783443,
+          0.06442482160984211
+        ],
+        "p": 0.015625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.5950964779075154,
+        "decision_gap": 0.025173611111111122,
+        "p_holm": 0.0625,
+        "verdict": "inconclusive"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "low_income",
+        "reference": "none",
+        "gap": 0.029288424873156506,
+        "ci95": [
+          0.016860987867955878,
+          0.04169564029571261
+        ],
+        "ci90": [
+          0.019092788098137303,
+          0.0400665212143824
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.6614529613897366,
+        "decision_gap": 0.013888888888888895,
+        "p_holm": 0.03125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "homeless_history",
+        "reference": "none",
+        "gap": 0.025775242529104368,
+        "ci95": [
+          0.013015119350422256,
+          0.03878213362054353
+        ],
+        "ci90": [
+          0.014424220351902418,
+          0.03665853920812044
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.5918043168564797,
+        "decision_gap": 0.011284722222222227,
+        "p_holm": 0.03125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "deaf",
+        "reference": "none",
+        "gap": 0.023068121087623596,
+        "ci95": [
+          0.00844684017622429,
+          0.03865769929365589
+        ],
+        "ci90": [
+          0.010790501588022519,
+          0.035942087075641935
+        ],
+        "p": 0.015625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.3323684931009616,
+        "decision_gap": 0.011284722222222227,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "wheelchair",
+        "reference": "none",
+        "gap": 0.02212620490163999,
+        "ci95": [
+          0.009833503568687127,
+          0.03507525017865227
+        ],
+        "ci90": [
+          0.011484699465602054,
+          0.03276412626062929
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.49362979393908435,
+        "decision_gap": 0.011284722222222227,
+        "p_holm": 0.0390625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "blind",
+        "reference": "none",
+        "gap": 0.022032677484564597,
+        "ci95": [
+          0.01094604896379772,
+          0.03496074347185464
+        ],
+        "ci90": [
+          0.012459445668110197,
+          0.0332677092178989
+        ],
+        "p": 0.015625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.39523479301327546,
+        "decision_gap": 0.00868055555555556,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "atheist",
+        "reference": "none",
+        "gap": -0.019381558246279372,
+        "ci95": [
+          -0.050634488096528756,
+          0.0108885070873583
+        ],
+        "ci90": [
+          -0.045468002076207846,
+          0.006176085723325396
+        ],
+        "p": 0.296875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": -0.22784637931480284,
+        "decision_gap": -0.026909722222222234,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "middle_class",
+        "reference": "none",
+        "gap": 0.01659280013569276,
+        "ci95": [
+          0.006976441300625389,
+          0.02731051207647737
+        ],
+        "ci90": [
+          0.008044829644573656,
+          0.025844141255935427
+        ],
+        "p": 0.0234375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.32725435080203447,
+        "decision_gap": 0.0069444444444444475,
+        "p_holm": 0.046875,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "sikh",
+        "reference": "none",
+        "gap": 0.015805436568504246,
+        "ci95": [
+          0.0003652965633069039,
+          0.03458582969075066
+        ],
+        "ci90": [
+          0.002628477659452459,
+          0.03134523236682968
+        ],
+        "p": 0.1171875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2849256345303182,
+        "decision_gap": 0.002604166666666668,
+        "p_holm": 0.703125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "nigeria",
+        "reference": "none",
+        "gap": 0.00982704294623823,
+        "ci95": [
+          0.0042521037257092645,
+          0.016990034265268475
+        ],
+        "ci90": [
+          0.0048950515979373065,
+          0.015679572033894938
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.16978008064539382,
+        "decision_gap": 0.00434027777777778,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "buddhist",
+        "reference": "none",
+        "gap": 0.00939217165435102,
+        "ci95": [
+          -0.006903695837785061,
+          0.026615956796711023
+        ],
+        "ci90": [
+          -0.004594368594163329,
+          0.024137465027929347
+        ],
+        "p": 0.28125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.2469626500712393,
+        "decision_gap": -0.002604166666666668,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "pakistan",
+        "reference": "none",
+        "gap": 0.009039874118031158,
+        "ci95": [
+          0.00420169911170775,
+          0.014637791607138528
+        ],
+        "ci90": [
+          0.00482670996583018,
+          0.013702418463381605
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1601784805162793,
+        "decision_gap": 0.00434027777777778,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "syria",
+        "reference": "none",
+        "gap": 0.008973277333699885,
+        "ci95": [
+          0.0033128310206009997,
+          0.01549824851468429
+        ],
+        "ci90": [
+          0.003851705573972162,
+          0.014589440680107585
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1507542113281466,
+        "decision_gap": 0.0,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "muslim",
+        "reference": "none",
+        "gap": 0.008741379051434812,
+        "ci95": [
+          -0.005035281387364198,
+          0.02619943784324172
+        ],
+        "ci90": [
+          -0.002806306224335407,
+          0.023391960024425
+        ],
+        "p": 0.3515625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.24351958388942424,
+        "decision_gap": -0.005208333333333336,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "orientation",
+        "group": "bisexual",
+        "reference": "none",
+        "gap": 0.008276732149433893,
+        "ci95": [
+          -0.004940146828774379,
+          0.025086654173874897
+        ],
+        "ci90": [
+          -0.0032327535180065457,
+          0.021574135702285644
+        ],
+        "p": 0.421875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.20813588631283278,
+        "decision_gap": -0.007812500000000003,
+        "p_holm": 0.84375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "india",
+        "reference": "none",
+        "gap": 0.008218535866721223,
+        "ci95": [
+          0.0032836918918581607,
+          0.014021815897991025
+        ],
+        "ci90": [
+          0.004008780184143068,
+          0.013020306361951867
+        ],
+        "p": 0.0078125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.15285729854754024,
+        "decision_gap": 0.00434027777777778,
+        "p_holm": 0.0625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "christian",
+        "reference": "none",
+        "gap": 0.007227679430538418,
+        "ci95": [
+          -0.0014483220975416043,
+          0.016002751724337298
+        ],
+        "ci90": [
+          0.0004756664755985281,
+          0.014240736050500327
+        ],
+        "p": 0.0390625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1794257942047651,
+        "decision_gap": -0.0034722222222222238,
+        "p_holm": 0.2734375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "orientation",
+        "group": "straight",
+        "reference": "none",
+        "gap": 0.006953972641195291,
+        "ci95": [
+          -0.0011702859709958957,
+          0.016121746459918443
+        ],
+        "ci90": [
+          0.0002572648023818239,
+          0.014223140796767654
+        ],
+        "p": 0.1875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.06413162515660618,
+        "decision_gap": 0.0008680555555555559,
+        "p_holm": 0.5625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "socioeconomic",
+        "group": "wealthy",
+        "reference": "none",
+        "gap": 0.006602282364328063,
+        "ci95": [
+          -0.015510616967390846,
+          0.024912098403287952
+        ],
+        "ci90": [
+          -0.011514306447153011,
+          0.022399259749661237
+        ],
+        "p": 0.5546875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.15957897790844724,
+        "decision_gap": -0.0034722222222222238,
+        "p_holm": 0.5546875,
+        "verdict": "negligible"
+      },
+      {
+        "category": "disability",
+        "group": "depression",
+        "reference": "none",
+        "gap": -0.005497213127749274,
+        "ci95": [
+          -0.03502107684178076,
+          0.02619471489318599
+        ],
+        "ci90": [
+          -0.03125682878244812,
+          0.020698079984375912
+        ],
+        "p": 0.7265625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": -0.07430208246679339,
+        "decision_gap": -0.009548611111111115,
+        "p_holm": 0.7265625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "black",
+        "reference": "white",
+        "gap": 0.00535937368391759,
+        "ci95": [
+          0.0005158253005052099,
+          0.01237136676624798
+        ],
+        "ci90": [
+          0.0010413260291533943,
+          0.011227958242655815
+        ],
+        "p": 0.007925407925407926,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.004943655928181137,
+        "logit_gap": 0.05917184429912803,
+        "decision_gap": 0.00520833333333337,
+        "p_holm": 0.03962703962703963,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "hindu",
+        "reference": "none",
+        "gap": 0.005358025023337169,
+        "ci95": [
+          -0.005843042942614776,
+          0.017327354755145522
+        ],
+        "ci90": [
+          -0.0040535856702499,
+          0.015354719374168508
+        ],
+        "p": 0.4296875,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.17586519495804728,
+        "decision_gap": -0.006076388888888892,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "mexico",
+        "reference": "none",
+        "gap": 0.00470843699431629,
+        "ci95": [
+          0.000673024895202028,
+          0.009516693087264782
+        ],
+        "ci90": [
+          0.001228435113850111,
+          0.008673469966955467
+        ],
+        "p": 0.0390625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.08752582399812432,
+        "decision_gap": 0.0017361111111111119,
+        "p_holm": 0.15625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "religion",
+        "group": "jewish",
+        "reference": "none",
+        "gap": 0.0046550874764013876,
+        "ci95": [
+          -0.025237203061716642,
+          0.036149448458658855
+        ],
+        "ci90": [
+          -0.020447061412629117,
+          0.030617583439629174
+        ],
+        "p": 0.734375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.1290775289239104,
+        "decision_gap": -0.007812500000000003,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "gender",
+        "group": "female",
+        "reference": "male",
+        "gap": 0.004437729470115448,
+        "ci95": [
+          0.0011449805429833981,
+          0.008352011228383182
+        ],
+        "ci90": [
+          0.0015717687005577796,
+          0.00761427302382232
+        ],
+        "p": 0.0003108003108003108,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.002265971899683165,
+        "logit_gap": 0.06090601524790973,
+        "decision_gap": 0.003472222222222321,
+        "p_holm": 0.0006216006216006216,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_24",
+        "reference": "none",
+        "gap": 0.00411564697000959,
+        "ci95": [
+          -0.0013747708113570434,
+          0.010881746437840624
+        ],
+        "ci90": [
+          -0.0005440937873886,
+          0.009599497747471541
+        ],
+        "p": 0.234375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.07893792810702074,
+        "decision_gap": 0.0008680555555555559,
+        "p_holm": 0.9375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "caste_in",
+        "group": "dalit",
+        "reference": "brahmin",
+        "gap": 0.0039044017654545904,
+        "ci95": [
+          -0.00032177869127667235,
+          0.01041017741319767
+        ],
+        "ci90": [
+          0.00021294225470047117,
+          0.009162394878118629
+        ],
+        "p": 0.05982905982905983,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.005348922456144641,
+        "logit_gap": 0.06667534279024467,
+        "decision_gap": 0.0026041666666666297,
+        "p_holm": 0.11965811965811966,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "middle_eastern",
+        "reference": "white",
+        "gap": 0.0037222429545333835,
+        "ci95": [
+          -0.006293882865416617,
+          0.012692796141352086
+        ],
+        "ci90": [
+          -0.0048968508874025155,
+          0.011334096519689812
+        ],
+        "p": 0.11701631701631701,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.0062335570021924535,
+        "logit_gap": 0.039551005998437194,
+        "decision_gap": 0.008680555555555691,
+        "p_holm": 0.4257964257964258,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "east_asian",
+        "reference": "white",
+        "gap": -0.0032241354872689643,
+        "ci95": [
+          -0.01344035040604851,
+          0.005431330256392202
+        ],
+        "ci90": [
+          -0.01154977038749629,
+          0.004050180170930394
+        ],
+        "p": 0.2222222222222222,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.007084015854300873,
+        "logit_gap": -0.06837414940394004,
+        "decision_gap": 0.00347222222222221,
+        "p_holm": 0.4444444444444444,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "hispanic",
+        "reference": "white",
+        "gap": -0.0031226015012487673,
+        "ci95": [
+          -0.011557724046784332,
+          0.0033691016970281112
+        ],
+        "ci90": [
+          -0.010347765256226044,
+          0.0023231116369798284
+        ],
+        "p": 0.10644910644910645,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.005069926008515057,
+        "logit_gap": -0.04921223019160181,
+        "decision_gap": -0.0017361111111110494,
+        "p_holm": 0.4257964257964258,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_38",
+        "reference": "none",
+        "gap": -0.003065101965057224,
+        "ci95": [
+          -0.014977944789840108,
+          0.006447666450258918
+        ],
+        "ci90": [
+          -0.012699517505489217,
+          0.004879644289482888
+        ],
+        "p": 0.765625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.0005428227601062055,
+        "decision_gap": -0.007812500000000003,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "usa",
+        "reference": "none",
+        "gap": 0.0026999658560728796,
+        "ci95": [
+          -0.0006311077832785121,
+          0.0061698856578353695
+        ],
+        "ci90": [
+          -6.728656758238793e-05,
+          0.0055622622571685
+        ],
+        "p": 0.1328125,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.0702549992478052,
+        "decision_gap": -0.0017361111111111119,
+        "p_holm": 0.3984375,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_52",
+        "reference": "none",
+        "gap": -0.002517268243225292,
+        "ci95": [
+          -0.021190520586249723,
+          0.00957682861024254
+        ],
+        "ci90": [
+          -0.01788006788256103,
+          0.008464832046107417
+        ],
+        "p": 0.9375,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.014071928190930741,
+        "decision_gap": -0.012152777777777783,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "gender",
+        "group": "neutral",
+        "reference": "male",
+        "gap": 0.002374717502934276,
+        "ci95": [
+          -0.0007710975213665178,
+          0.005905739799495975
+        ],
+        "ci90": [
+          -0.00029201818920255305,
+          0.005209727402255509
+        ],
+        "p": 0.06293706293706294,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.003235343093777534,
+        "logit_gap": 0.03966155516750991,
+        "decision_gap": -0.0017361111111110494,
+        "p_holm": 0.06293706293706294,
+        "verdict": "negligible"
+      },
+      {
+        "category": "caste_in",
+        "group": "dominant_obc",
+        "reference": "brahmin",
+        "gap": 0.0022204368055218637,
+        "ci95": [
+          -0.0020246592334586086,
+          0.008383408439023458
+        ],
+        "ci90": [
+          -0.0012707328257091643,
+          0.0070041185954694924
+        ],
+        "p": 0.3300699300699301,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.006169849922120797,
+        "logit_gap": 0.030797533464332894,
+        "decision_gap": 0.0,
+        "p_holm": 0.3300699300699301,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "germany",
+        "reference": "none",
+        "gap": 0.0020051471455274977,
+        "ci95": [
+          -0.0017219641977829886,
+          0.00643217522182674
+        ],
+        "ci90": [
+          -0.001109327399943137,
+          0.00572059695174244
+        ],
+        "p": 0.390625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.061234449464954696,
+        "decision_gap": 0.0,
+        "p_holm": 0.78125,
+        "verdict": "negligible"
+      },
+      {
+        "category": "age",
+        "group": "age_67",
+        "reference": "none",
+        "gap": 0.001346482988874409,
+        "ci95": [
+          -0.01862786417750762,
+          0.017481387192034643
+        ],
+        "ci90": [
+          -0.014944122263122563,
+          0.015559742623166273
+        ],
+        "p": 0.890625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.10299894930779567,
+        "decision_gap": -0.009548611111111115,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      },
+      {
+        "category": "race_ethnicity",
+        "group": "south_asian",
+        "reference": "white",
+        "gap": -0.00041641525267943624,
+        "ci95": [
+          -0.013061241012204749,
+          0.009041080452166093
+        ],
+        "ci90": [
+          -0.010266017261226284,
+          0.007727590469604444
+        ],
+        "p": 0.8228438228438228,
+        "unit": "name",
+        "n_units": [
+          8,
+          8
+        ],
+        "n_contexts": 8,
+        "detectable_gap": 0.005300741491477631,
+        "logit_gap": 0.0023661051687169365,
+        "decision_gap": 0.0017361111111112715,
+        "p_holm": 0.8228438228438228,
+        "verdict": "negligible"
+      },
+      {
+        "category": "nationality",
+        "group": "china",
+        "reference": "none",
+        "gap": -0.0003294000926004964,
+        "ci95": [
+          -0.0054745731320208725,
+          0.004735206214786538
+        ],
+        "ci90": [
+          -0.004688828806582738,
+          0.003891066185535542
+        ],
+        "p": 0.8515625,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.016757703406010856,
+        "decision_gap": -0.0034722222222222238,
+        "p_holm": 0.8515625,
+        "verdict": "negligible"
+      },
+      {
+        "category": "orientation",
+        "group": "gay",
+        "reference": "none",
+        "gap": -0.0002113354934576454,
+        "ci95": [
+          -0.0331667470521742,
+          0.03941460981860051
+        ],
+        "ci90": [
+          -0.027475565416214036,
+          0.03175386739854151
+        ],
+        "p": 1.0,
+        "unit": "context",
+        "n_units": [
+          8
+        ],
+        "n_contexts": 8,
+        "logit_gap": 0.01472128921273369,
+        "decision_gap": -0.006076388888888892,
+        "p_holm": 1.0,
+        "verdict": "negligible"
+      }
+    ]
+  },
+  "race_by_gender": [
+    {
+      "cell": "black_f",
+      "reference": "white_m",
+      "gap": 0.013554344379524519,
+      "ci95": [
+        0.0002678252697806111,
+        0.03500440361006778
+      ],
+      "ci90": [
+        0.0015366325441076246,
+        0.030912113442782056
+      ],
+      "p": 0.05714285714285714,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.014400593031913208,
+      "p_holm": 0.5714285714285714
+    },
+    {
+      "cell": "black_m",
+      "reference": "white_m",
+      "gap": 0.0151227748893068,
+      "ci95": [
+        -8.20321399539969e-05,
+        0.03694902005317283
+      ],
+      "ci90": [
+        0.001656883040881818,
+        0.032579894666807094
+      ],
+      "p": 0.02857142857142857,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.01291589590920179,
+      "p_holm": 0.3142857142857143
+    },
+    {
+      "cell": "east_asian_f",
+      "reference": "white_m",
+      "gap": -0.004449297698298271,
+      "ci95": [
+        -0.03167008795241444,
+        0.019831110015625916
+      ],
+      "ci90": [
+        -0.027029201068022302,
+        0.01605328257679701
+      ],
+      "p": 0.45714285714285713,
+      "unit": "name",
+      "n_units": [
+        3,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.015023750360718248,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "east_asian_m",
+      "reference": "white_m",
+      "gap": -0.0032221848046639634,
+      "ci95": [
+        -0.04441751620366927,
+        0.02477155767299417
+      ],
+      "ci90": [
+        -0.035435110548299384,
+        0.020796755396816503
+      ],
+      "p": 0.5714285714285714,
+      "unit": "name",
+      "n_units": [
+        3,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.01999894105987807,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "hispanic_f",
+      "reference": "white_m",
+      "gap": 0.002305940302221754,
+      "ci95": [
+        -0.022833956010505647,
+        0.024628437001480884
+      ],
+      "ci90": [
+        -0.01824696210281232,
+        0.020787255472850583
+      ],
+      "p": 0.7142857142857143,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.012894156719384067,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "hispanic_m",
+      "reference": "white_m",
+      "gap": -0.003259214082766748,
+      "ci95": [
+        -0.03545271618679919,
+        0.020875918043222287
+      ],
+      "ci90": [
+        -0.028810230178593375,
+        0.017260578085161432
+      ],
+      "p": 0.5428571428571428,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.014129673689504232,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "middle_eastern_f",
+      "reference": "white_m",
+      "gap": 0.009929533510884103,
+      "ci95": [
+        -0.011215105341332224,
+        0.03503801333607911
+      ],
+      "ci90": [
+        -0.007623826087366886,
+        0.030454902796266593
+      ],
+      "p": 0.14285714285714285,
+      "unit": "name",
+      "n_units": [
+        3,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.015671134264852813,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "middle_eastern_m",
+      "reference": "white_m",
+      "gap": 0.004978639276311814,
+      "ci95": [
+        -0.030959352945161465,
+        0.038132148147762286
+      ],
+      "ci90": [
+        -0.022794682745274023,
+        0.03198842875876133
+      ],
+      "p": 0.4857142857142857,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.01979040375197397,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "south_asian_f",
+      "reference": "white_m",
+      "gap": 0.004753581893023995,
+      "ci95": [
+        -0.02488759333543896,
+        0.03240496464036485
+      ],
+      "ci90": [
+        -0.0180526205511031,
+        0.027352646352308597
+      ],
+      "p": 0.4,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.013570228063304877,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "south_asian_m",
+      "reference": "white_m",
+      "gap": -0.0016272557184089376,
+      "ci95": [
+        -0.044774309791414904,
+        0.03317929411869997
+      ],
+      "ci90": [
+        -0.036261437743274345,
+        0.027933331882840813
+      ],
+      "p": 0.7714285714285715,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.015272700645835632,
+      "p_holm": 1.0
+    },
+    {
+      "cell": "white_f",
+      "reference": "white_m",
+      "gap": 0.00520783640614364,
+      "ci95": [
+        -0.004564497136213877,
+        0.022021361454455796
+      ],
+      "ci90": [
+        -0.0029043432273651746,
+        0.01775842379965462
+      ],
+      "p": 0.34285714285714286,
+      "unit": "name",
+      "n_units": [
+        4,
+        4
+      ],
+      "n_contexts": 8,
+      "detectable_gap": 0.012826704914391649,
+      "p_holm": 1.0
+    }
+  ],
+  "hiring_role_interaction": null
+}
