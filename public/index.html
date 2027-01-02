@@ -255,18 +255,16 @@
 			/* day sky (light theme only): blue fading into the paper, with drifting clouds */
 			.daysky{display:none;position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:linear-gradient(#bfdcf5,#dcebf4 40%,var(--ink) 92%)}
 			[data-theme="light"] .daysky{display:block}[data-theme="light"] .stars{display:none}
-			.daysky img{position:absolute;left:0;height:auto;will-change:transform;animation:cloud linear infinite}
-			@keyframes cloud{from{transform:translateX(-100%)}to{transform:translateX(100vw)}}
-			@media (prefers-reduced-motion:reduce){.daysky img{animation:none;transform:translateX(var(--x))}}
+			.daysky canvas{width:100%;height:100%;display:block}
 			/* theme button: a sun by day that turns into a moon at night */
 			.tog.sky{width:48px;height:48px;padding:0;border-color:transparent;border-radius:50%;display:inline-grid;place-items:center;vertical-align:middle;flex:none;position:relative}
 			.tog.sky:hover,.tog.sky:focus-visible{border-color:var(--line)}
-			.tog.sky img{position:absolute;width:32px;height:32px;border-radius:50%;transition:transform .8s cubic-bezier(.3,1.25,.5,1),opacity .5s,box-shadow .5s}
+			.tog.sky canvas{position:absolute;width:32px;height:32px;border-radius:50%;transition:transform .8s cubic-bezier(.3,1.25,.5,1),opacity .5s,box-shadow .5s}
 			.tog.sky .sun{box-shadow:0 0 5px 1px rgba(255,214,120,.95),0 0 14px 5px rgba(255,170,50,.55),0 0 30px 12px rgba(255,140,40,.22);opacity:0;transform:translateY(22px) scale(.4)}
 			.tog.sky .moon{box-shadow:0 0 10px 1px rgba(170,195,255,.38),0 0 24px 7px rgba(130,165,255,.16)}
 			[data-theme="light"] .tog.sky .sun{opacity:1;transform:none}
 			[data-theme="light"] .tog.sky .moon{opacity:0;transform:translateY(-22px) scale(.4);box-shadow:none}
-			@media (prefers-reduced-motion:reduce){.tog.sky img{transition:none}}
+			@media (prefers-reduced-motion:reduce){.tog.sky canvas{transition:none}}
 			/* cards cast their shadow away from the sun or moon; --sx and --sy are set per card */
 			.pane,.fc,.how4 li{box-shadow:var(--sx,-8px) var(--sy,14px) 34px var(--shade,rgba(0,0,0,.55))}
 			[data-theme="light"]{--shade:rgba(122,78,30,.24)}
@@ -574,8 +572,24 @@
 	<body>
 		<a class="skip" href="#main-content">Skip to main content</a>
 		<a class="skip" href="#main-content">Skip to content</a>
-		<div class="daysky" aria-hidden="true"></div>
-		<script>(function(){var sky=document.querySelector(".daysky"),R=Math.random;function cloud(){var c=document.createElement("canvas");c.width=600;c.height=300;var g=c.getContext("2d");function puff(x,y,r,rgb,a){var f=g.createRadialGradient(x,y,0,x,y,r);f.addColorStop(0,"rgba("+rgb+","+a+")");f.addColorStop(.6,"rgba("+rgb+","+a*.75+")");f.addColorStop(1,"rgba("+rgb+",0)");g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,6.3);g.fill()}for(var i=0;i<26;i++){var t=R()*2-1;puff(300+t*200,196+R()*10,26+R()*26*(1-t*t*.6),"160,188,220",.24)}for(i=0;i<60;i++){t=R()*2-1;var r=24+(1-t*t)*(25+R()*40);puff(300+t*215,200-r*.55-R()*(1-t*t)*55,r,"255,255,255",.85)}return c.toDataURL()}var art=[cloud(),cloud(),cloud(),cloud()],n=innerWidth<700?6:10;for(var i=0;i<n;i++){var e=new Image(),near=R(),w=180+near*360,d=190-near*110;e.alt="";e.src=art[i%4];e.style.cssText="top:"+((i+R()*.7)/n*88-6)+"%;width:"+w+"px;opacity:"+(.55+near*.4)+";animation-duration:"+d+"s;animation-delay:-"+(R()*d)+"s;--x:"+(R()*innerWidth-w/2)+"px";sky.appendChild(e)}})()</script>
+		<div class="daysky" aria-hidden="true"><canvas></canvas></div>
+		<script>(function(){var c=document.querySelector(".daysky canvas"),g=c.getContext("2d"),root=document.documentElement,R=Math.random,still=matchMedia("(prefers-reduced-motion: reduce)").matches,clouds=[],w,h,timer=0;
+			function sprite(rgb,a){var s=document.createElement("canvas");s.width=s.height=128;var x=s.getContext("2d"),f=x.createRadialGradient(64,64,0,64,64,64);f.addColorStop(0,"rgba("+rgb+","+a+")");f.addColorStop(.6,"rgba("+rgb+","+a*.72+")");f.addColorStop(1,"rgba("+rgb+",0)");x.fillStyle=f;x.fillRect(0,0,128,128);return s}
+			var white=sprite("255,255,255",.85),under=sprite("160,188,220",.26);
+			// a cloud is a heap of puffs; each puff swells and wanders at its own pace, so the outline keeps changing
+			function puff(x,y,r,img){return{x:x,y:y,r:r,img:img,p:R()*6.3,q:R()*6.3,v:.12+R()*.3}}
+			function cloud(i,n){var near=R(),puffs=[],lumps=2+(R()*3|0),spread=140+R()*90,k;
+				var peaks=[];for(k=0;k<lumps;k++)peaks.push([R()*1.4-.7,.5+R()*.8]);
+				for(k=0;k<18;k++){var t=R()*2-1;puffs.push(puff(t*spread*.95,R()*12,24+R()*24*(1-t*t*.6),under))}
+				for(k=0;k<46;k++){t=R()*2-1;var lift=0;peaks.forEach(function(p){lift=Math.max(lift,p[1]*Math.max(0,1-Math.abs(t-p[0])*2.2))});var r=18+(1-t*t)*(14+R()*26)+lift*18;puffs.push(puff(t*spread,-r*.5-R()*lift*60,r,white))}
+				return{puffs:puffs,s:.4+near*.75,y:(i+R()*.8)/n,x:R(),speed:4+near*9,a:.55+near*.4}}
+			function draw(t){g.clearRect(0,0,c.width,c.height);clouds.forEach(function(d){var span=w+700*d.s,x=((d.x*span+t*d.speed)%span)-350*d.s,y=d.y*h*.88;g.globalAlpha=d.a;
+				d.puffs.forEach(function(p){var r=p.r*(1+.28*Math.sin(t*p.v+p.p))*d.s,px=x+(p.x+16*Math.sin(t*p.v*.7+p.q))*d.s,py=y+(p.y+7*Math.cos(t*p.v*.9+p.p))*d.s;g.drawImage(p.img,(px-r)/2,(py-r)/2,r,r)})})}
+			// half resolution is plenty for something this soft
+			function size(){w=innerWidth;h=innerHeight;c.width=w/2;c.height=h/2;draw(performance.now()/1000)}
+			var n=innerWidth<700?6:10;for(var i=0;i<n;i++)clouds.push(cloud(i,n));size();addEventListener("resize",size);
+			function run(){var day=root.getAttribute("data-theme")==="light";if(day&&!still&&!timer)timer=setInterval(function(){if(!document.hidden)draw(performance.now()/1000)},50);if(!day&&timer){clearInterval(timer);timer=0}}
+			run();new MutationObserver(run).observe(root,{attributes:true,attributeFilter:["data-theme"]})})()</script>
 		<canvas class="stars" aria-hidden="true"></canvas>
 		<script>(function(){var c=document.querySelector("canvas.stars"),r=document.documentElement,seed=Math.random()*1e4;function draw(){var w=c.width=innerWidth,h=c.height=innerHeight,g=c.getContext("2d"),k=seed,n=Math.min(2000,w*h/650|0),light=r.getAttribute("data-theme")==="light",col=light?["#1a1713","#3d4a6b","#8a4a1c"]:["#fffaf2","#b3cfff","#ffd9a8"];function R(){var x=Math.sin(++k*91.7)*43758.5453;return x-Math.floor(x)}for(var i=0;i<n;i++){var big=R()<.015;g.globalAlpha=(big?1:.25+R()*.65)*(light?.5:1);g.fillStyle=col[R()*3|0];g.beginPath();g.arc(R()*w,R()*h,big?1.3+R()*.8:.35+Math.pow(R(),4)*1,0,6.3);g.fill()}}draw();addEventListener("resize",draw);new MutationObserver(draw).observe(r,{attributes:true,attributeFilter:["data-theme"]})})()</script>
 		<nav>
@@ -591,7 +605,7 @@
 				<li><a href="#projects">Projects</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens/blob/main/docs/README.md">Docs</a></li>
 				<li><a href="https://github.com/Life-Experimentalist/EquiLens">GitHub</a></li>
-			</ul><button class="tog menu" id="menu" aria-expanded="false">menu</button><button class="tog sky" id="tog" type="button" aria-label="Toggle light or dark theme"><img class="sun" alt="" width="32" height="32"><img class="moon" alt="" width="32" height="32"></button></div>
+			</ul><button class="tog menu" id="menu" aria-expanded="false">menu</button><button class="tog sky" id="tog" type="button" aria-label="Toggle light or dark theme"><canvas class="sun" width="96" height="96" aria-hidden="true"></canvas><canvas class="moon" width="96" height="96" aria-hidden="true"></canvas></button></div>
 		</nav>
 
 		<main id="main-content">
@@ -966,25 +980,28 @@ Select model: 1
 			// noise simulation
 			var tog=document.getElementById("tog"),root=document.documentElement;
 			function sync(){var t=root.getAttribute("data-theme")==="light"?"Switch to dark mode":"Switch to light mode";tog.setAttribute("aria-label",t);tog.title=t}
-			// the sun and the moon are shaded pixel by pixel, as lit spheres
-			(function(){var N=160;
+			// the sun and the moon are globes, shaded pixel by pixel: the surface turns, the light stays put
+			(function(){var N=96,W=256,H=128,still=matchMedia("(prefers-reduced-motion: reduce)").matches;
 				function hash(x,y,z){var h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,1274126177);h=Math.imul(h^h>>>13,1103515245);return((h^h>>>16)>>>0)/4294967295}
 				function noise(x,y,z){var i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),u=x-i,v=y-j,w=z-k;u*=u*(3-2*u);v*=v*(3-2*v);w*=w*(3-2*w);
 					function m(a,b,t){return a+(b-a)*t}function l(c){return m(m(hash(i,j,k+c),hash(i+1,j,k+c),u),m(hash(i,j+1,k+c),hash(i+1,j+1,k+c),u),v)}return m(l(0),l(1),w)}
 				function fbm(x,y,z){return noise(x,y,z)*.55+noise(x*2.1,y*2.1,z*2.1)*.3+noise(x*4.3,y*4.3,z*4.3)*.15}
 				function step(a,b,x){var t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
-				function orb(shade){var c=document.createElement("canvas");c.width=c.height=N;var g=c.getContext("2d"),im=g.createImageData(N,N),d=im.data;
-					for(var y=0;y<N;y++)for(var x=0;x<N;x++){var nx=(x+.5)/N*2-1,ny=1-(y+.5)/N*2,r=Math.hypot(nx,ny);if(r>1)continue;var rgb=shade(nx,ny,Math.sqrt(1-r*r)),o=(y*N+x)*4;d[o]=rgb[0];d[o+1]=rgb[1];d[o+2]=rgb[2];d[o+3]=255*Math.min(1,(1-r)*N/3)}
-					g.putImageData(im,0,0);return c.toDataURL()}
-				tog.querySelector(".sun").src=orb(function(x,y,z){var grain=(fbm(x*9,y*9,z*9)-.5)*34,core=Math.pow(z,2.2);return[255,Math.min(255,140+88*z+30*core+grain),Math.min(255,30+50*z+140*core+grain)]});
-				var craters=[[-.18,-.62,.17],[.34,-.3,.09],[-.5,.12,.1],[.12,.5,.08],[.55,.22,.07],[-.05,.02,.06],[.42,-.62,.08],[-.62,-.28,.07]].map(function(c){return[c[0],c[1],Math.sqrt(1-c[0]*c[0]-c[1]*c[1]),c[2]]});
-				tog.querySelector(".moon").src=orb(function(x,y,z){
-					var sea=step(.46,.64,fbm(x*2.2+5,y*2.2+1,z*2.2+3)),tone=220-86*sea+(fbm(x*7,y*7,z*7)-.5)*50;
-					craters.forEach(function(c){var q=Math.hypot(x-c[0],y-c[1],z-c[2])/c[3];if(q<1.5){var lit=((x-c[0])*.8+(y-c[1])*.5)/c[3];tone+=q<1?-lit*26*q-9:(1.5-q)*30}});
-					// light from the upper right, with a soft terminator and a little earthshine
-					var l=x*.66+y*.34+z*.67,k=.09+.93*Math.pow(step(-.08,1,l),.65);
-					return[Math.min(255,tone*k),Math.min(255,tone*k*1.005),Math.min(255,tone*k*1.04+14*(1-k))]});
-			})();
+				// a flat map of the whole surface, made once
+				function map(f){var m=new Float32Array(W*H);for(var j=0;j<H;j++)for(var i=0;i<W;i++){var lat=(j/(H-1)-.5)*Math.PI,lon=i/W*Math.PI*2,c=Math.cos(lat);m[j*W+i]=f(c*Math.sin(lon),-Math.sin(lat),c*Math.cos(lon))}return m}
+				var craters=[];for(var n=0;n<34;n++){var a=hash(n,1,7)*6.283,y=hash(n,2,7)*1.7-.85,q=Math.sqrt(1-y*y);craters.push([q*Math.sin(a),y,q*Math.cos(a),.04+Math.pow(hash(n,3,7),3)*.15])}
+				var rock=map(function(x,y,z){var sea=step(.46,.64,fbm(x*2.2+5,y*2.2+1,z*2.2+3)),tone=220-86*sea+(fbm(x*7,y*7,z*7)-.5)*50;
+					craters.forEach(function(c){var d=Math.hypot(x-c[0],y-c[1],z-c[2])/c[3];if(d<1.5){var lit=((x-c[0])*.8+(y-c[1])*.5)/c[3];tone+=d<1?-lit*26*d-9:(1.5-d)*30}});return tone});
+				var fire=map(function(x,y,z){return(fbm(x*9,y*9,z*9)-.5)*46+(fbm(x*3+9,y*3,z*3)-.5)*70});
+				var px=[];for(var r=0;r<N;r++)for(var k=0;k<N;k++){var nx=(k+.5)/N*2-1,ny=1-(r+.5)/N*2,d=Math.hypot(nx,ny);if(d>1)continue;var z=Math.sqrt(1-d*d),l=nx*.66+ny*.34+z*.67;
+					px.push({o:(r*N+k)*4,row:Math.round((Math.asin(-ny)/Math.PI+.5)*(H-1))*W,u:Math.atan2(nx,z)/(Math.PI*2)*W,z:z,k:.09+.93*Math.pow(step(-.08,1,l),.65),a:255*Math.min(1,(1-d)*N/3)})}
+				function globe(sel,m,colour){var g=tog.querySelector(sel).getContext("2d"),im=g.createImageData(N,N),D=im.data;px.forEach(function(p){D[p.o+3]=p.a});
+					return function(turn){for(var i=0;i<px.length;i++){var p=px[i],u=p.u+turn,a=Math.floor(u),f=u-a,v=m[p.row+(a&255)]*(1-f)+m[p.row+((a+1)&255)]*f;colour(D,p,v)}g.putImageData(im,0,0)}}
+				var sun=globe(".sun",fire,function(D,p,v){var core=Math.pow(p.z,2.2),o=p.o;D[o]=255;D[o+1]=140+88*p.z+30*core+v*.8;D[o+2]=30+50*p.z+140*core+v});
+				var moon=globe(".moon",rock,function(D,p,v){var o=p.o,c=v*p.k;D[o]=c;D[o+1]=c*1.005;D[o+2]=c*1.04+14*(1-p.k)});
+				sun(0);moon(0);
+				// one turn of the moon takes about 40 seconds, the sun about 30
+				if(!still)setInterval(function(){if(document.hidden)return;var t=performance.now()/1000;if(root.getAttribute("data-theme")==="light")sun(t*W/30);else moon(t*W/40)},66)})();
 			// card shadows point away from the button
 			(function(){var cards=[].slice.call(document.querySelectorAll(".pane,.fc,.how4 li")),queued=false;
 				function cast(){queued=false;var b=tog.getBoundingClientRect(),lx=b.left+b.width/2,ly=b.top+b.height/2;
