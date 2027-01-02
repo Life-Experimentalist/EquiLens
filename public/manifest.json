@@ -16,13 +16,13 @@
     "dir": "ltr",
     "icons": [
         {
-            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230e0d0b' rx='24'/><circle cx='96' cy='96' r='52' fill='none' stroke='%23ff5a1f' stroke-width='14'/><rect x='89' y='30' width='14' height='132' fill='%23ff5a1f'/></svg>",
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' fill='%230e0d0b' rx='24'/><g transform='translate(26.88 26.88) scale(1.3824)' fill='none' stroke='%23ff5a1f' stroke-linecap='round'><circle cx='50' cy='50' r='42' stroke-width='9'/><path d='M28 40H72M28 69L72 55' stroke-width='10'/></g></svg>",
             "sizes": "192x192",
             "type": "image/svg+xml",
             "purpose": "any maskable"
         },
         {
-            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230e0d0b' rx='64'/><circle cx='256' cy='256' r='140' fill='none' stroke='%23ff5a1f' stroke-width='36'/><rect x='238' y='70' width='36' height='372' fill='%23ff5a1f'/></svg>",
+            "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='%230e0d0b' rx='64'/><g transform='translate(71.68 71.68) scale(3.6864)' fill='none' stroke='%23ff5a1f' stroke-linecap='round'><circle cx='50' cy='50' r='42' stroke-width='9'/><path d='M28 40H72M28 69L72 55' stroke-width='10'/></g></svg>",
             "sizes": "512x512",
             "type": "image/svg+xml",
             "purpose": "any maskable"
