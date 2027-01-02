@@ -4,7 +4,7 @@
 import {
 	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
 	SphereGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
-	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
+	EdgesGeometry, LineSegments, PlaneGeometry, ShadowMaterial, PCFShadowMap, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
 	SRGBColorSpace, Points, ShaderMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 import { createFlight } from "./flight.js";
@@ -21,15 +21,30 @@ export function start({ still = false } = {}) {
 	// one light, placed where the sun or moon button is on screen
 	const sun = new DirectionalLight(0xffffff, 2.4), fill = new AmbientLight(0xffffff, 1.2);
 	scene.add(fill, sun);
-	const shadowTex = (() => {
+	// real shadow maps: silhouettes, thrown away from the sun or moon
+	renderer.shadowMap.enabled = true;
+	renderer.shadowMap.type = PCFShadowMap;
+	sun.castShadow = true;
+	sun.shadow.mapSize.setScalar(innerWidth <= 900 ? 1024 : 2048);
+	sun.shadow.bias = -0.0008;
+	sun.shadow.normalBias = 1.5;
+	const ground = new ShadowMaterial({ transparent: true, depthWrite: false });
+	// shadows thin out with distance from the thing casting them, as they do outdoors
+	ground.onBeforeCompile = (shader) => {
+		shader.vertexShader = "varying vec2 away;\n" + shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n away = position.xy;");
+		shader.fragmentShader = "varying vec2 away;\n" + shader.fragmentShader.replace("#include <tonemapping_fragment>", "gl_FragColor.a *= 1.0 - smoothstep(60.0, 250.0, length(away));\n#include <tonemapping_fragment>");
+	};
+	const floorGeo = new PlaneGeometry(520, 440);
+	// a small soft patch where each thing touches its floor, where little skylight reaches
+	const discTex = (() => {
 		const c = document.createElement("canvas"); c.width = c.height = 64;
 		const g = c.getContext("2d"), f = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-		f.addColorStop(0, "rgba(0,0,0,1)"); f.addColorStop(0.55, "rgba(0,0,0,.6)"); f.addColorStop(1, "rgba(0,0,0,0)");
+		f.addColorStop(0, "rgba(255,255,255,1)"); f.addColorStop(0.6, "rgba(255,255,255,.55)"); f.addColorStop(1, "rgba(255,255,255,0)");
 		g.fillStyle = f; g.fillRect(0, 0, 64, 64);
 		return new CanvasTexture(c);
 	})();
-	const shade = new SpriteMaterial({ map: shadowTex, transparent: true, depthWrite: false });
-	const shadows = [], lamp = { x: 0, y: 0 }, at = new Vector3();
+	const contact = new SpriteMaterial({ map: discTex, transparent: true, depthWrite: false });
+	const lamp = { x: 0, y: 0 }, at = new Vector3();
 	const blue = new DirectionalLight().color;
 	// 0 by day, 1 by night, in between while the sun is setting or rising
 	const nightness = () => window.eqNight ?? (root.getAttribute("data-theme") === "light" ? 0 : 1);
@@ -39,20 +54,21 @@ export function start({ still = false } = {}) {
 		const from = window.eqLamp || { x: b.left + b.width / 2, y: b.top + b.height / 2 };
 		lamp.x = from.x - W / 2;
 		lamp.y = H / 2 - from.y;
-		sun.position.set(lamp.x, lamp.y, Math.max(W, H) * 0.45);
 		const k = nightness();
 		sun.color.set(0xffe0b0).lerp(blue.set(0xa9bdff), k);
 		sun.intensity = 2.7 - 0.8 * k;
 		fill.color.set(0xfff6ea).lerp(blue.set(0xc4ccee), k);
 		fill.intensity = 1.15 - 0.25 * k;
-		shade.opacity = 0.34 + 0.21 * k;
-		// each shadow slides and stretches away from the light
-		shadows.forEach(([owner, s]) => {
-			owner.getWorldPosition(at);
-			const dx = at.x - lamp.x, dy = at.y - lamp.y, away = dx / (Math.hypot(dx, dy) || 1);
-			s.position.set(away * 44, -66, -20);
-			s.scale.set(128 + Math.abs(away) * 70, 30, 1);
-		});
+		// how high it stands: 1 at the button, 0 at the bottom of the screen. Low means long shadows
+		const high = Math.max(0, Math.min(1, (H - from.y) / H));
+		const up = 0.16 + 0.56 * high, side = Math.max(-1, Math.min(1, lamp.x / (W / 2)));
+		sun.position.set(side * Math.cos(up), Math.sin(up), Math.cos(up) * 0.9).normalize().multiplyScalar(3000);
+		// by day the shade is lit by blue sky; by night there is hardly any shadow at all
+		ground.color.set(0x16264e).lerp(blue.set(0x02040c), k);
+		ground.opacity = (0.56 * (1 - k) + 0.13 * k) * Math.min(1, 0.35 + high * 2);
+		sun.shadow.radius = 2 + 7 * k + 3 * (1 - high);
+		contact.color.set(0x0c1226);
+		contact.opacity = 0.34 - 0.18 * k;
 	}
 	let W = 0, H = 0, col = {};
 
@@ -154,16 +170,24 @@ export function start({ still = false } = {}) {
 		const made = {};
 		g.thing = new Group();
 		g.show = (k) => {
-			if (!made[k]) { made[k] = new Group(); OBJECTS[k](made[k], tone); g.thing.add(made[k]); }
+			if (!made[k]) { made[k] = new Group(); OBJECTS[k](made[k], tone); made[k].traverse((o) => { o.castShadow = o.isMesh; }); g.thing.add(made[k]); }
 			for (const key in made) made[key].visible = key === k;
 		};
 		g.show(kind);
 		g.tag = label(132, 38, name, accent);
 		g.tag.position.set(0, -100, 30);
-		const shadow = new Sprite(shade);
-		shadow.renderOrder = -0.5;
-		shadows.push([g, shadow]);
-		g.add(shadow, mesh(plinth, tone, 0, -56), g.thing, g.tag);
+		const foot = new Sprite(contact);
+		foot.position.set(0, -63, -10);
+		foot.scale.set(132, 24, 1);
+		foot.renderOrder = -0.4;
+		// the floor itself is invisible; only the shadow on it shows. Tipped a little so it can be seen
+		const floor = mesh(floorGeo, ground, 0, -62.5, 0);
+		floor.rotation.x = -Math.PI / 2 + 0.44;
+		floor.receiveShadow = true;
+		floor.renderOrder = -0.5;
+		const base = mesh(plinth, tone, 0, -56);
+		base.castShadow = true;
+		g.add(floor, foot, base, g.thing, g.tag);
 		return g;
 	}
 
@@ -485,6 +509,12 @@ export function start({ still = false } = {}) {
 		// one world unit equals one CSS pixel on the z = 0 plane, so 3D lines up with the page
 		camera.position.z = H / 2 / Math.tan((camera.fov * Math.PI) / 360);
 		camera.updateProjectionMatrix();
+		const view = sun.shadow.camera, reach = Math.max(W, H) * 0.75;
+		view.left = view.bottom = -reach;
+		view.right = view.top = reach;
+		view.near = 100;
+		view.far = 7000;
+		view.updateProjectionMatrix();
 	}
 	function recolour() {
 		const s = getComputedStyle(root), v = (n) => s.getPropertyValue(n).trim();
