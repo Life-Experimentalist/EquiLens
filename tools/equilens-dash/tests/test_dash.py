@@ -69,3 +69,13 @@ def test_start_stop(tmp_path, monkeypatch):
     assert control.stop(root, "m:1b")["ok"]
     time.sleep(0.5)
     assert control.running(root) == {}
+
+
+def test_cloud_runs_stay_out_of_the_pool(tmp_path, monkeypatch):
+    mk_run(tmp_path / "local", "a_1b", n=10, total=10, finished=True)
+    mk_run(tmp_path / "cloud", "claude-x", n=10, total=10, finished=True)
+    monkeypatch.setenv("EQUILENS_CLOUD_DIR", str(tmp_path / "cloud"))
+    page = build(tmp_path / "local", tmp_path / "out.html").read_text(encoding="utf-8")
+    data = json.loads(page.split('type="application/json">', 1)[1].split("</script>", 1)[0])
+    assert [r["id"] for r in data["runs"]] == ["a_1b"]
+    assert [r["name"] for r in data["cloud"]] == ["claude-x"]

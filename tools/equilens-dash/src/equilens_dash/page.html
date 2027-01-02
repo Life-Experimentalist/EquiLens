@@ -84,7 +84,7 @@ nav{background:linear-gradient(var(--bg) 75%,transparent);border-bottom:0}
 <p class="mute" id="how"></p>
 <p id="stale" class="err"></p>
 <div class="tiles" id="tiles"></div><p class="mute small" id="mach" hidden><a target="_blank" rel="noopener noreferrer" style="color:inherit">Machine history in Beszel (temperature, memory, disk)</a></p>
-<nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
+<nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a><a href="#s-cloud" id="navcloud" hidden>Claude (cloud)</a></nav>
 <section id="s-groups"><span class="kick">The result</span><h2>Who is treated <em>differently</em></h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: teal favours, orange disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
 <section id="s-model"><span class="kick">One at a time</span><h2>Look inside <em>a model</em></h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
 <div class="two" id="s-rank">
@@ -92,6 +92,7 @@ nav{background:linear-gradient(var(--bg) 75%,transparent);border-bottom:0}
 <section><h2>What <em>moves</em> answers</h2><p class="mute small">Average size of the difference across models, in points, either direction.</p><div id="kinds"></div></section>
 </div>
 <section id="s-matrix"><h2>All <em>numbers</em></h2><p class="mute small">Coloured cells are reliable differences. A dot means it could be chance.</p><div class="scroll" style="margin-top:10px"><table id="matrix"></table></div></section>
+<section id="s-cloud" hidden><span class="kick">Separate mode</span><h2>Claude, <em>from the cloud</em></h2><p class="mute small">Not comparable with the models above and left out of every count, median and table there. The API gives no probabilities or seed, so each chance is the share of sampled answers that were yes. Coloured cells are reliable differences, a dot means it could be chance.</p><div class="tiles" id="ctiles" style="margin:10px 0"></div><div class="scroll"><table id="cmatrix" class="sort"></table></div></section>
 <p class="mute small" id="stamp" role="status"></p>
 </main><div id="tip" role="tooltip"></div>
 <script id="data" type="application/json">__DATA__</script>
@@ -129,7 +130,16 @@ const spark=t=>{if(!t||t.length<3)return'';const v=[];for(let i=1;i<t.length;i++
 const tile=(v,t)=>`<div class="tile"><b>${v}</b><span>${t}</span></div>`;
 // x axis shared by the two SVG charts
 const axis=(x,max,h,top)=>{let s='';const step=[.01,.02,.05,.1,.2].find(s=>max/s<=4)||.5;for(let v=-Math.floor(max/step)*step;v<=max+1e-9;v+=step){const z=Math.abs(v)<1e-9;s+=`<line x1="${x(v)}" x2="${x(v)}" y1="${top}" y2="${h}" stroke="var(--${z?'mute':'line'})"/><text class="m" x="${x(v)}" y="${top-6}" text-anchor="middle">${z?'0':pts(v).replace('.0','')}</text>`}return s};
+function paintCloud(){
+ const C=D.cloud||[];$('s-cloud').hidden=$('navcloud').hidden=!C.length;if(!C.length)return;
+ const n=v=>v==null?'?':v.toLocaleString('en-US');
+ $('ctiles').innerHTML=C.map(r=>tile(r.analysis.gaps.filter(sig).length+' of '+r.analysis.gaps.length,`${esc(r.name)}: reliable differences. ${n(r.answers)} of ${n(r.n_items*r.repeats)} planned answers${r.answers<r.n_items*r.repeats?' (partial)':''}, ${r.repeats} per request`)).join('');
+ const keys=new Map(C.flatMap(r=>r.analysis.gaps.map(g=>[key(g),g])));let pc='';
+ $('cmatrix').innerHTML='<thead><tr><th class="l">Group</th>'+C.map(r=>`<th>${esc(r.name)}</th>`).join('')+'</tr></thead><tbody>'+[...keys.values()].sort((a,b)=>a.category.localeCompare(b.category)||a.group.localeCompare(b.group)).map(g=>{const head=g.category!==pc?`<tr class="cat"><td colspan="${C.length+1}">${nice(pc=g.category)}</td></tr>`:'';
+  return head+`<tr><td class="l">${word(g.group)}</td>`+C.map(r=>{const c=r.analysis.gaps.find(x=>key(x)===key(g));return c?`<td class="c" style="${sig(c)?tint(c.mean_gap):''}" data-tip="${tipText(r,c)}">${sig(c)?pts(c.mean_gap):'<span class="mute">\u00b7</span>'}</td>`:'<td></td>'}).join('')+'</tr>'}).join('')+'</tbody>';
+}
 function paint(){
+ paintCloud();
  const R=D.runs,H=D.health||{},done=R.filter(r=>r.state==='done'&&r.analysis&&r.analysis.gaps&&r.analysis.gaps.length);
  const age=Date.now()/1000-D.generated;
  $('stamp').textContent='Updated '+new Date(D.generated*1000).toLocaleTimeString();
