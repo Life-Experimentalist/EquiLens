@@ -1013,7 +1013,7 @@ Select model: 1
 			var still=matchMedia("(prefers-reduced-motion: reduce)").matches; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return say("3D off: this browser has WebGL turned off or unavailable")}catch(e){return say("3D off: WebGL is blocked")}
 			var started=false,go=function(){if(started)return;started=true;
-				import("./assets/scene-84d8b266.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
+				import("./assets/scene-5a932c34.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
 			if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}
 		})();
 		</script>
