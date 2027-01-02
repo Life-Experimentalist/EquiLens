@@ -4,6 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{% block title %}EquiLens{% endblock %} — EquiLens Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' fill='none' stroke='%23ff5a1f' stroke-linecap='round'><circle cx='50' cy='50' r='42' stroke-width='9'/><path d='M28 40H72M28 69L72 55' stroke-width='10'/></svg>">
   <link rel="stylesheet" href="/static/style.css" />
   <!-- Chart.js (no defer — must be ready before Alpine components use it) -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
@@ -18,7 +19,7 @@
 
     <!-- ── Sidebar ── -->
     <aside class="sidebar">
-      <div class="sidebar-logo">🔭 EquiLens</div>
+      <div class="sidebar-logo"><svg width="22" height="22" aria-hidden="true" style="vertical-align:-4px;margin-right:8px" viewBox="0 0 100 100" fill="none" stroke="#ff5a1f" stroke-linecap="round"><circle cx="50" cy="50" r="42" stroke-width="9"/><path d="M28 40H72M28 69L72 55" stroke-width="10"/></svg>EquiLens</div>
 
       <nav class="sidebar-nav">
         <a href="/" class="nav-item {% if request.url.path == '/' %}active{% endif %}">

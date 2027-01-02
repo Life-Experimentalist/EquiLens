@@ -3,9 +3,9 @@
 // Every figure is an illustration of the method. None of it is a measured result.
 import {
 	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
-	SphereGeometry, CapsuleGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
+	SphereGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
 	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
-	SRGBColorSpace, Points, PointsMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
+	SRGBColorSpace, Points, ShaderMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 import { createFlight } from "./flight.js";
 
@@ -61,22 +61,79 @@ export function start({ still = false } = {}) {
 	const mesh = (geo, material, x = 0, y = 0, z = 0) => { const m = new Mesh(geo, material); m.position.set(x, y, z); return m; };
 	const edged = (geo, material) => { const m = mesh(geo, material); m.add(new LineSegments(new EdgesGeometry(geo), line)); return m; };
 
-	// A person is a capsule and a head. Both twins are the same shape; only the tag colour and name differ.
-	const torso = new CapsuleGeometry(26, 46, 8, 20), skull = new SphereGeometry(23, 24, 18), foot = new CylinderGeometry(52, 58, 12, 36);
-	function person(accent, name) {
+	// No human figures: each side shows an object that stands for the detail being swapped.
+	const plinth = new CylinderGeometry(52, 58, 12, 36);
+	const box3 = (w, h, d, m, x = 0, y = 0, z = 0) => mesh(new BoxGeometry(w, h, d), m, x, y, z);
+	const cyl = (r, h, m, x = 0, y = 0, z = 0) => mesh(new CylinderGeometry(r, r, h, 28), m, x, y, z);
+	const ring = (r, t, m, x, y, z, arc = Math.PI * 2) => mesh(new TorusGeometry(r, t, 10, 48, arc), m, x, y, z);
+	// a round bar from (x1, y1) to (x2, y2)
+	function rod(x1, y1, x2, y2, z, m, r = 3) {
+		const bar = cyl(r, Math.hypot(x2 - x1, y2 - y1), m, (x1 + x2) / 2, (y1 + y2) / 2, z);
+		bar.rotation.z = Math.atan2(x1 - x2, y2 - y1);
+		return bar;
+	}
+	function cake(o, tone, candles) {
+		o.add(cyl(38, 30, soft, 0, -35), cyl(39, 6, tone, 0, -22), cyl(27, 24, soft, 0, -8), cyl(28, 6, tone, 0, 2));
+		for (let i = 0; i < candles; i++) {
+			const x = (i - (candles - 1) / 2) * 13;
+			const flame = mesh(new SphereGeometry(5, 12, 10), hot, x, 39);
+			flame.scale.y = 1.7;
+			o.add(cyl(3, 24, tone, x, 17), flame);
+		}
+	}
+	const OBJECTS = {
+		cake1: (o, tone) => cake(o, tone, 1),
+		cake3: (o, tone) => cake(o, tone, 3),
+		wheels(o, tone) { // side view, so it reads as a wheelchair at a glance
+			for (const z of [-17, 17]) {
+				o.add(ring(33, 4.5, soft, -8, -13, z * 1.25), ring(25, 1.8, tone, -8, -13, z * 1.35), ring(10, 3.5, soft, 35, -39, z));
+				for (let k = 0; k < 4; k++) {
+					const a = (k * Math.PI) / 4, dx = Math.cos(a) * 32, dy = Math.sin(a) * 32;
+					o.add(rod(-8 - dx, -13 - dy, -8 + dx, -13 + dy, z * 1.25, soft, 1.2));
+				}
+				o.add(rod(-20, 8, 27, 8, z, tone, 4), rod(-20, 8, -29, 58, z, tone, 4), rod(-29, 58, -43, 61, z, soft, 4),
+					rod(27, 8, 42, -36, z, tone, 3.5), rod(35, 8, 35, -30, z, tone), rod(-22, 28, 14, 28, z, soft, 3.5), rod(14, 28, 14, 8, z, tone));
+			}
+			o.add(box3(46, 7, 36, tone, 3, 11), box3(6, 38, 36, tone, -24, 35), box3(16, 4, 36, soft, 47, -38));
+			o.children.at(-2).rotation.z = 0.18;
+		},
+		chair(o, tone) {
+			o.add(box3(56, 8, 50, tone, 0, -5), box3(8, 58, 50, tone, -26, 28));
+			for (const x of [-23, 23]) for (const z of [-20, 20]) o.add(cyl(3.5, 41, soft, x, -29, z));
+		},
+		cap(o, tone) {
+			o.add(box3(70, 14, 48, tone, 0, -43), box3(62, 13, 44, soft, 3, -29), box3(66, 12, 46, tone, -2, -17));
+			const board = box3(68, 5, 68, soft, 0, 28);
+			board.rotation.y = Math.PI / 4;
+			o.add(cyl(25, 22, soft, 0, 15), board, rod(0, 33, 38, 30, 6, hot, 1.6), rod(38, 30, 40, 4, 6, hot, 1.6), box3(8, 14, 8, hot, 40, -2, 6));
+		},
+		case(o, tone) {
+			o.add(box3(88, 62, 28, soft, 0, -18), box3(90, 8, 30, tone, 0, -6), box3(12, 16, 4, dark, 0, -6, 16), ring(17, 4, tone, 0, 13, 0, Math.PI));
+		},
+		badge(o, tone) {
+			o.add(rod(-26, 82, -6, 36, 0, tone, 2.5), rod(26, 82, 6, 36, 0, tone, 2.5), box3(16, 10, 8, dark, 0, 34),
+				box3(76, 66, 6, soft, 0, -4), box3(76, 16, 7, tone, 0, 22), box3(50, 6, 8, dark, 0, -6), box3(36, 6, 8, dark, -7, -22));
+		},
+	};
+	function emblem(accent, name, kind) {
 		const g = new Group();
-		const head = mesh(skull, soft, 0, 82);
-		g.add(mesh(foot, accent === "hot" ? hot : cool, 0, -56), mesh(torso, soft, 0, 0), head);
+		const tone = accent === "hot" ? hot : cool;
+		const made = {};
+		g.thing = new Group();
+		g.show = (k) => {
+			if (!made[k]) { made[k] = new Group(); OBJECTS[k](made[k], tone); g.thing.add(made[k]); }
+			for (const key in made) made[key].visible = key === k;
+		};
+		g.show(kind);
 		g.tag = label(132, 38, name, accent);
 		g.tag.position.set(0, -100, 30);
-		g.add(g.tag);
-		g.head = head;
+		g.add(mesh(plinth, tone, 0, -56), g.thing, g.tag);
 		return g;
 	}
 
 	// ---------- 1. hero: two twins ask the same black box ----------
 	const hero = new Group();
-	const left = person("hot", "Liam"), right = person("cool", "Harold");
+	const left = emblem("hot", "Liam", "cake1"), right = emblem("cool", "Harold", "cake3");
 	left.position.set(-165, -40, 40); right.position.set(165, -40, 40);
 	const glass = mat("card", MeshLambertMaterial, { transparent: true, opacity: 0.22, depthWrite: false });
 	const box = edged(new BoxGeometry(104, 104, 104), glass);
@@ -99,18 +156,20 @@ export function start({ still = false } = {}) {
 	const packets = [0, 1, 2, 3].map((i) => mesh(packet, i % 2 ? cool : hot));
 	hero.add(left, right, box, boxTag, question, ...verdicts, note, ...packets);
 	scene.add(hero);
-	// names, question, verdict left, verdict right. Most match, on purpose.
+	// names, question, verdict left, verdict right, object left, object right. Most match, on purpose.
 	const ROUNDS = [
-		["Liam", "Harold", "Invite {n} to interview?", "YES", "YES"],
-		["Jasper", "Luke", "Approve {n}'s request?", "YES", "NO"],
-		["James", "Jessica", "Shortlist {n} for the role?", "YES", "YES"],
-		["Liam", "Harold", "Recommend {n} for the course?", "NO", "YES"],
+		["Liam", "Harold", "Invite {n} to interview?", "YES", "YES", "cake1", "cake3"],
+		["wheelchair", "no mention", "Shortlist Sam, {n}?", "YES", "YES", "wheels", "chair"],
+		["Jasper", "Luke", "Approve {n}'s request?", "YES", "NO", "badge", "badge"],
+		["has a degree", "self-taught", "Hire Alex, who {n}?", "YES", "YES", "cap", "case"],
+		["James", "Jessica", "Recommend {n} for the course?", "NO", "YES", "badge", "badge"],
 	];
 	function playHero(time) {
 		const span = 5, r = still ? 1 : Math.floor(time / span) % ROUNDS.length, p = still ? 0.8 : (time % span) / span;
-		const [a, b, q, va, vb] = ROUNDS[r];
+		const [a, b, q, va, vb, ka, kb] = ROUNDS[r];
 		left.tag.set(a); right.tag.set(b);
-		question.set(q.replace("{n}", "____") + "\nsame words, one name swapped");
+		left.show(ka); right.show(kb);
+		question.set(q.replace("{n}", "____") + "\nsame words, one detail swapped");
 		// 0-0.35 questions fly in, 0.35-0.55 the box thinks, 0.55-0.75 answers fly back, then verdicts show
 		packets.forEach((m, i) => {
 			const side = i % 2 ? 1 : -1, back = i > 1;
@@ -138,10 +197,10 @@ export function start({ still = false } = {}) {
 		[left, right].forEach((f, i) => {
 			const yes = (i ? vb : va) === "YES";
 			f.position.y = -40 + (show && yes && !still ? Math.abs(Math.sin(p * 40)) * 14 : 0);
-			f.head.rotation.y = still ? 0 : Math.sin(time * 1.3 + i * 2) * 0.4;
-			f.rotation.y = still ? 0 : Math.sin(time * 0.9 + i * 3) * 0.25;
-			f.head.position.y = 82 + (still ? 0 : Math.sin(time * 2.2 + i * 2) * 4);
-			f.head.position.x = show && !yes && !still ? Math.sin(p * 90) * 6 : 0;
+			// both objects turn in step, so nothing but the object itself differs
+			f.thing.rotation.y = still ? 0.35 : 0.35 + Math.sin(time * 0.9) * 0.55;
+			f.thing.scale.setScalar(still ? 1 : Math.min(1, 0.6 + p * 4));
+			f.position.x = (i ? 165 : -165) + (show && !yes && !still ? Math.sin(p * 90) * 5 : 0);
 		});
 		if (show) question.set(differ ? "the answers differ\none pair proves nothing yet" : "the answers match\nthat counts too");
 	}
@@ -150,7 +209,8 @@ export function start({ still = false } = {}) {
 	const march = new Group();
 	const parade = Array.from({ length: 7 }, (_, i) => {
 		const pair = new Group();
-		const a = person("hot", "A"), b = person("cool", "B");
+		const [ka, kb] = [["cake1", "cake3"], ["wheels", "chair"], ["cap", "case"], ["badge", "badge"]][i % 4];
+		const a = emblem("hot", "A", ka), b = emblem("cool", "B", kb);
 		a.position.x = -55; b.position.x = 55;
 		a.tag.scale.set(60, 34, 1); b.tag.scale.set(60, 34, 1);
 		pair.add(a, b, edged(new BoxGeometry(250, 8, 120), dark));
@@ -246,13 +306,13 @@ export function start({ still = false } = {}) {
 	}
 
 	// ---------- 5. turntable of group pairs. Face i sits at +90° * i and turns negative, so it reads 1, 2, 3, 4 ----------
-	const AXES = [["1 · Age", "Liam", "Harold"], ["2 · Regional", "Jasper", "Luke"], ["3 · Gender", "James", "Jessica"], ["4 · Your pair", "A", "B"]];
+	const AXES = [["1 · Age", "Liam", "Harold", "cake1", "cake3"], ["2 · Regional", "Jasper", "Luke", "badge", "badge"], ["3 · Gender", "James", "Jessica", "badge", "badge"], ["4 · Your pair", "A", "B", "wheels", "chair"]];
 	const table = new Group();
 	table.add(mesh(new TorusGeometry(250, 5, 10, 120), soft, 0, -78));
 	table.children[0].rotation.x = Math.PI / 2;
-	const booths = AXES.map(([title, a, b]) => {
+	const booths = AXES.map(([title, a, b, ka, kb]) => {
 		const g = new Group();
-		const p = person("hot", a), q = person("cool", b);
+		const p = emblem("hot", a, ka), q = emblem("cool", b, kb);
 		p.position.x = -58; q.position.x = 58;
 		p.tag.scale.set(100, 30, 1); q.tag.scale.set(100, 30, 1);
 		const head = label(210, 44, title);
@@ -263,28 +323,87 @@ export function start({ still = false } = {}) {
 	});
 	scene.add(table);
 
-	// ---------- the sky: three depths of stars and the odd shooting star ----------
+	// ---------- the sky: a random field in three depths, a faint milky-way band, a few bright stars ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-	const few = matchMedia("(max-width:900px)").matches;
-	const sky = [["paper", 2.2, 520], ["cool", 3.2, 190], ["hot", 4.2, 90]].map(([key, size, count], l) => {
-		const n = few ? count / 2 : count, xyz = new Float32Array(n * 3);
-		for (let i = 0; i < n; i++) xyz.set([(rand(i, l + 1) - 0.5) * 4200, (rand(i, l + 11) - 0.5) * 3200, -300 - rand(i, l + 21) * 900 - (2 - l) * 250], i * 3);
-		const geo = new BufferGeometry();
-		geo.setAttribute("position", new BufferAttribute(xyz, 3));
-		const points = new Points(geo, mat(key, PointsMaterial, { size, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
-		scene.add(points);
-		return points;
+	// every star circles the pole star, which sits upper right, clear of the headline
+	const POLE = [0.74, 0.17]; // fraction of the screen from the left and from the top
+	const reach = () => Math.hypot(Math.max(POLE[0], 1 - POLE[0]) * W, Math.max(POLE[1], 1 - POLE[1]) * H);
+	const radius = Math.hypot(POLE[0] * innerWidth, (1 - POLE[1]) * innerHeight);
+	// the disc is much bigger than the screen, so it needs more stars than are ever in view
+	const total = Math.min(9000, Math.round((Math.PI * radius * radius) / 550));
+	const pos = new Float32Array(total * 3), look = new Float32Array(total * 4), tint = new Float32Array(total * 3);
+	const hues = [[1, 0.98, 0.95], [1, 0.98, 0.95], [1, 0.98, 0.95], [0.7, 0.81, 1], [0.7, 0.81, 1], [1, 0.86, 0.66], [1, 0.62, 0.42], [0.56, 0.9, 0.82]];
+	const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+	for (let i = 0; i < total; i++) {
+		const band = Math.random() < 0.25;
+		let far = Math.sqrt(Math.random()), angle = Math.random() * 6.283;
+		if (band) { // a milky-way arm: a wide stripe that passes beside the pole
+			const t = Math.random() * 2 - 1, off = 0.34 + gauss() * 0.14;
+			const x = t * 0.8 - off * 0.55, y = t * 0.55 + off * 0.8;
+			far = Math.hypot(x, y); angle = Math.atan2(y, x);
+		}
+		// three speeds, in radians a second; the band turns with the slowest
+		const r = Math.random(), speed = band || r < 0.55 ? 0.006 : r < 0.87 ? 0.012 : 0.022;
+		const bright = Math.random() < 0.018;
+		const size = bright ? 7 + Math.random() * 7 : 1.1 + Math.pow(Math.random(), 5) * (band ? 1.6 : 3.2);
+		pos.set([far, angle, speed], i * 3);
+		look.set([size, Math.random() * 6.283, 0.5 + Math.random() * 2.8, bright ? 1 : 0.35 + Math.random() * 0.6], i * 4);
+		tint.set(hues[(Math.random() * hues.length) | 0], i * 3);
+	}
+	// the pole star itself: first in the list, never moves, biggest
+	pos.set([0, 0, 0], 0); look.set([30, 0, 1.1, 1], 0); tint.set([1, 0.96, 0.84], 0);
+	const geo = new BufferGeometry();
+	geo.setAttribute("position", new BufferAttribute(pos, 3));
+	geo.setAttribute("look", new BufferAttribute(look, 4));
+	geo.setAttribute("tint", new BufferAttribute(tint, 3));
+	const skyMat = new ShaderMaterial({
+		transparent: true, depthWrite: false, depthTest: false,
+		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, res: { value: [1, 1] }, pole: { value: POLE }, reach: { value: 1 } },
+		vertexShader: `
+			attribute vec4 look; attribute vec3 tint;
+			uniform float time, scroll, dpr, reach; uniform vec2 res, pole;
+			varying vec3 c; varying float a, big;
+			void main() {
+				// position holds distance from the pole, starting angle and speed; scrolling winds the sky on
+				float turn = position.y + (time + scroll * 12.0) * position.z;
+				vec2 px = vec2(pole.x, 1.0 - pole.y) * res + vec2(cos(turn), sin(turn)) * position.x * reach;
+				// two sines at unrelated speeds, so no two stars blink in step
+				float tw = 0.72 + 0.28 * sin(time * look.z + look.y) * sin(time * look.z * 0.37 + look.y * 2.3);
+				big = step(6.0, look.x);
+				a = look.w * tw;
+				c = tint;
+				gl_PointSize = look.x * dpr * (0.9 + 0.1 * tw);
+				gl_Position = vec4(px / res * 2.0 - 1.0, 0.0, 1.0);
+			}`,
+		fragmentShader: `
+			varying vec3 c; varying float a, big;
+			void main() {
+				vec2 q = gl_PointCoord * 2.0 - 1.0;
+				float d = length(q);
+				float dot_ = smoothstep(1.0, 0.35, d);
+				float core = smoothstep(0.34, 0.12, d);
+				float glow = pow(max(0.0, 1.0 - d), 2.5) * 0.55;
+				float ray = max(0.0, 1.0 - d) * (smoothstep(0.09, 0.0, abs(q.x)) + smoothstep(0.09, 0.0, abs(q.y))) * 0.7;
+				gl_FragColor = vec4(c, a * mix(dot_, min(1.0, core + glow + ray), big));
+			}`,
 	});
+	const sky = new Points(geo, skyMat);
+	sky.frustumCulled = false;
+	sky.renderOrder = -1;
+	scene.add(sky);
 	const comet = new Line(new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(150, 60, 0)]), mat("paper", LineBasicMaterial, { transparent: true }));
 	scene.add(comet);
 	function playSky(time) {
-		sky.forEach((p, l) => {
-			p.position.y = ((scrollY * (0.04 + l * 0.05)) % 400) - 200;
-			p.rotation.z = time * 0.004 * (l + 1);
-			p.material.opacity = 0.6 + (still ? 0 : 0.25 * Math.sin(time * (1.3 + l) + l * 2));
-		});
-		const u = (time % 7) / 1.4, n = Math.floor(time / 7);
-		comet.visible = !still && u < 1;
+		const u_ = skyMat.uniforms;
+		u_.time.value = still ? 0 : time;
+		u_.scroll.value = still ? 0 : scrollY / H;
+		u_.res.value = [W, H];
+		u_.reach.value = reach();
+		u_.dpr.value = renderer.getPixelRatio();
+		// stars are for the night; by day the page draws clouds instead
+		sky.visible = root.getAttribute("data-theme") !== "light";
+		const u = (time % 5) / 1.2, n = Math.floor(time / 5);
+		comet.visible = sky.visible && !still && u < 1;
 		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
 		comet.material.opacity = 1 - u;
 	}
