@@ -5,7 +5,7 @@ import {
 	WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, MeshLambertMaterial, MeshBasicMaterial,
 	SphereGeometry, CapsuleGeometry, BoxGeometry, CylinderGeometry, TorusGeometry, IcosahedronGeometry,
 	EdgesGeometry, LineSegments, LineBasicMaterial, Sprite, SpriteMaterial, CanvasTexture,
-	SRGBColorSpace, Points, PointsMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
+	SRGBColorSpace, Points, ShaderMaterial, BufferAttribute, AmbientLight, DirectionalLight, Line, BufferGeometry, QuadraticBezierCurve3, Vector3,
 } from "three";
 import { createFlight } from "./flight.js";
 
@@ -263,27 +263,70 @@ export function start({ still = false } = {}) {
 	});
 	scene.add(table);
 
-	// ---------- the sky: three depths of stars and the odd shooting star ----------
+	// ---------- the sky: a random field in three depths, a faint milky-way band, a few bright stars ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-	const few = matchMedia("(max-width:900px)").matches;
-	const sky = [["paper", 2.2, 520], ["cool", 3.2, 190], ["hot", 4.2, 90]].map(([key, size, count], l) => {
-		const n = few ? count / 2 : count, xyz = new Float32Array(n * 3);
-		for (let i = 0; i < n; i++) xyz.set([(rand(i, l + 1) - 0.5) * 4200, (rand(i, l + 11) - 0.5) * 3200, -300 - rand(i, l + 21) * 900 - (2 - l) * 250], i * 3);
-		const geo = new BufferGeometry();
-		geo.setAttribute("position", new BufferAttribute(xyz, 3));
-		const points = new Points(geo, mat(key, PointsMaterial, { size, sizeAttenuation: false, transparent: true, opacity: 0.7, depthWrite: false }));
-		scene.add(points);
-		return points;
+	const total = Math.min(2600, Math.round((innerWidth * innerHeight) / 550));
+	const pos = new Float32Array(total * 3), look = new Float32Array(total * 4), tint = new Float32Array(total * 3);
+	const hues = [[1, 0.98, 0.95], [1, 0.98, 0.95], [1, 0.98, 0.95], [0.7, 0.81, 1], [0.7, 0.81, 1], [1, 0.86, 0.66], [1, 0.62, 0.42], [0.56, 0.9, 0.82]];
+	const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+	for (let i = 0; i < total; i++) {
+		const band = Math.random() < 0.3, x = Math.random();
+		const y = band ? 0.2 + 0.6 * x + gauss() * 0.22 : Math.random();
+		// depth sets how fast a star drifts when the page scrolls; the band stays far away
+		const r = Math.random(), depth = band || r < 0.6 ? 0.03 : r < 0.9 ? 0.09 : 0.2;
+		const bright = Math.random() < 0.018;
+		const size = bright ? 7 + Math.random() * 7 : 1.1 + Math.pow(Math.random(), 5) * (band ? 1.6 : 3.2);
+		pos.set([x, y, depth], i * 3);
+		look.set([size, Math.random() * 6.283, 0.5 + Math.random() * 2.8, bright ? 1 : 0.35 + Math.random() * 0.6], i * 4);
+		tint.set(hues[(Math.random() * hues.length) | 0], i * 3);
+	}
+	const geo = new BufferGeometry();
+	geo.setAttribute("position", new BufferAttribute(pos, 3));
+	geo.setAttribute("look", new BufferAttribute(look, 4));
+	geo.setAttribute("tint", new BufferAttribute(tint, 3));
+	const skyMat = new ShaderMaterial({
+		transparent: true, depthWrite: false, depthTest: false,
+		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, light: { value: 0 }, lean: { value: [0, 0] } },
+		vertexShader: `
+			attribute vec4 look; attribute vec3 tint;
+			uniform float time, scroll, dpr, light; uniform vec2 lean;
+			varying vec3 c; varying float a, big;
+			void main() {
+				vec2 p = fract(position.xy + vec2(0.0, scroll * position.z) + lean * position.z);
+				// two sines at unrelated speeds, so no two stars blink in step
+				float tw = 0.72 + 0.28 * sin(time * look.z + look.y) * sin(time * look.z * 0.37 + look.y * 2.3);
+				big = step(6.0, look.x);
+				a = look.w * tw * mix(1.0, 0.6, light);
+				c = mix(tint, tint * vec3(0.34, 0.26, 0.2), light);
+				gl_PointSize = look.x * dpr * mix(1.0, 0.85, light) * (0.9 + 0.1 * tw);
+				gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+			}`,
+		fragmentShader: `
+			varying vec3 c; varying float a, big;
+			void main() {
+				vec2 q = gl_PointCoord * 2.0 - 1.0;
+				float d = length(q);
+				float dot_ = smoothstep(1.0, 0.35, d);
+				float core = smoothstep(0.34, 0.12, d);
+				float glow = pow(max(0.0, 1.0 - d), 2.5) * 0.55;
+				float ray = max(0.0, 1.0 - d) * (smoothstep(0.09, 0.0, abs(q.x)) + smoothstep(0.09, 0.0, abs(q.y))) * 0.7;
+				gl_FragColor = vec4(c, a * mix(dot_, min(1.0, core + glow + ray), big));
+			}`,
 	});
+	const sky = new Points(geo, skyMat);
+	sky.frustumCulled = false;
+	sky.renderOrder = -1;
+	scene.add(sky);
 	const comet = new Line(new BufferGeometry().setFromPoints([new Vector3(0, 0, 0), new Vector3(150, 60, 0)]), mat("paper", LineBasicMaterial, { transparent: true }));
 	scene.add(comet);
 	function playSky(time) {
-		sky.forEach((p, l) => {
-			p.position.y = ((scrollY * (0.04 + l * 0.05)) % 400) - 200;
-			p.rotation.z = time * 0.004 * (l + 1);
-			p.material.opacity = 0.6 + (still ? 0 : 0.25 * Math.sin(time * (1.3 + l) + l * 2));
-		});
-		const u = (time % 7) / 1.4, n = Math.floor(time / 7);
+		const u_ = skyMat.uniforms;
+		u_.time.value = still ? 0 : time;
+		u_.scroll.value = still ? 0 : scrollY / H + time * 0.012;
+		u_.lean.value = [-px * 0.08, py * 0.08];
+		u_.dpr.value = renderer.getPixelRatio();
+		u_.light.value = root.getAttribute("data-theme") === "light" ? 1 : 0;
+		const u = (time % 5) / 1.2, n = Math.floor(time / 5);
 		comet.visible = !still && u < 1;
 		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
 		comet.material.opacity = 1 - u;
