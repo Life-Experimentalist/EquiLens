@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from .scan import scan
@@ -32,7 +33,7 @@ def _slim(data: dict) -> dict:
 
 
 def render(data: dict, refresh: int = 30) -> str:
-    blob = json.dumps(_slim(data), separators=(",", ":")).replace("</", "<\\/")
+    blob = json.dumps({**_slim(data), "beszel": os.environ.get("EQUILENS_BESZEL_URL")}, separators=(",", ":")).replace("</", "<\\/")
     return TEMPLATE.replace("__DATA__", blob).replace("__REFRESH__", str(int(refresh)))
 
 

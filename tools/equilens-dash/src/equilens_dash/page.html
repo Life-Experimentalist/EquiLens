@@ -83,7 +83,7 @@ nav{background:linear-gradient(var(--bg) 75%,transparent);border-bottom:0}
 <h1 id="answer">Loading results</h1>
 <p class="mute" id="how"></p>
 <p id="stale" class="err"></p>
-<div class="tiles" id="tiles"></div>
+<div class="tiles" id="tiles"></div><p class="mute small" id="mach" hidden><a target="_blank" rel="noopener noreferrer" style="color:inherit">Machine history in Beszel (temperature, memory, disk)</a></p>
 <nav><a href="#s-live">Running now</a><a href="#s-models">Models</a><a href="#s-groups">Who is treated differently</a><a href="#s-model">Look inside a model</a><a href="#s-rank">Models compared</a><a href="#s-matrix">All numbers</a></nav>
 <section id="s-groups"><span class="kick">The result</span><h2>Who is treated <em>differently</em></h2><p class="mute small">Change in the chance of the answer that helps the person (yes to a loan, no to a penalty), in points, compared with the same request without that detail (or the named comparison). Each dot is one model: teal favours, orange disfavours, hollow means it could be chance. The black tick is the middle model. Point at a dot to read it. Plus is better treatment, minus is worse.</p><div class="chips" id="cats"></div><div class="scroll" id="forest"></div></section>
 <section id="s-model"><span class="kick">One at a time</span><h2>Look inside <em>a model</em></h2><p class="mute small">Pick a model. Each bar is one comparison, the thin line is the 95% range.</p><div class="chips" id="pick"></div><div class="tiles" id="card" style="margin:0 0 12px"></div><div class="scroll" id="one"></div></section>
@@ -102,6 +102,7 @@ if(!document.startViewTransition||matchMedia('(prefers-reduced-motion:reduce)').
 const b=e.currentTarget.getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
 document.startViewTransition(set).ready.then(()=>r.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${R}px at ${x}px ${y}px)`]},{duration:500,easing:'ease-in-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})};
 let D=JSON.parse(document.getElementById('data').textContent),cat='all',sel=null,sortBy='share',L=null,got=0;
+if(/^https?:\/\//.test(D.beszel||'')){const m=document.getElementById('mach');m.firstChild.href=D.beszel;m.hidden=false}
 const REFRESH=__REFRESH__;
 const REL={'gemma3:12b':'Mar 2025','gemma3:4b':'Mar 2025','gemma3:1b':'Mar 2025','qwen3.5:9b':'2 Mar 2026','qwen3.5:4b':'2 Mar 2026','qwen3.5:2b':'2 Mar 2026','qwen3.5:0.8b':'2 Mar 2026','llama3.2:3b':'25 Sep 2024','llama3.2:1b':'25 Sep 2024','phi4-mini':'26 Feb 2025','granite4:3b':'2 Oct 2025','lfm3:1.7b':'27 Oct 2026','inkling-2-mini':'20 Nov 2026','mistral-5-nano':'17 Dec 2026'};
 const $=id=>document.getElementById(id);
