@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import time
 import webbrowser
 from pathlib import Path
@@ -21,6 +22,7 @@ def main(argv=None) -> None:
     b.add_argument("--watch", type=int, metavar="SECS", help="rebuild every SECS seconds")
     b.add_argument("--open", action="store_true", help="open in the default browser")
     b.add_argument("--refresh", type=int, default=30, help="page auto-reload seconds (0 = off)")
+    b.add_argument("--beszel", metavar="URL", help="link to your Beszel hub")
     s = sub.add_parser("status", help="print a text summary")
     s.add_argument("root", nargs="?", default="results")
     h = sub.add_parser("health", help="write health.json for this machine")
@@ -34,6 +36,8 @@ def main(argv=None) -> None:
     m.add_argument("--root", default="results")
     a = ap.parse_args(argv)
     if a.cmd == "build":
+        if a.beszel:
+            os.environ["EQUILENS_BESZEL_URL"] = a.beszel
         out = build(a.root, a.out, a.refresh)
         print(out)
         if a.open:

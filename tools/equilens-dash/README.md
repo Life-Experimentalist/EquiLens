@@ -36,3 +36,17 @@ equilens-dash status results
 Tools: `status`, `run_detail`, `start_run`, `resume_run`, `stop_run`, `running_processes`, `machine_health`, `build_dashboard`.
 
 `start_run` / `stop_run` act on the machine the MCP server runs on (needs `equilens` installed there) and only ever stop processes they started. Run the MCP server on the Spark, pointed at its results folder, to control Spark runs.
+
+## Beszel (optional)
+
+If you run a [Beszel](https://beszel.dev) hub, the dashboard can link to it for machine history:
+
+```
+equilens-dash build results --watch 30 --beszel http://your-hub:8090
+```
+
+(or set `EQUILENS_BESZEL_URL`). To add the machine doing the runs to the hub, use `beszel-agent.yml`; the steps are at the top of the file. The key and token stay in `beszel.env`, which is not committed, and never reach the page.
+
+## Cloud runs
+
+Sampled API runs are not comparable with local runs. Keep them outside the results folder and point `EQUILENS_CLOUD_DIR` at them; they show in their own section and are left out of every pooled number.
