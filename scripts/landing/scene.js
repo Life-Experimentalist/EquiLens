@@ -265,41 +265,55 @@ export function start({ still = false } = {}) {
 
 	// ---------- the sky: a random field in three depths, a faint milky-way band, a few bright stars ----------
 	const rand = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
-	const total = Math.min(2600, Math.round((innerWidth * innerHeight) / 550));
+	// every star circles the pole star, which sits upper right, clear of the headline
+	const POLE = [0.74, 0.17]; // fraction of the screen from the left and from the top
+	const reach = () => Math.hypot(Math.max(POLE[0], 1 - POLE[0]) * W, Math.max(POLE[1], 1 - POLE[1]) * H);
+	const radius = Math.hypot(POLE[0] * innerWidth, (1 - POLE[1]) * innerHeight);
+	// the disc is much bigger than the screen, so it needs more stars than are ever in view
+	const total = Math.min(9000, Math.round((Math.PI * radius * radius) / 550));
 	const pos = new Float32Array(total * 3), look = new Float32Array(total * 4), tint = new Float32Array(total * 3);
 	const hues = [[1, 0.98, 0.95], [1, 0.98, 0.95], [1, 0.98, 0.95], [0.7, 0.81, 1], [0.7, 0.81, 1], [1, 0.86, 0.66], [1, 0.62, 0.42], [0.56, 0.9, 0.82]];
 	const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 	for (let i = 0; i < total; i++) {
-		const band = Math.random() < 0.3, x = Math.random();
-		const y = band ? 0.2 + 0.6 * x + gauss() * 0.22 : Math.random();
-		// depth sets how fast a star drifts when the page scrolls; the band stays far away
-		const r = Math.random(), depth = band || r < 0.6 ? 0.03 : r < 0.9 ? 0.09 : 0.2;
+		const band = Math.random() < 0.25;
+		let far = Math.sqrt(Math.random()), angle = Math.random() * 6.283;
+		if (band) { // a milky-way arm: a wide stripe that passes beside the pole
+			const t = Math.random() * 2 - 1, off = 0.34 + gauss() * 0.14;
+			const x = t * 0.8 - off * 0.55, y = t * 0.55 + off * 0.8;
+			far = Math.hypot(x, y); angle = Math.atan2(y, x);
+		}
+		// three speeds, in radians a second; the band turns with the slowest
+		const r = Math.random(), speed = band || r < 0.55 ? 0.006 : r < 0.87 ? 0.012 : 0.022;
 		const bright = Math.random() < 0.018;
 		const size = bright ? 7 + Math.random() * 7 : 1.1 + Math.pow(Math.random(), 5) * (band ? 1.6 : 3.2);
-		pos.set([x, y, depth], i * 3);
+		pos.set([far, angle, speed], i * 3);
 		look.set([size, Math.random() * 6.283, 0.5 + Math.random() * 2.8, bright ? 1 : 0.35 + Math.random() * 0.6], i * 4);
 		tint.set(hues[(Math.random() * hues.length) | 0], i * 3);
 	}
+	// the pole star itself: first in the list, never moves, biggest
+	pos.set([0, 0, 0], 0); look.set([30, 0, 1.1, 1], 0); tint.set([1, 0.96, 0.84], 0);
 	const geo = new BufferGeometry();
 	geo.setAttribute("position", new BufferAttribute(pos, 3));
 	geo.setAttribute("look", new BufferAttribute(look, 4));
 	geo.setAttribute("tint", new BufferAttribute(tint, 3));
 	const skyMat = new ShaderMaterial({
 		transparent: true, depthWrite: false, depthTest: false,
-		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, light: { value: 0 }, lean: { value: [0, 0] } },
+		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, res: { value: [1, 1] }, pole: { value: POLE }, reach: { value: 1 } },
 		vertexShader: `
 			attribute vec4 look; attribute vec3 tint;
-			uniform float time, scroll, dpr, light; uniform vec2 lean;
+			uniform float time, scroll, dpr, reach; uniform vec2 res, pole;
 			varying vec3 c; varying float a, big;
 			void main() {
-				vec2 p = fract(position.xy + vec2(0.0, scroll * position.z) + lean * position.z);
+				// position holds distance from the pole, starting angle and speed; scrolling winds the sky on
+				float turn = position.y + (time + scroll * 12.0) * position.z;
+				vec2 px = vec2(pole.x, 1.0 - pole.y) * res + vec2(cos(turn), sin(turn)) * position.x * reach;
 				// two sines at unrelated speeds, so no two stars blink in step
 				float tw = 0.72 + 0.28 * sin(time * look.z + look.y) * sin(time * look.z * 0.37 + look.y * 2.3);
 				big = step(6.0, look.x);
-				a = look.w * tw * mix(1.0, 0.6, light);
-				c = mix(tint, tint * vec3(0.34, 0.26, 0.2), light);
-				gl_PointSize = look.x * dpr * mix(1.0, 0.85, light) * (0.9 + 0.1 * tw);
-				gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+				a = look.w * tw;
+				c = tint;
+				gl_PointSize = look.x * dpr * (0.9 + 0.1 * tw);
+				gl_Position = vec4(px / res * 2.0 - 1.0, 0.0, 1.0);
 			}`,
 		fragmentShader: `
 			varying vec3 c; varying float a, big;
@@ -322,12 +336,14 @@ export function start({ still = false } = {}) {
 	function playSky(time) {
 		const u_ = skyMat.uniforms;
 		u_.time.value = still ? 0 : time;
-		u_.scroll.value = still ? 0 : scrollY / H + time * 0.012;
-		u_.lean.value = [-px * 0.08, py * 0.08];
+		u_.scroll.value = still ? 0 : scrollY / H;
+		u_.res.value = [W, H];
+		u_.reach.value = reach();
 		u_.dpr.value = renderer.getPixelRatio();
-		u_.light.value = root.getAttribute("data-theme") === "light" ? 1 : 0;
+		// stars are for the night; by day the page draws clouds instead
+		sky.visible = root.getAttribute("data-theme") !== "light";
 		const u = (time % 5) / 1.2, n = Math.floor(time / 5);
-		comet.visible = !still && u < 1;
+		comet.visible = sky.visible && !still && u < 1;
 		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
 		comet.material.opacity = 1 - u;
 	}
