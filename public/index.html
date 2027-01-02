@@ -276,7 +276,7 @@
 			.dusk.rise{background:linear-gradient(#35457f,#b56f98 42%,#ffb784 76%,#ffe3a3)}
 			/* cards cast their shadow away from the sun or moon; --sx and --sy are set per card */
 			.pane,.fc,.how4 li{box-shadow:var(--sx,-8px) var(--sy,14px) 34px var(--shade,rgba(0,0,0,.55))}
-			[data-theme="light"]{--shade:rgba(122,78,30,.24)}
+			[data-theme="dark"]{--shade:rgba(20,34,90,.22)}[data-theme="light"]{--shade:rgba(122,66,20,.28)}
 			.navr{display:flex;gap:22px;align-items:center}
 			.good{margin-top:34px;padding:22px 26px;border-left:3px solid var(--cool);background:var(--glass);max-width:60ch;font-size:16.5px;color:var(--body)}
 			.good b{color:var(--cool);font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;display:block;margin-bottom:8px}
@@ -1027,9 +1027,10 @@ Select model: 1
 			// card shadows point away from the button
 			(function(){var cards=[].slice.call(document.querySelectorAll(".pane,.fc,.how4 li")),queued=false;
 				function cast(){queued=false;var b=tog.getBoundingClientRect(),lx=window.eqLamp?window.eqLamp.x:b.left+b.width/2,ly=window.eqLamp?window.eqLamp.y:b.top+b.height/2;
-					cards.map(function(e){return e.getBoundingClientRect()}).forEach(function(r,i){var dx=r.left+r.width/2-lx,dy=r.top+r.height/2-ly,n=Math.hypot(dx,dy)||1;cards[i].style.setProperty("--sx",(dx/n*20).toFixed(1)+"px");cards[i].style.setProperty("--sy",(dy/n*20).toFixed(1)+"px")})}
+					var k=window.eqNight!=null?window.eqNight:root.getAttribute("data-theme")==="light"?0:1,low=Math.max(0,Math.min(1,ly/innerHeight)),len=(1-k)*(18+34*low)+k*6;
+					cards.map(function(e){return e.getBoundingClientRect()}).forEach(function(r,i){var dx=r.left+r.width/2-lx,dy=r.top+r.height/2-ly,n=Math.hypot(dx,dy)||1;cards[i].style.setProperty("--sx",(dx/n*len).toFixed(1)+"px");cards[i].style.setProperty("--sy",(dy/n*len).toFixed(1)+"px")})}
 				function later(){if(!queued){queued=true;requestAnimationFrame(cast)}}
-				addEventListener("scroll",later,{passive:true});addEventListener("resize",later);addEventListener("eqlamp",later);cast()})();
+				addEventListener("scroll",later,{passive:true});addEventListener("resize",later);addEventListener("eqlamp",later);addEventListener("eqsky",later);new MutationObserver(later).observe(root,{attributes:true,attributeFilter:["data-theme"]});cast()})();
 			sync();var turning=false;
 			// both themes' colours, read once, so a sunset can blend between them frame by frame
 			var BG=["ink","ink2","inkA","deep","lift","layer","planeA","planeB","shadow","shade","grain"],FG=["paper","body","dim","mute","tokdim","line","hot","cool","glass"];
@@ -1117,7 +1118,7 @@ Select model: 1
 			var still=window.eqStill; // still 3D: no spinning or drifting
 			try{if(!document.createElement("canvas").getContext("webgl2"))return say("3D off: this browser has WebGL turned off or unavailable")}catch(e){return say("3D off: WebGL is blocked")}
 			var started=false,go=function(){if(started)return;started=true;
-				import("./assets/scene-9e0d4d19.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
+				import("./assets/scene-3e516ec4.js").then(function(m){m.start({still:still});say(still?"3D on, motion reduced by your system setting":"3D on")}).catch(function(e){say("3D off: it failed to load");console.warn("3D layer unavailable",e)})};
 			if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}
 		})();
 		</script>
