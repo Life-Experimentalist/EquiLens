@@ -30,19 +30,22 @@ export function start({ still = false } = {}) {
 	})();
 	const shade = new SpriteMaterial({ map: shadowTex, transparent: true, depthWrite: false });
 	const shadows = [], lamp = { x: 0, y: 0 }, at = new Vector3();
+	const blue = new DirectionalLight().color;
+	// 0 by day, 1 by night, in between while the sun is setting or rising
+	const nightness = () => window.eqNight ?? (root.getAttribute("data-theme") === "light" ? 0 : 1);
 	function playLight() {
-		const day = root.getAttribute("data-theme") === "light";
 		const b = document.getElementById("tog").getBoundingClientRect();
 		// during a sunset or moonrise the light travels with the orb
 		const from = window.eqLamp || { x: b.left + b.width / 2, y: b.top + b.height / 2 };
 		lamp.x = from.x - W / 2;
 		lamp.y = H / 2 - from.y;
 		sun.position.set(lamp.x, lamp.y, Math.max(W, H) * 0.45);
-		sun.color.set(day ? 0xffe0b0 : 0xa9bdff);
-		sun.intensity = day ? 2.7 : 1.9;
-		fill.color.set(day ? 0xfff6ea : 0xc4ccee);
-		fill.intensity = day ? 1.15 : 0.9;
-		shade.opacity = day ? 0.34 : 0.55;
+		const k = nightness();
+		sun.color.set(0xffe0b0).lerp(blue.set(0xa9bdff), k);
+		sun.intensity = 2.7 - 0.8 * k;
+		fill.color.set(0xfff6ea).lerp(blue.set(0xc4ccee), k);
+		fill.intensity = 1.15 - 0.25 * k;
+		shade.opacity = 0.34 + 0.21 * k;
 		// each shadow slides and stretches away from the light
 		shadows.forEach(([owner, s]) => {
 			owner.getWorldPosition(at);
@@ -391,7 +394,7 @@ export function start({ still = false } = {}) {
 	geo.setAttribute("tint", new BufferAttribute(tint, 3));
 	const skyMat = new ShaderMaterial({
 		transparent: true, depthWrite: false, depthTest: false,
-		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, res: { value: [1, 1] }, pole: { value: POLE }, reach: { value: 1 } },
+		uniforms: { time: { value: 0 }, scroll: { value: 0 }, dpr: { value: 1 }, res: { value: [1, 1] }, fade: { value: 1 }, pole: { value: POLE }, reach: { value: 1 } },
 		vertexShader: `
 			attribute vec4 look; attribute vec3 tint;
 			uniform float time, scroll, dpr, reach; uniform vec2 res, pole;
@@ -409,7 +412,7 @@ export function start({ still = false } = {}) {
 				gl_Position = vec4(px / res * 2.0 - 1.0, 0.0, 1.0);
 			}`,
 		fragmentShader: `
-			varying vec3 c; varying float a, big;
+			uniform float fade; varying vec3 c; varying float a, big;
 			void main() {
 				vec2 q = gl_PointCoord * 2.0 - 1.0;
 				float d = length(q);
@@ -417,7 +420,7 @@ export function start({ still = false } = {}) {
 				float core = smoothstep(0.34, 0.12, d);
 				float glow = pow(max(0.0, 1.0 - d), 2.5) * 0.55;
 				float ray = max(0.0, 1.0 - d) * (smoothstep(0.09, 0.0, abs(q.x)) + smoothstep(0.09, 0.0, abs(q.y))) * 0.7;
-				gl_FragColor = vec4(c, a * mix(dot_, min(1.0, core + glow + ray), big));
+				gl_FragColor = vec4(c, fade * a * mix(dot_, min(1.0, core + glow + ray), big));
 			}`,
 	});
 	const sky = new Points(geo, skyMat);
@@ -434,11 +437,12 @@ export function start({ still = false } = {}) {
 		u_.reach.value = reach();
 		u_.dpr.value = renderer.getPixelRatio();
 		// stars are for the night; by day the page draws clouds instead
-		sky.visible = root.getAttribute("data-theme") !== "light";
+		skyMat.uniforms.fade.value = nightness();
+		sky.visible = nightness() > 0.01;
 		const u = (time % 5) / 1.2, n = Math.floor(time / 5);
 		comet.visible = sky.visible && !still && u < 1;
 		comet.position.set((rand(n, 31) - 0.3) * W - u * 500, H * (0.45 - rand(n, 32) * 0.4) - u * 200, -200);
-		comet.material.opacity = 1 - u;
+		comet.material.opacity = (1 - u) * nightness();
 	}
 
 	const el = (q) => document.querySelector(q);
@@ -482,15 +486,21 @@ export function start({ still = false } = {}) {
 		camera.position.z = H / 2 / Math.tan((camera.fov * Math.PI) / 360);
 		camera.updateProjectionMatrix();
 	}
-	function repaint() {
+	function recolour() {
 		const s = getComputedStyle(root), v = (n) => s.getPropertyValue(n).trim();
 		col = { hot: v("--hot"), cool: v("--cool"), paper: v("--paper"), dim: v("--dim"), card: v("--ink2"), body: v("--body") };
 		tinted.forEach(([m, k]) => m.color.set(col[k]));
+	}
+	function repaint() {
+		recolour();
 		labels.forEach((paint) => paint());
 		flight.repaint();
 	}
 	addEventListener("resize", resize);
 	new MutationObserver(repaint).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+	// during a sunset the colours change every frame; labels are redrawn a little less often
+	let blends = 0;
+	addEventListener("eqsky", () => (window.eqNight == null || ++blends % 4 === 0 ? repaint() : recolour()));
 
 	let last = performance.now(), raf = 0;
 	const off = (why) => { cancelAnimationFrame(raf); root.classList.remove("gl", "still"); canvas.remove(); el("nav").classList.remove("night"); const s = document.getElementById("gl-status"); if (s) s.textContent = "3D off: " + why; };
